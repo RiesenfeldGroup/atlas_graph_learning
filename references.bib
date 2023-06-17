@@ -1,0 +1,554 @@
+@article{kervaire1960manifold,
+  title={A manifold which does not admit any differentiable structure},
+  author={Kervaire, Michel A},
+  journal={Comment. Math. Helv},
+  volume={34},
+  number={1},
+  pages={257--270},
+  year={1960}
+}
+
+@article{whitney1936differentiable,
+  title={Differentiable manifolds},
+  author={Whitney, Hassler},
+  journal={Annals of Mathematics},
+  pages={645--680},
+  year={1936},
+  publisher={JSTOR}
+}
+
+@inbook{hosseini_and_sra,
+    title={Recent Advances in Stochastic Riemannian Optimization},
+    author={Hosseini, Reshad and Suvrit Sra},
+    booktitle={Handbook of Variational Methods for Nonlinear Geometric Data},
+    year={2020},
+    publisher={Springer},
+    address={Cham, Switzerland},
+    pages={527--554}
+}
+
+@article {sritharan,
+	author = {Sritharan, Duluxan and Wang, Shu and Hormoz, Sahand},
+	title = {Computing the Riemannian curvature of image patch and single-cell RNA sequencing data manifolds using extrinsic differential geometry},
+	elocation-id = {2021.01.08.425885},
+	year = {2021},
+	doi = {10.1101/2021.01.08.425885},
+	publisher = {Cold Spring Harbor Laboratory},
+	abstract = {Most high-dimensional datasets are thought to be inherently low-dimensional, that is, datapoints are constrained to lie on a low-dimensional manifold embedded in a high-dimensional ambient space. Here we study the viability of two approaches from differential geometry to estimate the Riemannian curvature of these low-dimensional manifolds. The intrinsic approach relates curvature to the Laplace-Beltrami operator using the heat-trace expansion, and is agnostic to how a manifold is embedded in a high-dimensional space. The extrinsic approach relates the ambient coordinates of a manifold{\textquoteright}s embedding to its curvature using the Second Fundamental Form and the Gauss-Codazzi equation. Keeping in mind practical constraints of real-world datasets, like small sample sizes and measurement noise, we found that estimating curvature is only feasible for even simple, low-dimensional toy manifolds, when the extrinsic approach is used. To test the applicability of the extrinsic approach to real-world data, we computed the curvature of a well-studied manifold of image patches, and recapitulated its topological classification as a Klein bottle. Lastly, we applied the approach to study single-cell transcriptomic sequencing (scRNAseq) datasets of blood, gastrulation, and brain cells, revealing for the first time the intrinsic curvature of scRNAseq manifolds.Competing Interest StatementThe authors have declared no competing interest.},
+	URL = {https://www.biorxiv.org/content/early/2021/01/08/2021.01.08.425885},
+	eprint = {https://www.biorxiv.org/content/early/2021/01/08/2021.01.08.425885.full.pdf},
+	journal = {bioRxiv}
+}
+
+@article{weber,
+  title={Riemannian Optimization via Frank-Wolfe Methods},
+  author={Melanie Weber and Suvrit Sra},
+  journal={arXiv: Optimization and Control},
+  year={2017}
+}
+
+@article{little,
+    title = {Multiscale geometric methods for data sets I: Multiscale SVD, noise and curvature},
+    journal = {Applied and Computational Harmonic Analysis},
+    volume = {43},
+    number = {3},
+    pages = {504-567},
+    year = {2017},
+    issn = {1063-5203},
+    doi = {https://doi.org/10.1016/j.acha.2015.09.009},
+    url = {https://www.sciencedirect.com/science/article/pii/S1063520315001414},
+    author = {Anna V. Little and Mauro Maggioni and Lorenzo Rosasco},
+    keywords = {Covariance matrix estimation, Manifold learning, Multiscale analysis, Multiscale singular values, Intrinsic dimension estimation, Multiscale analysis, Geometric measure theory, Point cloud data},
+    abstract = {Large data sets are often modeled as being noisy samples from probability distributions μ in RD, with D large. It has been noticed that oftentimes the support M of these probability distributions seems to be well-approximated by low-dimensional sets, perhaps even by manifolds. We shall consider sets that are locally well-approximated by k-dimensional planes, with k≪D, with k-dimensional manifolds isometrically embedded in RD being a special case. Samples from μ are furthermore corrupted by D-dimensional noise. Certain tools from multiscale geometric measure theory and harmonic analysis seem well-suited to be adapted to the study of samples from such probability distributions, in order to yield quantitative geometric information about them. In this paper we introduce and study multiscale covariance matrices, i.e. covariances corresponding to the distribution restricted to a ball of radius r, with a fixed center and varying r, and under rather general geometric assumptions we study how their empirical, noisy counterparts behave. We prove that in the range of scales where these covariance matrices are most informative, the empirical, noisy covariances are close to their expected, noiseless counterparts. In fact, this is true as soon as the number of samples in the balls where the covariance matrices are computed is linear in the intrinsic dimension of M. As an application, we present an algorithm for estimating the intrinsic dimension of M.}
+}
+
+@article{nesterov,
+  title={A method for solving the convex programming problem with convergence rate O(1/k^2)},
+  author={Yurii Nesterov},
+  journal={Proceedings of the USSR Academy of Sciences},
+  year={1983},
+  volume={269},
+  pages={543-547}
+}
+
+@misc{bubeck,
+    title={ORF523: Nesterov’s Accelerated Gradient Descent},
+    author={Sebastien Bubeck},
+    year={2013},
+    url={https://blogs.princeton.edu/imabandit/2013/04/01/acceleratedgradientdescent/}
+}
+
+@article{espadoto_2021,
+    author={Espadoto, Mateus and Martins, Rafael M. and Kerren, Andreas and Hirata, Nina S. T. and Telea, Alexandru C.},  journal={IEEE Transactions on Visualization and Computer Graphics},  title={Toward a Quantitative Survey of Dimension Reduction Techniques},   year={2021},  volume={27},  number={3},  pages={2153-2173},  doi={10.1109/TVCG.2019.2944182}
+}
+
+@inbook{Linderman2021,
+    author={Linderman, George C.},
+    editor={Picardi, Ernesto},
+    title={Dimensionality Reduction of Single-Cell RNA-Seq Data},
+    bookTitle={RNA Bioinformatics},
+    year={2021},
+    publisher={Springer US},
+    address={New York, NY},
+    pages={331--342},
+    abstract={Dimensionality reduction is a crucial step in essentially every single-cell RNA-sequencing (scRNA-seq) analysis. In this chapter, we describe the typical dimensionality reduction workflow that is used for scRNA-seq datasets, specifically highlighting the roles of principal component analysis, t-distributed stochastic neighborhood embedding, and uniform manifold approximation and projection in this setting. We particularly emphasize efficient computation; the software implementations used in this chapter can scale to datasets with millions of cells.},
+    isbn={978-1-0716-1307-8},
+    doi={10.1007/978-1-0716-1307-8_18},
+    url={https://doi.org/10.1007/978-1-0716-1307-8_18}
+}
+
+@book{munkres,
+    author={James R. Munkres},
+    title={Topology},
+    publisher={Prentice Hall},
+    edition={2},
+    year={2000}
+}
+
+@book{odes,
+    author={Earl A. Coddington and Normal Levinson},
+    title={Theory of Ordinary Differential Equations},
+    publisher={McGraw-Hill},
+    year={1955}
+}
+
+@book{dasilva,
+    author={Ana Cannas da Silva},
+    title={Lectures on Symplectic Geometry},
+    publisher={Springer-Verlag},
+    year={2008}
+}
+
+@book{kobayashi_nomizu,
+    author={Shoshichi Kobayashi and Katsumi Nomizu},
+    title={Foundations of Differential Geometry},
+    volume={1},
+    year={1996},
+    edition={New},
+    publisher={Wiley-Interscience}
+}
+
+@article{trillos,
+    author={Nicol\'as Garc\'ia Trillos and Moritz Gerlach and Matthias Hein and Dejan Slepčev},
+    title={Error Estimates for Spectral Convergence of the Graph Laplacian on Random Geometric Graphs Toward the Laplace-Beltrami Operator},
+    year={2019},
+    journal={Foundations of Computational Mathematics}
+}
+
+@book{fox,
+    author={Charles Fox},
+    title={An introduction to the calculus of variations},
+    year={1987},
+    publisher={Courier Dover Publications}
+}
+
+@misc{rowland,
+    author={Todd Rowland},
+    title={Atlas},
+    journal={Wolfram MathWorld},
+    url={https://mathworld.wolfram.com/Atlas.html},
+    note={Accessed: 2022-04-08}
+}
+
+@book{oudot,
+    author    = {Steve Y. Oudot},
+    title     = {Persistence Theory: From Quiver Representations to Data Analysis},
+    publisher = {American Mathematical Society},
+    address   = {Providence, RI},
+    year      = {2015}
+}
+
+@article {cooley,
+	author = {Cooley, Shamus M. and Hamilton, Timothy and Ray, J. Christian J. and Deeds, Eric J.},
+	title = {A novel metric reveals previously unrecognized distortion in dimensionality reduction of scRNA-Seq data},
+	elocation-id = {689851},
+	year = {2020},
+	doi = {10.1101/689851},
+	publisher = {Cold Spring Harbor Laboratory},
+	abstract = {High-dimensional data are becoming increasingly common in nearly all areas of science. Developing approaches to analyze these data and understand their meaning is a pressing issue. This is particularly true for the rapidly growing field of single-cell RNA-Seq (scRNA-Seq), a technique that simultaneously measures the expression of tens of thousands of genes in thousands to millions of single cells. The emerging consensus for analysis workflows reduces the dimensionality of the dataset before performing downstream analysis, such as assignment of cell types. One problem with this approach is that dimensionality reduction can introduce substantial distortion into the data; consider the familiar example of trying to represent the three-dimensional earth as a two-dimensional map. It is currently unclear if such distortion affects analysis of scRNA-Seq data sets. Here, we introduce a straightforward approach to quantifying this distortion by comparing the local neighborhoods of points before and after dimensionality reduction. We found that popular techniques like t-SNE and UMAP introduce substantial distortion even for relatively simple geometries such as simulated hyperspheres. For scRNA-Seq data, we found the distortion in local neighborhoods was often greater than 95\% in the representations typically used for downstream analysis. This high level of distortion can readily introduce important errors into cell type identification, pseudotime ordering, and other analyses that rely on local relationships. We found that principal component analysis can generate accurate embeddings of the data, but only when using dimensionalities that are much higher than typically used in scRNA-Seq analysis. We suggest approaches to take these findings into account and call for a new generation of dimensional reduction algorithms that can accurately embed high dimensional data in its true latent dimension.Competing Interest StatementThe authors have declared no competing interest.},
+	URL = {https://www.biorxiv.org/content/early/2020/09/28/689851},
+	eprint = {https://www.biorxiv.org/content/early/2020/09/28/689851.full.pdf},
+	journal = {bioRxiv}
+}
+
+@article{carlsson,
+    author={Gunnar Carlsson and Tigran Ishkhanov and Vin de Silva and Afra Zomorodian},
+    title={On the Local Behavior of Spaces of Natural Images},
+    journal={International Journal of Computer Vision},
+    year={2008},
+    volume={76},
+    pages={1--12}
+}
+
+@book{boyd_vandenberghe,
+    author={Stephen Boyd and Lieven Vandenberghe},
+    title={Convex Optimization},
+    publisher={Cambridge University Press},
+    version={7},
+    year={2009}
+}
+
+@article{mcinnes,
+    title={UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction},
+    author={Leland McInnes and John Healy},
+    journal={ArXiv},
+    year={2018},
+    volume={abs/1802.03426}
+}
+
+@article{amari,
+    title={Differential-geometric methods in statistics},
+    author={Shun'ichi Amari},
+    issue={28},
+    year={1985},
+    journal={Lecture Notes in Statistics},
+    publisher={Springer}
+}
+
+@article{murray,
+    title={Differential geometry and statistics},
+    author={Michael K. Murray and John W. Rice},
+    year={1993},
+    publisher={Chapman and Hall},
+    issue={48},
+    journal={Monographs on Statistics and Applied Probability}
+}
+
+@article{fefferman,
+    author={Charles Fefferman and Sanjoy Mitter and Hariharan Narayanan},
+    title={Testing the manifold hypothesis},
+    year={2016},
+    journal={Journal of the American Mathematical Society},
+    volume={25},
+    number={4},
+    pages={983--1049}
+}
+
+@article{la_manno,
+    author={G. La Manno and R. Soldatov and A. Zeisel \textit{et al}},
+    title={RNA velocity of single cells},
+    year={2018},
+    journal={Nature},
+    volume={560},
+    pages={494--498}
+}
+
+@article{wang_2018,
+title = {VASC: Dimension Reduction and Visualization of Single-cell RNA-seq Data by Deep Variational Autoencoder},
+journal = {Genomics, Proteomics & Bioinformatics},
+volume = {16},
+number = {5},
+pages = {320-331},
+year = {2018},
+note = {Bioinformatics Commons (II)},
+issn = {1672-0229},
+doi = {https://doi.org/10.1016/j.gpb.2018.08.003},
+url = {https://www.sciencedirect.com/science/article/pii/S167202291830439X},
+author = {Dongfang Wang and Jin Gu},
+keywords = {Single cell RNA sequencing, Deep variational autoencoder, Dimension reduction, Visualization, Dropout},
+abstract = {Single-cell RNA sequencing (scRNA-seq) is a powerful technique to analyze the transcriptomic heterogeneities at the single cell level. It is an important step for studying cell sub-populations and lineages, with an effective low-dimensional representation and visualization of the original scRNA-Seq data. At the single cell level, the transcriptional fluctuations are much larger than the average of a cell population, and the low amount of RNA transcripts will increase the rate of technical dropout events. Therefore, scRNA-seq data are much noisier than traditional bulk RNA-seq data. In this study, we proposed the deep variational autoencoder for scRNA-seq data (VASC), a deep multi-layer generative model, for the unsupervised dimension reduction and visualization of scRNA-seq data. VASC can explicitly model the dropout events and find the nonlinear hierarchical feature representations of the original data. Tested on over 20 datasets, VASC shows superior performances in most cases and exhibits broader dataset compatibility compared to four state-of-the-art dimension reduction and visualization methods. In addition, VASC provides better representations for very rare cell populations in the 2D visualization. As a case study, VASC successfully re-establishes the cell dynamics in pre-implantation embryos and identifies several candidate marker genes associated with early embryo development. Moreover, VASC also performs well on a 10× Genomics dataset with more cells and higher dropout rate.}
+}
+
+@misc{pbmc,
+    author={10x Genomics},
+    title={PBMCs from a healthy donor: Whole transcriptome analysis},
+    year={2020},
+    howpublished={https://support.10xgenomics.com/single-cell-gene-expression/datasets/4.0.0/Parent\_NGSC3\_DI\_PBMC}
+}
+
+@article{gastrulation,
+    author={B. Pijuan-Sala and J. A. Griffiths and C. Guibentif \textit{et al}},
+    title={A single-cell molecular map of mouse gastrulation and early organogenesis},
+    journal={Nature},
+    volume={566},
+    pages={490-495},
+    year={2019}
+}
+
+@misc{neurogenesis,
+    author={10x Genomics},
+    title={1.3 million brain cells from E18 mice},
+    year={2017},
+    howpublished={https://support.10xgenomics.com/single-cell-gene-expression/datasets/1.3.0/1M\_neurons}
+}
+
+@misc{central_dogma,
+	note = {[Online; accessed 2022-04-25]},
+	year = {2021},
+	month = {mar 6},
+	publisher = {},
+	title = {Central {Dogma} of {Molecular} {Biology}},
+}
+
+@article{riesenfeld,
+    author={P. Bielecki and S. J. Riesenfeld and J. C. H\"unter and E. Torlai Triglia \textit{et al.}},
+    title={Skin-resident innate lymphoid cells converge on a pathogenic effector state},
+    journal={Nature},
+    year={2021},
+    pages={128-132},
+    volume={592}
+}
+
+@article {regev,
+	author = {Jerby-Arnon, Livnat and Regev, Aviv},
+	title = {Mapping multicellular programs from single-cell profiles},
+	elocation-id = {2020.08.11.245472},
+	year = {2020},
+	doi = {10.1101/2020.08.11.245472},
+	publisher = {Cold Spring Harbor Laboratory},
+	abstract = {Tissue homeostasis relies on orchestrated multicellular circuits, where interactions between different cell types dynamically balance tissue function. While single-cell genomics identifies tissues{\textquoteright} cellular components, deciphering their coordinated action remains a major challenge. Here, we tackle this problem through a new framework of multicellular programs: combinations of distinct cellular programs in different cell types that are coordinated together in the tissue, thus forming a higher order functional unit at the tissue, rather than only cell, level. We develop the open-access DIALOGUE algorithm to systematically uncover such multi-cellular programs not only from spatial data, but even from tissue dissociated and profiled as single cells, e.g., by single-cell RNA-Seq. Tested on spatial transcriptomes from the mouse hypothalamus, DIALOGUE recovered spatial information, predicted the properties of a cell{\textquoteright}s environment only based on its transcriptome, and identified multicellular programs that mark animal behavior. Applied to brain samples and colon biopsies profiled by scRNA-Seq, DIALOGUE identified multicellular configurations that mark Alzheimer{\textquoteright}s disease and ulcerative colitis (UC), including a program spanning five cell types that is predictive of response to anti-TNF therapy in UC patients and enriched for UC risk genes from GWAS, each acting in different cell types, but all cells acting in concert. Taken together, our study provides a novel conceptual and methodological framework to unravel multicellular regulation in health and disease.Competing Interest StatementA.R. is a co-founder and equity holder of Celsius Therapeutics, an equity holder in Immunitas Therapeutics, and a scientific advisory board member of ThermoFisher Scientific, Syros Pharmaceuticals, Asimov, and Neogene Therapeutics. As of August 1, 2020, AR is a an employee of Genentech.},
+	URL = {https://www.biorxiv.org/content/early/2020/08/11/2020.08.11.245472},
+	eprint = {https://www.biorxiv.org/content/early/2020/08/11/2020.08.11.245472.full.pdf},
+	journal = {bioRxiv}
+}
+
+@article{chlamydomonas,
+author = {Daniela Strenkert  and Stefan Schmollinger  and Sean D. Gallaher  and Patrice A. Salomé  and Samuel O. Purvine  and Carrie D. Nicora  and Tabea Mettler-Altmann  and Eric Soubeyrand  and Andreas P. M. Weber  and Mary S. Lipton  and Gilles J. Basset  and Sabeeha S. Merchant },
+title = {Multiomics resolution of molecular events during a day in the life of Chlamydomonas},
+journal = {Proceedings of the National Academy of Sciences},
+volume = {116},
+number = {6},
+pages = {2374-2383},
+year = {2019},
+doi = {10.1073/pnas.1815238116},
+URL = {https://www.pnas.org/doi/abs/10.1073/pnas.1815238116},
+eprint = {https://www.pnas.org/doi/pdf/10.1073/pnas.1815238116},
+abstract = {Chlamydomonas reinhardtii is the premier reference organism for understanding unicellular green algae. Chlamydomonas is an important model for photosynthesis as well as fermentation and other anaerobic pathways under dark anoxic conditions. We have produced a diurnal transcriptome, validated by subproteomic analyses, and matched with measurements of pigments, select metabolites, and physiological parameters. We report that the majority of the algal genome is differentially expressed over the course of the day and the timing of specific genes is dictated by their biological function. We also discovered that fermentation rather than respiration is the preferred metabolic fate of starch-derived glycolytic pyruvate. We offer our rich dataset to the algal and plant communities. The unicellular green alga Chlamydomonas reinhardtii displays metabolic flexibility in response to a changing environment. We analyzed expression patterns of its three genomes in cells grown under light–dark cycles. Nearly 85\% of transcribed genes show differential expression, with different sets of transcripts being up-regulated over the course of the day to coordinate cellular growth before undergoing cell division. Parallel measurements of select metabolites and pigments, physiological parameters, and a subset of proteins allow us to infer metabolic events and to evaluate the impact of the transcriptome on the proteome. Among the findings are the observations that Chlamydomonas exhibits lower respiratory activity at night compared with the day; multiple fermentation pathways, some oxygen-sensitive, are expressed at night in aerated cultures; we propose that the ferredoxin, FDX9, is potentially the electron donor to hydrogenases. The light stress-responsive genes PSBS, LHCSR1, and LHCSR3 show an acute response to lights-on at dawn under abrupt dark-to-light transitions, while LHCSR3 genes also exhibit a later, second burst in expression in the middle of the day dependent on light intensity. Each response to light (acute and sustained) can be selectively activated under specific conditions. Our expression dataset, complemented with coexpression networks and metabolite profiling, should constitute an excellent resource for the algal and plant communities.}}
+
+@article{frank_rec,
+author = {Bergen, Volker and Soldatov, Ruslan A and Kharchenko, Peter V and Theis, Fabian J},
+title = {RNA velocity—current challenges and future perspectives},
+journal = {Molecular Systems Biology},
+volume = {17},
+number = {8},
+pages = {e10282},
+keywords = {challenges, dynamics, limitations, perspectives, RNA velocity},
+doi = {https://doi.org/10.15252/msb.202110282},
+url = {https://www.embopress.org/doi/abs/10.15252/msb.202110282},
+eprint = {https://www.embopress.org/doi/pdf/10.15252/msb.202110282},
+abstract = {Abstract RNA velocity has enabled the recovery of directed dynamic information from single-cell transcriptomics by connecting measurements to the underlying kinetics of gene expression. This approach has opened up new ways of studying cellular dynamics. Here, we review the current state of RNA velocity modeling approaches, discuss various examples illustrating limitations and potential pitfalls, and provide guidance on how the ensuing challenges may be addressed. We then outline future directions on how to generalize the concept of RNA velocity to a wider variety of biological systems and modalities.},
+year = {2021}
+}
+
+@book{information_geometry,
+    title={Information Geometry},
+    author={Nihat Ay and J\"urgen Jost and H\^ong V\^an L\^e and Lorenz Schwachh\"ofer},
+    publisher={Springer},
+    year={2017},
+    series={A Series of Modern Surveys in Mathematics}
+}
+
+@article{moon,
+title = {Manifold learning-based methods for analyzing single-cell RNA-sequencing data},
+journal = {Current Opinion in Systems Biology},
+volume = {7},
+pages = {36-46},
+year = {2018},
+note = {• Future of systems biology• Genomics and epigenomics},
+issn = {2452-3100},
+doi = {https://doi.org/10.1016/j.coisb.2017.12.008},
+url = {https://www.sciencedirect.com/science/article/pii/S2452310017301877},
+author = {Kevin R. Moon and Jay S. Stanley and Daniel Burkhardt and David {van Dijk} and Guy Wolf and Smita Krishnaswamy},
+keywords = {Manifold learning, Single cell RNA sequencing, Data mining, Imputation, Gene regulatory networks, Pseudotime trends},
+abstract = {Recent advances in single-cell RNA sequencing technologies enable deep insights into cellular development, gene regulation, and phenotypic diversity by measuring gene expression for thousands of cells in a single experiment. While these technologies hold great potential for improving our understanding of cellular states and progression, they also pose new challenges and require advanced mathematical and algorithmic tools to extract underlying biological signals. In this review, we cover one of the most promising avenues of research into unlocking the potential of scRNA-seq data: the field of manifold learning, and the related manifold assumption in data analysis. Manifold learning provides a powerful structure for algorithmic approaches to process the data, extract its dynamics, and infer patterns in it. In particular, we cover manifold learning-based methods for denoising the data, revealing gene interactions, extracting pseudotime progressions with model fitting, visualizing the cellular state space via dimensionality reduction, and clustering the data.}
+}
+
+@article{qiu_2022,
+    title={Mapping transcriptomic vector fields of single cells},
+    author={Xiaojie Qiu and Yan and Jorge D. Martin-Rufino and Chen Weng and Shayan Hosseinzadeh and Dian Yang and Angela N. Pogson and Marco Y. Hein and Kyung Hoi Min and Li Wang and Emanuelle I. Grody and Matthew J. Shurtleff and Ruoshi Yuan and Song Xu and Yian Ma and Joseph M. Replogle and Eric S. Lander and Spyros Darmanis and Ivet Bahar and Vijay G. Sankaran and Jianhua Xing and Jonathan S. Weissman},
+    journal={Cell},
+    publisher={Elsevier},
+    issue={185},
+    pages={690-711},
+    year={2022}
+}
+
+@book{hatcher,
+    title={Algebraic Topology},
+    author={Allen Hatcher},
+    publisher={Cambridge University Press},
+    edition={1},
+    year={2002}
+}
+
+@book{waddington,
+    author={C. H. Waddington},
+    title={The Strategy of the Genes},
+    edition={1},
+    publisher={Routledge},
+    year={1957}
+}
+
+@incollection{fletcher,
+title = {Chapter 12 - Semi-Lagrangian methods on a sphere},
+editor = {Steven J. Fletcher},
+booktitle = {Semi-Lagrangian Advection Methods and Their Applications in Geoscience},
+publisher = {Elsevier},
+pages = {381-469},
+year = {2020},
+isbn = {978-0-12-817222-3},
+doi = {https://doi.org/10.1016/B978-0-12-817222-3.00016-5},
+url = {https://www.sciencedirect.com/science/article/pii/B9780128172223000165},
+author = {Steven J. Fletcher},
+keywords = {Projections, Geodesic Grids, Fourier Series, Fourier Transforms, Legendre Polynomials, Spherical Harmonics, Spectral Methods, Flux-Form},
+abstract = {All of the theory so far has been for the semi-Lagrangian methods in Cartesian coordinates. However, there are many geophysical processes that have to be modeled in spherical coordinates of some form. In this chapter we shall introduce semi-Lagrangian development on the sphere. As such this chapter comprises two parts: the first is associated with introducing how the vector calculus transfers to spherical coordinates, projections, numerical grids, as well as introducing the theory for spectral methods. The second part is associated with how semi-Lagrangian theory is applied to different models in spherical coordinates in multiple dimensions, where we will present finite difference and finite volume approaches, as well as semi-Lagrangian methods with spectral methods.}
+}
+
+@article{kac,
+    title={Can one hear the shape of a drum?},
+    author={Mark Kac},
+    journal={The American Mathematical Monthly},
+    publisher={Mathematical Association of America},
+    year={1966},
+    volume={73},
+    number={4},
+    pages={1--23},
+    note={Part 2: Papers in Analysis}
+}
+
+@book{artin,
+    title={Algebra},
+    author={Michael Artin},
+    edition={2},
+    publisher={Pearson Prentice Hall},
+    year={2011}
+}
+
+@misc{strebe,
+    author={Daniel R. Strebe},
+    title={Mercator Projection Square},
+    year={2011}
+}
+
+@article{magic,
+    title={Recovering Gene Interactions from Single-Cell Data Using Data Diffusion},
+    author={David van Dijk and Roshan Sharma and Juozas Nainys and Kristina Yim and Pooja Kathail and Ambrose J. Carr and Cassandra Burdziak and Kevin R. Moon and Christine L. Chaffer and Diwakar Pattabiraman and Brian Bierie and Linas Mazutis and Guy Wolf and Smita Krishnaswamy and Dana Pe'er},
+    journal={Cell},
+    year={2018},
+    volume={174},
+    issue={3},
+    pages={716--729}
+}
+
+@article{em_alt,
+    title={An alternative to EM for Gaussian mixture models: batch and stochastic Riemannian optimization},
+    author={Reshad Hosseini and Suvrit Sra},
+    year={2020},
+    volume={181},
+    pages={187--223},
+    journal={Mathematical Programming}
+}
+
+@misc{cffk,
+    author={Charles Karney},
+    title={A geodesic on an oblate ellipsoid},
+    year={2013},
+    month={July}
+}
+
+@article{goldstein,
+    author={Norman Goldstein},
+    title={Inertiality implies the Lorentz group},
+    journal={Mathematical Physics Electronic Journal},
+    volume={13},
+    year={2007}
+}
+
+@book{bouguila_fan,
+    editor={Nizar Bouguila and Wentao Fan},
+    title={Mixture Models and Applications},
+    publisher={Springer},
+    edition={1},
+    year={2020}
+}
+
+@book{em_alg,
+    author={Geoffrey J. McLachlan and Thriyambakam Krishnan},
+    title={The EM Algorithm and Extensions},
+    year={2008},
+    edition={2},
+    publisher={Wiley},
+    series={Wiley Series in Probability and Statistics}
+}
+
+@book{absil,
+    author={P.-A. Absil and R. Mahoney and Rodolphe Sepulchre},
+    title={Optimization algorithms on matrix manifolds},
+    year={2008},
+    publisher={Princeton University Press}
+}
+
+@book{stewart,
+    author={Gilbert W. Stewart},
+    title={Matrix Algorithms},
+    year={1998},
+    publisher={Society for Industrial and Applied Mathematics},
+    volume={1}
+}
+
+@article{neretin,
+    author={Yurii A. Neretin},
+    title={On Jordan Angles and the Triangle Inequality in Grassmann Manifolds},
+    year={2001},
+    journal={Geometriae Dedicata},
+    publisher={Springer},
+    volume={86},
+    page={81--91}
+}
+
+@INPROCEEDINGS{chakraborty_gifme,
+
+  author={Chakraborty, Rudrasis and Vemuri, Baba C.},
+
+  booktitle={2015 IEEE International Conference on Computer Vision (ICCV)}, 
+
+  title={Recursive Fréchet Mean Computation on the Grassmannian and Its Applications to Computer Vision}, 
+
+  year={2015},
+
+  volume={},
+
+  number={},
+
+  pages={4229-4237},
+
+  doi={10.1109/ICCV.2015.481}
+}
+
+@article{pymanopt,
+  author  = {James Townsend and Niklas Koep and Sebastian Weichwald},
+  title   = {Pymanopt: A Python Toolbox for Optimization on Manifolds using Automatic Differentiation},
+  journal = {Journal of Machine Learning Research},
+  year    = {2016},
+  volume  = {17},
+  number  = {137},
+  pages   = {1--5},
+  url     = {http://jmlr.org/papers/v17/16-177.html}
+}
+
+@article{yao_2020,
+    author = {Zhigang Yao and Zhenyue Zhang},
+    title = {Principal Boundary on Riemannian Manifolds},
+    journal = {Journal of the American Statistical Association},
+    volume = {115},
+    number = {531},
+    pages = {1435-1448},
+    year  = {2020},
+    publisher = {Taylor & Francis},
+    doi = {10.1080/01621459.2019.1610660},
+    URL = { 
+    
+        https://doi.org/10.1080/01621459.2019.1610660
+    
+    
+
+    },
+    eprint = { 
+    
+        https://doi.org/10.1080/01621459.2019.1610660
+    
+    
+
+    }
+}
+
