@@ -56,11 +56,13 @@
 \subsection{State-of-the-art for Riemannian Optimization: algorithmic pseudocode with differential-geometric primitives}
 Papers presenting novel Riemannian optimization algorithms---as well as surveys of Riemannian optimization techniques---most often present algorithms in pseudocode invoking differential-geometric quantities such as the Riemannian metric, geodesic arcs, etc. as primitives ({\color{red}ADD SOURCE}). Presenting algorithms in this way is prudent in the sense that it allows for the algorithm to be implemented on any applicable Riemannian manifold, as the differential-geometric quantities referenced are well defined once the underlying manifold is specified. However, the mathematical guarantee that the quantities are well defined does not immediately guarantee that computing these quantities can be done accurately and quickly enough for Riemannian optimization to be practical ({\color{red}ADD SOURCE}). There are of course manifolds for which these quantities are relatively easy to compute, such as the manifold of $n\times n$ positive-definite, symmetric matrices (which we denote by $\mathbf{S}_+^n$) and the $(n,k)$-Grassmann manifold (which we donte by $\mathbf{Gr}_{n,k}$) ({\color{red}ADD SOURCE}). Riemannian optimization algorithms implemented on these manifolds has demonstrated several advantages, such as accelerating the learning of Gaussian mixtures, online subspace learning, and object tracking in computer vision ({\color{red}ADD SOURCE}). 
 \subsection{Talk about state-of-the-art on $\mathbf{S}_+^n$}
+{\color{red}I am considering just taking this out...RR}
 
 \subsection{Talk about state-of-the-art on $\mathbf{Gr}_{n,k}$}
 
 \subsection{Talk about extent and limits of manifold representation schemes}
-\subsubsection{Manopt: Manifold Optimization Toolkit}
+\subsubsection{Manopt: Manifold Optimization Toolkit}\label{sec:manopt}
+\subsubsection{Variation Autoencoders}
 
 \section{Mathematical Preliminaries}
 \subsection{Topological vs. Differentiable Manifolds}
@@ -256,6 +258,62 @@ where $R^\prime_{ijkl}(x)$ denotes a single entry of $R^\prime$ at $x$.
     \label{fig:riem_curvature}
 \end{SCfigure}
 
+\section{Generalizing convex optimization algorithms to the Riemannian case}\label{sec:hosseini_sra}
+The simplest first-order, convex optimization subroutine is that of gradient descent. Say that we have convex function $f\in C^\infty\left(\mathbb{R}^n;\mathbb{R}\right)$. In a na\"ive implementation, a gradient descent update can be expressed as the following rule:
+\begin{equation}\label{eqn:grad_desc}
+    \vec{x}_{k+1}\gets\vec{x}_k-\alpha_k\nabla f(\vec{x}_k)
+\end{equation}
+Here, $\alpha_k$ is some step-size parameter. The most intuitive Riemannian analog of this update step is to move in the direction of the Riemannian gradient with respect to the exponential map:
+\begin{equation}\label{eqn:riem_grad_desc_naive}
+    x_{k+1}\gets\text{Exp}_{x_k}\left(-\alpha_k\text{grad}f\right)
+\end{equation}
+While this analog fits intuition---and also forces update steps to progress along geodesics---it can be difficult to compute in practice. Computing the exponential map at a point in $\mathcal{M}_2$, for example, requires the computation of non-integer matrix powers and a matrix exponential (see Claim \ref{clm:geo_x_to_y}). In such a case, it is likely more feasible to perform Riemannian gradient updates with respect to a retraction other than the exponential map:
+\begin{equation}\label{eqn:riem_grad_desc_rat}
+    x_{k+1}\gets\text{Ret}_{x_k}\left(-\alpha_k\text{grad}f\right)
+\end{equation}
+
+Just as it is desirable to generalize the gradient descent algorithm to the Riemannanian case, it is also desirable to generalize accelerated gradient descent algorithms to the Riemannian case. As an example, we look at Nesterov's accelerated gradient descent (N-AGD). For a function $f\in C^\infty\left(\mathbb{R}^n;\mathbb{R}\right)$ that is both convex and $\beta$-smooth, N-AGD updates are given by the following update rule:
+\begin{align}\label{eqn:nagd}
+    y_{k+1}&\gets x_k-\frac{1}{\beta}\nabla f\left(x_k\right) \\
+    x_{k+1}&\gets\left(1-\gamma_k\right)y_{k+1}+\gamma_ky_k
+\end{align}
+Here, the terms $\gamma_k$ are constants determined by the recurrence conditions
+\begin{equation}\label{eqn:nagd_gamma}
+    \gamma_k=\frac{1-\lambda_k}{\lambda_{k+1}},\hspace{2cm}\lambda_0=0,\hspace{2cm}\lambda_{k+1}=\frac{1+\sqrt{1+4\lambda_k^2}}{2}.
+\end{equation}
+The intuition behind N-AGD is that, by computing differences in first-derivative between successive time points, second-order information can be numerically inferred in the absence of a second-order oracle. In the Riemannian case, inferring second-order information from first-order information at discrete time points is difficult due to that vector addition is poorly defined for tangent vectors $\xi,\xi^\prime$ from different tangent spaces. Therefore, a na\"ive Riemannian adaptation of N-AGD would have to rely heavily on a vector transport $\mathcal{T}$ associated with the retraction Ret used for zeroth-order updates. Such an adaptation is given below:
+\begin{align}\label{eqn:riem_nagd_naive}
+    \tilde{x}_{k+1}&\gets\text{Ret}_{x_k}\left(-\frac{1}{\beta}\text{grad}f\right) \\
+    \xi_{k+1}&\gets\mathcal{T}_{\tilde{x}_{k+1}\to x_k}^{\text{Ret}}\left(-\frac{1}{\beta}\text{grad}f\right) \\
+    \tilde{\xi}_{k+1}&\gets\mathcal{T}_{x_{k-1}\to x_k}^{\text{Ret}}\left(\xi_k\right) \\
+    x_{k+1}&\gets\text{Ret}_{x_k}\left((1-\gamma_k)\xi_{k+1}+\gamma_k\tilde{\xi}_{k+1}\right)
+\end{align}
+Given the complexity of computing general vector transports, it is desirable to write accelerated gradient descent algorithms so as to minimize the number of vector transports per iteration. A stochastic accelerated gradient algorithm surveryed in \cite{hosseini_and_sra}---the Riemannian stochastic recursive gradient (R-SRG) algorithm---achieves acceleration with only one vector transport per update step. \\
+
+The convergence of gradient descent and N-AGD depends upon the satisfaction of certain properties by the the function $f:\mathbb{R}^n\to\mathbb{R}$ being optimized. It is meaningless to adapt convex algorithms to the Riemannian case unless analagous conditions can be placed on functions $f:\mathcal{M}\to\mathbb{R}$ in terms of the chosen retraction Ret and vector transport $\mathcal{T}$. Fortunately, essentially all functional constraints used in convex optimization have well defined Riemannian analogs given fixed choice of Ret and $\mathcal{T}$. A table of these is given in Figure \ref{fig:riem_analogs}.
+
+\renewcommand{\arraystretch}{1.5}
+\begin{figure}
+    \centering
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \ & Euclidean & Riemannian \\ [1ex]
+        \hline
+        convex & ${\scriptstyle f\big(tx+(1-t)y\big)\leq tf(x)+(1-t)f(y)}$ & ${\scriptstyle f\big(\gamma(t)\big)\leq(1-t)f(x)+tf(y)}$ \\ [1ex]
+        \hline
+        $\mu$-strongly convex & ${\scriptstyle f(y)\geq f(x)+\nabla f(x)^\top(y-x)+\frac{\mu}{2}\lVert y-x\rVert^2}$ & ${\scriptstyle f\big(\text{Ret}_x(\xi)\big)\geq f(x)+\left\langle\nabla f,\xi\right\rangle_{g_x}+\frac{\mu}{2}\lVert\xi\rVert^2_{g_x}}$ \\ [1ex]
+        \hline
+        $\tau$-gradient dominated & ${\scriptstyle f(x)-f(x^*)\leq\tau\left\lVert\nabla f(x)\right\rVert^2}$ & ${\scriptstyle f(x)-f(x^*)\leq\tau\left\lVert\nabla f\right\rVert^2_{g_x}}$ \\ [1ex]
+        \hline
+        $L$-smooth & ${\scriptstyle f(y)\leq f(x)+\nabla f(x)^\top(y-x)+\frac{L}{2}\left\lVert\nabla f(x)\right\rVert^2}$ & ${\scriptstyle f\big(\text{Ret}_x(\xi)\big)\leq f(x)+\left\langle\nabla f,\xi\right\rangle_{g_x}+\frac{L}{2}\lVert\xi\rVert^2_{g_x}}$ \\ [1ex]
+        \hline
+        $L_l$-Lipschitz & ${\scriptstyle\left\lVert f(y)-f(x)\right\rVert\leq L_l\lVert y-x\rVert}$ & ${\scriptstyle\left\lVert\mathcal{P}^{\text{Ret}_x}_\eta\left(\nabla f\right)-\nabla f\right\rVert_{g_{\text{Ret}_x(\eta)}}\leq L_l\lVert\eta\rVert_{g_x}}$ \\ [1ex]
+        \hline
+    \end{tabular}
+    \caption{\footnotesize Functional constraints commonly used in convex optimization have well defined Riemannian analogs for fixed choice of retraction Ret. The term $\nabla f$ is used to represent both Euclidean and Riemannian gradients. Definitions for convex constraints are taken from \cite{boyd_vandenberghe}; definitions for Riemannian constraints are taken from \cite{hosseini_and_sra}.}
+    \label{fig:riem_analogs}
+\end{figure}
+
 \section{The atlas-graph representation scheme}
 \subsection{Atlases naturally inherit a graph structure}
 \begin{figure}
@@ -359,8 +417,10 @@ We assume that $\mu_{i01}-\mu_{i00}\neq0$; otherwise, $\lambda+\mu_{i00}=0$, and
     &=\frac{1}{3\left(\mu_{i01}-\mu_{i00}\right)}\left(\left(\lambda+2\mu_{i01}-\mu_{i00}\right)^{3/2}-\left(\lambda+\mu_{i00}\right)^{3/2}\right)
 \end{align*}
 
+\iffalse
 \subsubsection{An algorithm for computing approximate Fr\'echet mean between two points}
 Let $\lambda,\kappa_{ij0},\kappa_{ij1},\mu_{i00},\mu_{i01},\mu_{i11},a_i,b_i,c_i$ be as defined in Section \ref{sec:app_naive_dist}. Note that these terms are all implicitly functions of $\vec{\xi}_0$ and $\vec{\xi}_1$ {\color{red}FINISH THIS}
+\fi
 
 \subsubsection{Learning ``soft'' chart boundaries from ambient SVM}\label{sec:chart_boundaries}
 For each chart $\mathcal{V}$, we can use a soft-margin SVM (with kernel as described in Section \ref{sec:kernel_trick}) to separate points ``belonging'' to $\mathcal{V}$ from those belonging to other charts (to say that a point $\vec{x}_i$ ``belongs'' to $\mathcal{V}$, we mean that the the probability of $\vec{x}_i$ being generated by $\mathcal{V}$ is greater than the probability of it being generated by any other coordinate chart). The separating hyperplane in the SVM's feature space will reduce to the zero-locus of a quadric in the original, ambient space. By Lemma \ref{lem:quad_linear_vanish}, we can assume\footnote{This assumption requires us to translate ambient coordinates; however, this translation can be absorbed into the constant $\vec{p}$ in Equation (\ref{eqn:local_quadratic_approx}).} that this quadric takes the form $\vec{x}^\top A\vec{x}+c$ for some symmetric matrix $A$ and constant $c$. Within the coordinate chart $\mathcal{V}$, the relationship between tangential coordinates $\vec{\tau}$ and ambient coordinates $\vec{x}$ is approximated by the equation
@@ -389,7 +449,7 @@ In addition to speeding up computation of the quartic, this representation is al
 \end{numlem}
 
 \subsubsection{Shortest-path approximation between two points}
-Geodesic paths on Riemannian manifolds are usually specified in one of two ways: 1) as the path determined by integrating the geodesic equation with initial point $\vec{x}$ and initial tangent vector $\vec{\xi}$; or 2) as the shortest path between points $\vec{x}$ and $\vec{x}^\prime$ with respect to the Riemannian metric. As discussed in Section {\color{red}ADD SECTION}, the atlas-graph scheme allows for local approximation of geodesic updates (in an Eulerian fashion) by means of retractions that are Euclidean within coordinate charts. However, it is difficult to compute the shortest distance between two arbitrary points in an atlas-graph representation. In such a case, finding a minimizer to (\ref{eqn:path_length}) requires consideration of paths passing between charts, which further requires specification of a point for boundary overlap\footnote{For a manifold $\mathcal{M}$ of dimension $d$, the set of such transition points would itself be a manifold (possibly with boundary) of dimension $(d-1)$}. This computation becomes unwieldly for distance points, and so we elect to approximate shortest paths between two points using Algorithm {\color{red}INSERT ALGORITHM}.
+Geodesic paths on Riemannian manifolds are usually specified in one of two ways: 1) as the path determined by integrating the geodesic equation with initial point $\vec{x}$ and initial tangent vector $\vec{\xi}$; or 2) as the shortest path between points $\vec{x}$ and $\vec{x}^\prime$ with respect to the Riemannian metric. As discussed in Section {\color{red}ADD SECTION}, the atlas-graph scheme allows for local approximation of geodesic updates (in an Eulerian fashion) by means of retractions that are Euclidean within coordinate charts. However, it is difficult to compute the shortest distance between two arbitrary points in an atlas-graph representation. In such a case, finding a minimizer to (\ref{eqn:path_length}) requires consideration of paths passing between charts, which further requires specification of a point for boundary overlap\footnote{For a manifold $\mathcal{M}$ of dimension $d$, the set of such transition points would itself be a manifold (possibly with boundary) of dimension $(d-1)$}. This computation becomes unwieldly for distance points, and so we elect to approximate shortest paths between two points using a subgraph of points densely sampled from the underlying manifold, as generated in Algorithm \ref{alg:dense_graph}.
 
 \begin{algorithm}
     \caption{Create dense subgraph for geodesic approximation}\label{alg:dense_graph}
