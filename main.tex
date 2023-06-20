@@ -648,6 +648,26 @@ Substituting $\vec{\xi}=t\vec{\alpha}+\vec{\beta}$, and decomposing $\overline{P
 \section{Atlas-graph constructions used in experiments}\label{sec:constructions}
 \subsection{Grassmann manifold}
 \subsection{Carlsson's natural image manifold}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{carlsson_panes/klein_panes.png}
+    \caption{Caption}
+    \label{fig:klein_panes}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{carlsson_panes/patch_panes.png}
+    \caption{Caption}
+    \label{fig:patch_panes}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{carlsson_panes/polar_panes.png}
+    \caption{Caption}
+    \label{fig:polar_panes}
+\end{figure}
 
 \section{Experimental results}
 In this section, we share experimental results to demonstrate the utility of the atlas-graph approach. In Section \ref{sec:exp_grass}, we demonstrate runtime advantages of using an atlas-graph-based approach over the Pymanopt package in computing a robust online subspace estimator~\cite{pymanopt,chakraborty_gifme}. Lastly, in Section \ref{sec:exp_carlsson}, we demonstrate how the atlas-graph approach allows one to approximate arbitrary Riemannian optimization routines by using the Riemannian principal boundary (RPB) algorithm by Yao \textit{et al.} to discriminate between positive and negative quadratic patches on the Carlsson manifold~\cite{yao_2020,carlsson}.
@@ -655,10 +675,74 @@ In this section, we share experimental results to demonstrate the utility of the
 \subsection{Grassmann inductive Fr\'echet expectation estimator}\label{sec:exp_grass}
 \begin{figure}
     \centering
-    \includegraphics{grass}
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_new/n300_k10_power_scaling_iterations.png}
     \caption{Caption}
-    \label{fig:enter-label}
+    \label{fig:grass_new_n300_k10_iter}
 \end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_new/n300_k10_power_scaling_it_time.png}
+    \caption{Caption}
+    \label{fig:grass_new_n300_k10_time}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_new/n300_k5_power_scaling_it_time.png}
+    \caption{Caption}
+    \label{fig:grass_new_n300_k10_it_time}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_newer/n300_k10_power_scaling_iterations_empirical.png}
+    \caption{Caption}
+    \label{fig:grass_newer_n300_k10_emp_iter}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_newer/n300_k10_power_scaling_time_empirical.png}
+    \caption{Caption}
+    \label{fig:grass_newer_n300_k10_emp_time}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p2_pairwise.png}
+    \caption{Caption}
+    \label{fig:pairwise_n300_k10_p2}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p3_pairwise.png}
+    \caption{Caption}
+    \label{fig:pairwise_n300_k10_p3}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p5_pairwise.png}
+    \caption{Caption}
+    \label{fig:pairwise_n300_k10_p5}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p7_pairwise.png}
+    \caption{Caption}
+    \label{fig:pairwise_n300_k10_p7}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p10_pairwise.png}
+    \caption{Caption}
+    \label{fig:pairwise_n300_k10_p10}
+\end{figure}
+
 One of the motivating features of atlas-graph representations is that their construction immediately provides an easy-to-compute retraction on the manifold being represented. In the case of Riemannian manifolds wherein geodesics are difficult to compute, approximating the exponential map with a retraction that looks like affine updates within coordinate charts is advantageous from a runtime perspective, assuming the retraction approximates the exponential map sufficiently well\footnote{The degree and kind of ``closeness'' necessary between the exponential map and retractions is discussed at length for many stochastic Riemannian optimization algorithms in \cite{hosseini_and_sra}}. To belabor this point: In this subsection, we demonstrate accelerated convergence of an online Riemannian optimization algorithm on $\mathbf{Gr}_{n,k}$ via atlas-graph representation as compared to Pymanopt representation. In \cite{chakraborty_gifme}, the Grassmann inductive Fre\'echet expectation estimator (GiFEE) algorithm is presented as a means of online subspace learning on the Grassmann manifold.
 
 \subsubsection{Atlas-graph representation of $\mathbf{Gr}_{n,k}$}
@@ -720,6 +804,7 @@ where $L_i,M_i,K_i$ are as in Section \ref{sec:primitives}.
 \subsection{Transition maps}\label{sec:transition_map_klein}
 Transitioning from tangential coordinates in the $i$th chart to tangential coordinates in the $i^\prime$th chart is given by the map {\color{red}FINISH THIS}.
 
+\section{Discussion}
 
 \appendix
 \section*{Appendix}
