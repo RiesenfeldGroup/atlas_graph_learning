@@ -368,16 +368,17 @@ def draw_pos_and_neg_path_scatters():
 	ka = klein_atlas(Vecs_pos, Vecs_neg, dist=1.0,
 				kernel_fun=lambda x: 1.0)
 	# Read in stored paths
-	Xi_pos = np.load("data/stored_paths/xi_pos.npy")
-	Chart_pos = np.load("data/stored_paths/chart_pos.npy")
-	Xi_neg = np.load("data/stored_paths/xi_neg.npy")
-	Chart_neg = np.load("data/stored_paths/chart_neg.npy")
+	#Xi_pos = np.load("data/stored_paths/xi_pos.npy")
+	#Chart_pos = np.load("data/stored_paths/chart_pos.npy")
+	#Xi_neg = np.load("data/stored_paths/xi_neg.npy")
+	#Chart_neg = np.load("data/stored_paths/chart_neg.npy")
 	# Load in patches
 	thetas_pos = np.load(data_dir+"/thetas_pos_razor_big.npy")
 	phis_pos = np.load(data_dir+"/phis_pos_razor_big.npy")
 	thetas_neg = np.load(data_dir+"/thetas_neg_razor_big.npy")
 	phis_neg = np.load(data_dir+"/phis_neg_razor_big.npy")
 	# Preprocess stored paths
+	"""
 	xi_pos_list = []
 	chart_pos_list = []
 	xi_neg_list = []
@@ -387,10 +388,18 @@ def draw_pos_and_neg_path_scatters():
 		chart_pos_list.append(tuple(Chart_pos[j, :]))
 		xi_neg_list.append(Xi_neg[j, :])
 		chart_neg_list.append(tuple(Chart_neg[j, :]))
+	"""
 	x9_pos_list = []
+	for theta, phi in tqdm(zip(thetas_pos, phis_pos)):
+		x9_pos_list.append(k9_fun(theta, phi).reshape(9))
+	"""
 	for xi, chart in zip(xi_pos_list, chart_pos_list):
 		x9_pos_list.append(ka.xi_chart_to_ambient(xi, chart))
+	"""
 	x9_neg_list = []
+	for theta, phi in tqdm(zip(thetas_neg, phis_neg)):
+		x9_neg_list.append(k9_fun(theta, phi).reshape(9))
+	"""
 	for xi, chart in zip(xi_neg_list, chart_neg_list):
 		x9_neg_list.append(ka.xi_chart_to_ambient(xi, chart))
 	theta_pos_list = []
@@ -405,10 +414,11 @@ def draw_pos_and_neg_path_scatters():
 		theta, phi = find_closest_theta_phi_brute(x)
 		theta_neg_list.append(theta)
 		phi_neg_list.append(phi)
+	"""
 	x_pos_list = []
 	y_pos_list = []
 	z_pos_list = []
-	for theta, phi in zip(theta_pos_list, phi_pos_list):
+	for theta, phi in zip(thetas_pos, phis_pos):
 		u, v = theta_phi_to_uv(theta, phi)
 		x, y, z = u_v_to_xyz(u, v)
 		x_pos_list.append(x)
@@ -417,7 +427,7 @@ def draw_pos_and_neg_path_scatters():
 	x_neg_list = []
 	y_neg_list = []
 	z_neg_list = []
-	for theta, phi in zip(theta_neg_list, phi_neg_list):
+	for theta, phi in zip(thetas_neg, phis_neg):
 		u, v = theta_phi_to_uv(theta, phi)
 		x, y, z = u_v_to_xyz(u, v)
 		x_neg_list.append(x)
@@ -428,33 +438,39 @@ def draw_pos_and_neg_path_scatters():
 	fig = plt.figure(figsize=(10, 5))
 	ax1 = fig.add_subplot(121)
 	ax2 = fig.add_subplot(122, projection="3d")
-	ax1.scatter(thetas_pos, phis_pos, color="g")
+	ax1.scatter(thetas_pos, phis_pos, color="r")
 	format_polar_axes(ax1)
 	draw_klein_bottle(ax2)
 	rgb_map = colormaps["viridis"]
 	n_iters = len(x_pos_list)
+	"""
 	for ind in tqdm(range(n_iters)):
 		rgb = rgb_map(ind / n_iters)[:-1]
 		ax2.scatter([x_pos_list[ind]],
 				[y_pos_list[ind]],
 				[z_pos_list[ind]],
 				color=rgb)
-	fig.savefig("graphics/klein/pos_path_scatter.png")
+	"""
+	ax2.scatter(x_pos_list, y_pos_list, z_pos_list, color="r")
+	fig.savefig("graphics/klein/pos_path_scatter_ideal.png")
 	plt.close(fig)
 	print("Draw negative path")
 	fig = plt.figure(figsize=(10, 5))
 	ax1 = fig.add_subplot(121)
 	ax2 = fig.add_subplot(122, projection="3d")
-	ax1.scatter(thetas_neg, phis_neg, color="b")
+	ax1.scatter(thetas_neg, phis_neg, color="k")
 	format_polar_axes(ax1)
 	draw_klein_bottle(ax2)
+	"""
 	for ind in tqdm(range(n_iters)):
 		rgb = rgb_map(ind / n_iters)[:-1]
 		ax2.scatter([x_neg_list[ind]],
 				[y_neg_list[ind]],
 				[z_neg_list[ind]],
 				color=rgb)
-	fig.savefig("graphics/klein/neg_path_scatter.png")
+	"""
+	ax2.scatter(x_neg_list, y_neg_list, z_neg_list, color="k")
+	fig.savefig("graphics/klein/neg_path_scatter_ideal.png")
 	plt.close(fig)
 
 def draw_pos_and_neg_path_stored_scatters():
