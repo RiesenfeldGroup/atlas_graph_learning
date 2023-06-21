@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import colormaps
+from matplotlib.cm import ScalarMappable
 from matplotlib.gridspec import GridSpec
 from tqdm import tqdm
 
@@ -47,10 +48,18 @@ def draw_sphere(ax, alpha=0.3, eps=1e-6):
 		getattr(ax, "set_"+let+"label")(let)
 
 def format_ax_2d(ax):
-	# Set coordinate chart limits to match
+	# Set coordinate chart limits to exceed
 	# transition map boundaries
-	ax.set_xlim(-1, 1)
-	ax.set_ylim(-1, 1)
+	c = 1.5
+	ax.set_xlim(-c, c)
+	ax.set_ylim(-c, c)
+	# Draw square at transition map boundaries
+	ax.plot([-1, 1], [1, 1], "k--")
+	ax.plot([1, 1], [1, -1], "k--")
+	ax.plot([1, -1], [-1, -1], "k--")
+	ax.plot([-1, -1], [-1, 1], "k--")
+	# Make subplot as box
+	ax.set_box_aspect(1)
 
 def draw_line(ax, pt, color="red"):
 	x_0 = pt[0]
@@ -158,30 +167,52 @@ def make_multi_panel_gridspec_naive(fig):
 	for j in range(n_lams):
 		for k in range(4):
 			if k != 0:
-				ax = fig.add_subplot(n_lams, 4, 4*j + k + 1)
+				#ax = fig.add_subplot(n_lams, 4, 4*j + k + 1)
+				ax = fig.add_subplot(n_lams, 5, 5*j + k + 1)
 			else:
-				ax = fig.add_subplot(n_lams, 4, 4*j + k + 1,
+				#ax = fig.add_subplot(n_lams, 4, 4*j + k + 1,
+				ax = fig.add_subplot(n_lams, 5, 5*j + k + 1,
 							projection="3d")
 			axs[(j, k)] = ax
 	return axs
 
-def multi_panel_z():
-	fig = plt.figure(figsize=(12, 15))
+def multi_panel_y():
+	#fig = plt.figure(figsize=(10, 15))
+	fig = plt.figure(figsize=(15, 15))
 	axs = make_multi_panel_gridspec_naive(fig)
 
 	pts = get_original_pts()
-	#rot_mats = get_rot_mats_about_z()
 	rot_mats = get_rot_mats_about_y()
 	for j, rot_mat in enumerate(rot_mats):
 		ax_3d = axs[(j, 0)]
 		draw_sphere(ax_3d)
 		pts_eff = pts @ rot_mat
+		for let in letters:
+			getattr(ax_3d, "set_"+let+"ticks")([])
+			getattr(ax_3d, "set_"+let+"label")(let, labelpad=-15)
+		if j == 0:
+			ax_3d.set_title(r"Subspace in $\mathbb{R}^3$")
+		ax_faux = fig.add_subplot(n_lams, 5, 5*j + 1, zorder=-10)
+		ax_faux.spines[:].set_visible(False)
+		phi_str = format_str_from_ratio(2*j, n_lams)
+		ax_faux.set_ylabel(r"$\phi="+phi_str+"$")
+		ax_faux.set_xticks([])
+		ax_faux.set_yticks([])
 		for k, color in enumerate(phi_colors):
 			pt = pts_eff[k, :]
 			draw_line(ax_3d, pt, color=color)
 			for chart in charts:
 				try:
 					ax = axs[(j, chart + 1)]
+					lets_not = [letters[kk] for kk in charts if kk != chart]
+					if j == 0:
+						title_str = "".join(lets_not)
+						ax.set_title(title_str+" chart")
+					ax.set_ylabel(lets_not[-1], rotation=0, labelpad=15)
+					if j == (n_lams - 1):
+						ax.set_xlabel(lets_not[0], labelpad=15)
+					ax.set_xticks([])
+					ax.set_yticks([])
 					coords = pt_chart_to_coords(pt, chart)
 					ax.scatter(coords[0], coords[1], color=color)
 				except ZeroDivisionError:
@@ -190,4 +221,34 @@ def multi_panel_z():
 		for chart in charts:
 			ax = axs[(j, chart + 1)]
 			format_ax_2d(ax)
-	plt.show()
+
+	# Add colorbar
+	mappable = ScalarMappable(cmap=rgb_map)
+	mappable.set_array([0, n_phis - 1])
+	mappable.set_clim(vmin=0, vmax=n_phis - 1)
+	whole_ax = fig.add_subplot(zorder=-10)
+	whole_ax.set_visible(False)
+	cb = fig.colorbar(mappable, ax=whole_ax)
+	cb.set_label(r"$\theta$", rotation=0)
+	cb_ticks = [np.int64(val) for val in cb.get_ticks()]
+	cb_labels = []
+	for tick in cb_ticks:
+		theta_str = format_str_from_ratio(tick, 8)
+		cb_labels.append(r"$"+theta_str+"$")
+	cb.set_ticklabels(cb_labels)
+
+	#plt.show()
+	fig.savefig("graphics/gr_3-1_example.png")
+
+def format_str_from_ratio(num, denom):
+	gcd = np.gcd(num, denom)
+	num_eff = np.int64(num / gcd)
+	denom_eff = np.int64(denom / gcd)
+	if num_eff == 0:
+		return "0"
+	elif denom_eff == 1:
+		return "\pi"
+	elif num_eff == 1:
+		return "\pi/"+str(denom_eff)
+	else:
+		return str(num_eff)+"\pi/"+str(denom_eff)
