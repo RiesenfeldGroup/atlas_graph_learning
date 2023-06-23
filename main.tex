@@ -314,6 +314,7 @@ The convergence of gradient descent and N-AGD depends upon the satisfaction of c
 \end{figure}
 
 \section{The atlas-graph representation scheme}
+\iffalse
 \subsection{Atlases naturally inherit a graph structure}
 \begin{figure}
     \centering
@@ -324,6 +325,14 @@ The convergence of gradient descent and N-AGD depends upon the satisfaction of c
     \end{subfigure}\includegraphics[width=0.3\textwidth]{graphics/atlas_graph.png}\includegraphics[height=0.3\textwidth,trim=50 90 50 0,clip]{graphics/annotated_atlas_graph.png}
     \caption{\footnotesize An example of a smooth atlas on $S^2$, together with its corresponding atlas graph representation. The neighborhoods are the hemispheres centered at $\pm\hat{z}$ (red), $\pm\hat{x}$ (green), and $\pm\hat{y}$ (blue), restricted such that the orthogonal coordinates slightly exceed $\sqrt{2/3}$ for visualization purposes. The center-left graphic depicts this atlas as an undirected atlas graph, with the colors of node labels corresponding to the colors of the neighborhoods depicted in the leftmost graphics. The right graphic restricts the atlas graph to only contain edges incident to $\mathcal{U}_z$; it represents each undirected edge in the first graph as two directed edges labeled by the corresponding transition map.}
     \label{fig:atlas_graph}
+\end{figure}
+\fi
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{graphics/gr_3-1_atlas_graph.png}
+    \caption{Caption}
+    \label{fig:gr_3-1_atlas}
 \end{figure}
 
 Let $\mathcal{M}$ be a smooth manifold, and let $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ be an atlas of $\mathcal{M}$. We assume that $\lvert A\rvert$ is finite; if $\mathcal{M}$ is compact, then there exists a finite atlas $\mathcal{A}^\prime$ inducing the same differentiable structure~\cite{rowland,munkres}. We can construct a \textit{compressed atlas} by taking the set
@@ -345,8 +354,180 @@ For this reason, we refer to
 $$\overline{\mathcal{A}}=\big(\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}\big)$$
 as a \textit{compressed atlas} of $\mathcal{M}$.
 
+\subsection{Example: an atlas-graph representation of $\mathbf{Gr}_{3,1}$}\label{sec:grass_example}
+\subsubsection{Conventional atlas on $\mathbf{Gr}_{n,k}$}\label{sec:conventional_atlas}
+In this subsection, we present a common atlas for $\mathbf{Gr}_{n,k}$ {\color{red}ADD SOURCES}. We present a single coordinate chart in $\mathbf{Gr}_{n,k}$, and we use the symmetries of $\mathbf{Gr}_{n,k}$ to create other charts which together will comprise a $C^\infty$ atlas. For convenience, we define
+\begin{equation*}
+    \mathbf{col}:\mathbb{R}^{n\times k}\to\bigsqcup_{i=0}^k\mathbf{Gr}_{n,i}
+\end{equation*}
+as the map that takes $A\in\mathbb{R}^{n\times k}$ to the columnspace of $A$. If $A$ has full rank, then $\mathbf{col}A\in\mathbf{Gr}_{n,k}$. \\
+
+The first coordinate chart $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ is as follows:
+\begin{itemize}
+    \item $\mathcal{V}_0=\mathbb{R}^{(n-k)\times k}$
+    \item $\varphi_0:A\mapsto\mathbf{col}\left(\frac{I_k}{A}\right)$, where $I_k$ is the $k\times k$ identity matrix
+    \item $\mathcal{U}_0=\text{im}\varphi_0$
+\end{itemize}
+Observe that for all $A\in\mathbb{R}^{(n-k)\times k}$, the matrix $\left(\frac{I_k}{A}\right)$ is in reduced column echelon form, so $\varphi_0$ is an injective map into $\mathbf{Gr}_{n,k}$, and thus $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ comprises a coordinate chart. \\
+
+We construct the rest of the coordinate charts in the atlas as follows. Fix integers $i_1,\ldots,i_k$ satisfying $1\leq i_1<\ldots<i_k\leq n$. There exists a unique permutation $\pi_{i_1,\ldots,i_k}$ of $\{1,\ldots,n\}$ that satisfies the following conditions.
+\begin{itemize}
+    \item For $j\in\{1,\ldots,k\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=i_j$
+    \item For $j\in\{k+1,\ldots,n\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=\tilde{i}_j$, where $\tilde{i}_j$ is the $j$th smallest element of the set $\{1,\ldots,n\}\setminus\{i_1,\ldots,i_k\}$
+\end{itemize}
+Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. We are now able to construct the coordinate chart $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\varphi_{i_1,\ldots,i_k}\right)$.
+\begin{itemize}
+    \item $\mathcal{V}_{i_1,\ldots,i_k}=\mathbb{R}^{(n-k)\times k}$ (i.e., $\mathcal{V}_{i_1,\ldots,i_k}=\mathcal{V}_0$)
+    \item $\varphi_{i_1,\ldots,i_k}:A\mapsto\mathbf{col}\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)$
+    \item $\mathcal{U}_{i_1,\ldots,i_k}=\text{im}\varphi_{i_1,\ldots,i_k}$
+\end{itemize}
+The set of all such charts is an open cover for $\mathbf{Gr}_{n,k}$, and thus they together comprise an atlas of $\mathbf{Gr}_{n,k}$.
+
+\subsubsection{Grassmannian as both ``space of subspaces'' and ``space of projection matrices''}\label{sec:proj_mat}
+It is important to note that for every $k$-dimensional subspace $V\subset\mathbb{R}^n$, there exists a unique $n\times n$ projection matrix whose rowspace and columnspace are both $V$. Therefore, by isomorphism, we can think of the map $\varphi_0$ from Section \ref{sec:conventional_atlas} instead as the map
+\begin{align*}
+    \tilde{\varphi}_0:\mathbb{R}^{(n-k)\times k}&\to\mathbb{R}^{n\times n} \\
+    A&\mapsto\left(\frac{I_k}{A}\right)\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right).
+\end{align*}
+To convince yourself that $\tilde{\varphi}_0(A)$ is a projection matrix, observe that $\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right)$ is the Moore-Penrose pseudoinverse of $\left(\frac{I_k}{A}\right)$. For more compact notation, we can write
+\begin{equation}\label{eqn:phi_not_tilde_compact}
+    \tilde{\varphi}_0(A)=\left(\begin{array}{c|c}
+        \left(I+A^\top A\right)^{-1} & \left(I+A^\top A\right)^{-1}A^\top \\
+        \hline
+        A\left(I+A^\top A\right)^{-1} & A\left(I+A^\top A\right)^{-1}A^\top
+    \end{array}\right).
+\end{equation}
+Just as $\varphi_{i_1,\ldots,i_k}$ can be defined with respect to $\varphi_0$, we can define $\tilde{\varphi}_{i_1,\ldots,i_k}$ with with respect to $\tilde{\varphi}_0$.
+
+\subsubsection{\textit{Ad hoc} formation of charts on $\mathbf{Gr}_{n,k}$}\label{sec:ad_hoc_charts}
+The projection operator perspective is helpful, because it allows us to manipulate the Grassmannian using orthogonal matrices in an intuitive way. The group $\mathbf{O}(n)$ of $n\times n$ orthogonal matrices acts transitively on the Grassmannian; that is, for all $Q\in\mathbf{O}(n)$, there is an automorphism of the Grassmannian given by
+\begin{align}\label{fun:group_action}
+    f_Q:\mathbf{Gr}_{n,k}&\to\mathbf{Gr}_{n,k} \\
+    P&\mapsto QPQ^\top,
+\end{align}
+where $P$ is a projection matrix. As a matter of fact, from $\tilde{\varphi}_0(A)$, we can recover an orthogonal matrix $Q_A$ such that
+\begin{equation}\label{eqn:Q_A}
+    \tilde{\varphi}_0(A)=Q_A\left(\begin{array}{c|c}
+        I_k & \mathbf{0}_{k,n-k} \\
+        \hline
+        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)Q_A^\top.
+\end{equation}
+
+\begin{numclm}\label{clm:Q_A}
+    An orthogonal matrix $Q_A$ which satisfies Equation (\ref{eqn:Q_A}) is given by
+    $$Q_A=\left(\begin{array}{c|c}
+        \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
+        \hline
+        A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
+    \end{array}\right).$$
+    \begin{proof}
+        We first show that $Q_A$ is orthogonal. Observe the following:
+        \begin{align*}
+            Q_AQ_A^\top&=\left(\begin{array}{c|c}
+                \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
+                \hline
+                A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
+            \end{array}\right)\left(\begin{array}{c|c}
+                \sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_k+A^\top A\right)^{-1}}A^\top \\
+                \hline
+                -\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}A & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
+            \end{array}\right) \\
+            &=\left(\begin{array}{c|c}
+                \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A & \left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1} \\
+                \hline
+                A\left(I_k+A^\top A\right)^{-1}-\left(I_{n-k}+AA^\top\right)^{-1}A & A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}
+            \end{array}\right)
+        \end{align*}
+        To show $Q_A$ is orthogonal, then, it suffices to show that:
+        \begin{enumerate}[label=\arabic*)]
+            \item $\left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k$;
+            \item $\left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}$; and
+            \item $A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}$.
+        \end{enumerate}
+        These are shown in Lemmas \ref{lem:Q_A_lem_1}, \ref{lem:Q_A_lem_2}, and \ref{lem:Q_A_lem_3}, respectively. \\
+        
+        It remains to show that $Q_A\left(\begin{array}{c|c}
+        I_k & \mathbf{0}_{k,n-k} \\
+        \hline
+        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)Q_A^\top=\tilde{\varphi}_0(A)$, which is a straightforward computation.
+    \end{proof}
+\end{numclm}
+
+What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? Well, if $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
+
+\subsection{Example: an atlas-graph representation of the Carlsson manifold}\label{sec:carlsson_example}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{graphics/klein/positive_example.png} \\
+    \includegraphics[width=0.9\columnwidth]{graphics/klein/pos_path_scatter_ideal.png}
+    \caption{Top: an example of a positive quadratic patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of positive patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
+    \label{fig:pos_class}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{graphics/klein/negative_example.png} \\
+    \includegraphics[width=0.9\columnwidth]{graphics/klein/neg_path_scatter_ideal.png}
+    \caption{Top: an example of a negative quadratic patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of negative patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
+    \label{fig:neg_class}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{graphics/klein/nonquadratic_example.png}
+    \caption{An example of a nonquadratic patch in the Carlsson manifold (right), together with its representation in polar coordinates (left).}
+    \label{fig:nonquadratic}
+\end{figure}
+In the supplementary material of \cite{sritharan}, Sritharan \textit{et al.} parametrize the Klein bottle as the set of polynomials
+\begin{align*}
+    k^0_{\theta,\phi}:\mathbb{R}^2&\to\mathbb{R} \\
+    (x,y)&\mapsto\cos\phi\left(x\cos\theta+y\sin\theta\right)^2+\sin\phi\left(x\cos\theta+y\sin\theta\right)
+\end{align*}
+for $(\theta,\phi)\in[0,\pi]\times[0,2\pi]$. This parametrization of the Klein bottle can be identified with Carlsson's space of high-contrast $3\times3$ patches by restricting the argument of $k^0_{\theta,\phi}$ to $\{-1,0,1\}\times\{-1,0,1\}$. Fixing $\theta=0$, we get the family of polynomials
+$$k^0_{0,\phi}:(x,y)\mapsto x^2\cos\phi+x\sin\phi.$$
+Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K_0:[0,\pi]\times[0,2\pi]\to\mathbb{R}^{3\times3}$. The polynomials $k^0_{0,\phi}(x,y)$ are all constant in $y$ and quadratic in $x$, with the function failing to be monotonic with respect to $x$  on $[-1,1]$ if and only if $-2<\tan\phi<2$. These functions that fail to be monotonic then fall into two camps: those for which $\cos\phi$ is positive, and those for which it is negative, corresponding respectively to convexity and concavity in $x$. We therefore refer to these patches as ``convex'' and ``concave.'' \\
+
+This parametrization of the Carlsson manifold allows for numerical computation of vector transports and geodesics, albeit these remain unwieldy {\color{red} CONSIDER ADDING CITATIONS AND/OR EXAMPLES OF THE DIFFICULTY}. These computations can be approximated much faster, however, using an atlas-graph for the Carlsson manifold {\color{red} REFERENCE SOME SECTION}. The Klein bottle is not as amenable to an algebraic construction of coordinate charts as the Grassmann manifold, as there is no canonical group action which acts transitively upon it {\color{red} CONSIDER ADDING SOURCE TO REFERENCE TRANSITIVE GROUP ACTION}. However, using the scheme for local quadratic approximation of point clouds used in \cite{sritharan}, it is possible to create \textit{approximate coordinate charts} on the Carlsson manifold. That is, instead of creating the coordinate chart $\left(\mathcal{U}\subset\mathcal{M}_\text{Carlsson},\mathcal{V},\varphi\right)$, we create the tuple $\left(\tilde{\mathcal{U}}\subset\mathbb{R}^9,\mathcal{V},\tilde{\varphi}\right)$, where:
+\begin{enumerate}
+    \item $\tilde{\varphi}:\tilde{\mathcal{U}}\to\mathcal{V}$ is both a homeomorphism and a quadratic polynomial of the coordinates in $\mathcal{V}\subset\mathbb{R}^d$; and
+    \item the uniform measures on $\mathcal{U}$ and $\tilde{\mathcal{U}}$ are close in the sense of Wasserstein geometry (see, e.g., \cite{ay_2017}).
+\end{enumerate}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.png}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.png} \\
+    \includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.png}
+    \caption{Top left: coordinate charts used in our atlas-graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Top right: the same coordinate charts depicted on the Karcher representation of the Klein bottle. Bottom: the centers of these coordinate charts, depicted as high-contrast, $3\times3$ patches.}
+    \label{fig:carlsson_atlas-graph}
+\end{figure}
+
+Using this notion of an approximate atlas-graph, we construct an atlas-graph representation of the Carlsson manifold according to Algorithm \ref{alg:carlsson_atlas-graph}.
+
+\begin{algorithm}
+    \caption{Create atlas-graph approximation of Carlsson manifold}\label{alg:carlsson_atlas-graph}
+    \begin{algorithmic}
+        \Require $\left(\theta_1,\phi_1\right),\ldots,\left(\theta_j,\phi_j\right)$ sampled uniformly from $[0,\pi]\times[0,2\pi]$
+        \For{$j^\prime\gets1,\ldots,j$}
+        \Require $r>0$
+            \State $\vec{x}_j\gets K_0\left(\theta_j,\phi_j\right)$
+        \EndFor
+        \For{$\theta\gets0,\pi/8,\ldots,7\pi/8$}
+            \For{$\phi\gets0,\pi/4,\ldots,7\pi/4$}
+                \State $\vec{c}_{\theta,\phi}\gets K_0(\theta,\phi)$
+                \State $H_{\theta,\phi},L_{\theta,\phi}\gets$ local quadratic approximation of points within radius $r$ of $\vec{x}_{j^\prime}$ according to \cite{sritharan}
+                \State {\color{red}Reference some section properly digesting the Sritharan paper into my own notation}
+            \EndFor
+        \EndFor
+        \State\Return $\left\{\left(H_{j^\prime},L_{j^\prime}\right)\right\}$
+    \end{algorithmic}
+\end{algorithm}
+
+We would like to use the Riemannian Principal Boundary algorithm proposed in \cite{yao_2020} in order to learn a boundary discriminating between convex and concave patches.
+
 \subsection{For $\mathcal{M}$ smoothly embedded into $\mathbb{R}^n$, differential-geometric primitives can be derived strictly in terms of a compressed atlas}\label{sec:primitives}
-Let $\mathcal{M}$ be a differentiable manifold of dimension $d$. Say there exists a smooth, injective embedding $f:\mathcal{M}\to\mathbb{R}^n$ such that the image im$f$ of $f$ is bounded. The closure of im$f$ is compact, and so there exists a finite cover $\left\{\mathcal{U}_i\right\}_{i\in\mathcal{A}}$ of im$f$ such that $\mathcal{U}_i$ is topologically trivial\footnote{See Appendix \ref{app:top_triv}.} for all $i$. Because $\mathcal{U}_i$ is topologically trivial, there exists an atlas $\mathcal{A}=\left\{\left(\mathcal{U}_i,\mathcal{V}_i,\varphi_i\right)\right\}_{i\in A}$ of im$f$ such that $\vec{0}\in\mathcal{V}_i$ for all $i\in A$. We can identify $\mathcal{V}_i$ with a subset of $T_{\varphi_i^{-1}\left(\vec{0}\right)}\left(\text{im}f\right)$ using the restriction of an invertible, affine map $g:\mathbb{R}^d\to T_{\varphi_i^{-1}\left(\vec{0}\right)}\left(\text{im}f\right)$. \\
+Let $\mathcal{M}$ be a differentiable manifold of dimension $d$. Say there exists a smooth, injective embedding $f:\mathcal{M}\to\mathbb{R}^n$ such that the image im$f$ of $f$ is bounded. The closure of im$f$ is compact, and so there exists a finite cover $\left\{\mathcal{U}_i\right\}_{i\in\mathcal{A}}$ of im$f$ such that $\mathcal{U}_i$ is topologically trivial\footnote{I.e., homeomorphic to an open disk of the same dimension.} for all $i$. Because $\mathcal{U}_i$ is topologically trivial, there exists an atlas $\mathcal{A}=\left\{\left(\mathcal{U}_i,\mathcal{V}_i,\varphi_i\right)\right\}_{i\in A}$ of im$f$ such that $\vec{0}\in\mathcal{V}_i$ for all $i\in A$. We can identify $\mathcal{V}_i$ with a subset of $T_{\varphi_i^{-1}\left(\vec{0}\right)}\left(\text{im}f\right)$ using the restriction of an invertible, affine map $g:\mathbb{R}^d\to T_{\varphi_i^{-1}\left(\vec{0}\right)}\left(\text{im}f\right)$. \\
 
 It will be helpful to define the shorthand $f_i:=\left(f\circ\varphi_i^{-1}\right)$. We refer to $\overline{\mathcal{V}}_i;=f_i\left(\mathcal{V}_i\right)$ as the \textit{image} of $\mathcal{V}_i$. Further, we use the shorthand $\vec{x}_i:=f_i\left(\vec{0}\right)$ to refer to the \textit{center} of $\overline{\mathcal{V}}_i$. By Taylor's Theorem, we may approximate $f_i$ using
 \begin{equation}\label{eqn:quad_approx}
@@ -542,6 +723,7 @@ Geodesic paths on Riemannian manifolds are usually specified in one of two ways:
 \end{algorithm}
 
 \subsubsection{Parallel transport computations}\label{sec:par_trans}
+{\color{red} SHOULD I KEEP THIS IN HERE? I DO NOT USE THESE MATHS ANYWHERE IN THE CODE, BUT IT IS AN INDEPENDENT POINT OF INTEREST WITH RESPECT TO THE THESIS OF THE PARENT SECTION.} \\
 Within coordinate chart $i$, the relationship between tangential and ambient coordinates is given by
 $$\vec{x}=\frac{1}{2}M_iK_i\left(\vec{\xi}\otimes\vec{\xi}\right)+L_i\vec{\xi}+\vec{x}_i.$$
 Given this relationship, the projection matrix $P$ onto $T_{\vec{x}}\mathcal{M}$ is given by
@@ -569,11 +751,6 @@ Substituting $\vec{\xi}=t\vec{\alpha}+\vec{\beta}$, and decomposing $\overline{P
     &\hspace{5mm}+t^2\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\alpha}\right)+t\left[\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\beta}\right)+\left(\vec{\beta}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\alpha}\right)\right]\\ 
     &\hspace{5mm}+t^2\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\alpha}\otimes I\right)+t\left[\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\beta}\otimes I\right)+\left(\vec{\beta}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\alpha}\otimes I\right)\right]\Bigg)H_i^\top M_i^\top
 \end{align*}
-
-\subsection{Theoretical advantages of the atlas-graph representation approach}\label{sec:theoretical_adv}
-\subsubsection{Accelerated first-order updates through quasi-affine retractions}\label{sec:acc_ret}
-
-\subsection{Learning atlas-graph representations of manifolds from point clouds}\label{sec:from_point_clouds}
 
 \iffalse
 \begin{algorithm}
@@ -644,43 +821,6 @@ Substituting $\vec{\xi}=t\vec{\alpha}+\vec{\beta}$, and decomposing $\overline{P
         \State \Return $\sqrt{\mathbf{Tr}\left[\arccos^2\Lambda\right]}$
     \end{algorithmic}
 \end{algorithm}
-
-\subsubsection{Mitigation of the curse of dimensionality}\label{sec:curse}
-
-\section{Atlas-graph constructions used in experiments}\label{sec:constructions}
-\subsection{Grassmann manifold}
-\subsubsection{Coordinate charts}
-\begin{figure}
-    \centering
-    \fbox{\includegraphics[width=0.9\columnwidth]{graphics/gr_3-1_example.png}}
-    \caption{Caption}
-    \label{fig:gr_3_1}
-\end{figure}
-
-\subsubsection{Transition maps}
-\subsection{Carlsson's natural image manifold}
-\subsubsection{Coordinate charts}
-\subsubsection{Transition maps}
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{carlsson_panes/polar_panes.png}
-    \caption{Coordinate charts used to make an atlas-graph representation of the Carlsson manifold, as described in Section {\color{red}ADD SECTION}, represented in polar coordinates. Blue points denote points included in the chart, while red points denote points excluded from the chart.}
-    \label{fig:polar_panes}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{carlsson_panes/klein_panes.png}
-    \caption{Coordinate charts used to make an atlas-graph representation of the Carlsson manifold, as described in Section {\color{red}ADD SECTION}, shown in the Karcher representation of the Klein bottle.}
-    \label{fig:klein_panes}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{carlsson_panes/patch_panes.png}
-    \caption{Centers of coordinate charts used to make an atlas-graph representation of the Carlsson manifold, as described in Section {\color{red}ADD SECTION}, represented as high-contrast, $3\times3$ patches.}
-    \label{fig:patch_panes}
-\end{figure}
 
 \section{Experimental results}
 In this section, we share experimental results to demonstrate the utility of the atlas-graph approach. In Section \ref{sec:exp_grass}, we demonstrate runtime advantages of using an atlas-graph-based approach over the Pymanopt package in computing a robust online subspace estimator~\cite{pymanopt,chakraborty_gifme}. Lastly, in Section \ref{sec:exp_carlsson}, we demonstrate how the atlas-graph approach allows one to approximate arbitrary Riemannian optimization routines by using the Riemannian principal boundary (RPB) algorithm by Yao \textit{et al.} to discriminate between positive and negative quadratic patches on the Carlsson manifold~\cite{yao_2020,carlsson}.
@@ -786,39 +926,7 @@ To the authors' knowledge, there is no known algorithm for computing the Fr\'ech
 
 
 \subsection{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/positive_example.png} \\
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/pos_path_scatter_ideal.png}
-    \caption{Top: an example of a positive quadratic patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of positive patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
-    \label{fig:pos_class}
-\end{figure}
 
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/negative_example.png} \\
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/neg_path_scatter_ideal.png}
-    \caption{Top: an example of a negative quadratic patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of negative patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
-    \label{fig:neg_class}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/nonquadratic_example.png}
-    \caption{An example of a nonquadratic patch in the Carlsson manifold (right), together with its representation in polar coordinates (right).}
-    \label{fig:nonquadratic}
-\end{figure}
-
-In the supplementary material of \cite{sritharan}, Sritharan \textit{et al.} parametrize the Klein bottle as the set of polynomials
-\begin{align*}
-    k^0_{\theta,\phi}:\mathbb{R}^2&\to\mathbb{R} \\
-    (x,y)&\mapsto\cos\phi\left(x\cos\theta+y\sin\theta\right)^2+\sin\phi\left(x\cos\theta+y\sin\theta\right)
-\end{align*}
-for $(\theta,\phi)\in[0,\pi]\times[0,2\pi]$. This parametrization of the Klein bottle can be identified with Carlsson's space of high-contrast $3\times3$ patches by restricting the argument of $k^0_{\theta,\phi}$ to $\{-1,0,1\}\times\{-1,0,1\}$. Fixing $\theta=0$, we get the family of polynomials
-$$k^0_{0,\phi}:(x,y)\mapsto x^2\cos\phi+x\sin\phi.$$
-These are all constant in $y$ and quadratic in $x$, with the function failing to be monotonic with respect to $x$  on $[-1,1]$ if and only if $-2<\tan\phi<2$. These functions that fail to be monotonic then fall into two camps: those for which $\cos\phi$ is positive, and those for which it is negative, corresponding respectively to convexity and concavity in $x$. We therefore refer to these patches as ``convex'' and ``concave.'' \\
-
-We would like to use the Riemannian Principal Boundary algorithm proposed in \cite{yao_2020} in order to learn a boundary discriminating between convex and concave patches. \\
 
 For the univariate kernel $\kappa_h$ specified in Section 2.2 of \cite{yao_2020}, we use the indicator function for the ball of radius $h$. \\
 
@@ -855,24 +963,28 @@ By construction, $\tilde{d}_i\left(\vec{\xi}_0,\vec{\xi}_1\right)$ is symmetric 
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/pos_path_scatter.png}
-    \caption{The path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation {\color{red}ADD THIS}) for the class of positive patches.}
-    \label{fig:pos_path}
+    \includegraphics[width=0.3\columnwidth]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/bou_path_scatter.png}
+    \caption{Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation {\color{red}ADD THIS}) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
+    \label{fig:actual_path}
 \end{figure}
 
+\iffalse
 \begin{figure}
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/neg_path_scatter.png}
     \caption{The path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation {\color{red}ADD THIS}) for the class of negative patches.}
     \label{fig:neg_path}
 \end{figure}
+\fi
 
+\iffalse
 \begin{figure}
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/bou_path_scatter.png}
     \caption{The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions depicted in Figures \ref{fig:pos_path} and \ref{fig:neg_path}.}
     \label{fig:bou_path}
 \end{figure}
+\fi
 
 \subsubsection{Transition boundaries}\label{sec:transition_boundaries}
 Transition maps are constructed using the methodology behind Expression (\ref{eqn:simplified_quartic}). Coordinate charts were constructed by a least-squares quadratic fit as in \cite{sritharan}. The points for the $i$th fit were chosen as the set of all texture points ({\color{red}DEFINE THIS}) within radius $r_i$ of center $\vec{p}_i$ ({\color{red}MAKE TABLE SHOWING $(r_i,\vec{p}_i)$ pairs}). To be pedantic: this is the set of all texture points $\vec{x}_j$ satisfying the quadratic $\vec{y}_j^\top\vec{y}_j<r_i^2$ under the change of coordinates $\vec{y}_j=\vec{x}_j-\vec{p}_j$. Within the $i$th coordinate chart, then, Expression (\ref{eqn:simplified_quartic}) yields the inequality
@@ -890,34 +1002,15 @@ Transitioning from tangential coordinates in the $i$th chart to tangential coord
 \section*{Appendix}
 
 \section{Atlas-graph representations of common manifolds}
+\subsection{Determining the Levi-Civita connection of a Riemannian metric}\label{app:levicivita}
+For Riemannian manifold $\mathcal{M}$ with metric $\mathfrak{g}$, the \textit{Levi-Civita connection} is a smooth map $\nabla:\mathfrak{X}(\mathcal{M})\times\mathfrak{X}(M)\to\mathfrak{X}(\mathcal{M})$ uniquely determined by $\mathfrak{g}$. While the Levi-Civita connection is a special case of affine connections on differentiable manifolds, the Levi-Civita connection is most common in Riemannian geometry. For this reason, instead of motivating the Levi-Civita connection in terms of affine connections, we define it as the unique operator satisfying the following system of equations (given in local coordinates for some small neighborhood $\mathcal{U}\subset\mathcal{M}$). These equations use Einstein summation and assume the existence of vector fields $X_1,\ldots,X_d\in\mathfrak{X}(\mathcal{M})$ such that $X_1(x),\ldots,X_d(x)$ is a basis of $T_x\mathcal{M}$ for all $x\in\mathcal{U}$.
+\begin{align}\label{eqn:lc_identities}
+    \Gamma_{cab}&=\frac{1}{2}\left(\partial_{X_a}\mathfrak{g}_{bc}+\partial_{X_b}\mathfrak{g}_{ac}-\partial_{X_c}\mathfrak{g}_{ab}\right) \\
+    \Gamma_{cab}&=\mathfrak{g}_{cd}\Gamma^d_{ab} \\
+    \nabla_{X_i}X_j&=\Gamma^k_{ij}X_k
+\end{align}
+
 \subsection{Grassmannian}
-\subsubsection{Conventional atlas}\label{sec:conventional_atlas}
-In this subsection, we present a common atlas for $\mathbf{Gr}_{n,k}$. We present a single coordinate chart in $\mathbf{Gr}_{n,k}$, and we use the symmetries of $\mathbf{Gr}_{n,k}$ to create other charts which together will comprise a $C^\infty$ atlas. For convenience, we define
-\begin{equation*}
-    \mathbf{col}:\mathbb{R}^{n\times k}\to\bigsqcup_{i=0}^k\mathbf{Gr}_{n,i}
-\end{equation*}
-as the map that takes $A\in\mathbb{R}^{n\times k}$ to the columnspace of $A$. If $A$ has full rank, then $\mathbf{col}A\in\mathbf{Gr}_{n,k}$. \\
-
-The first coordinate chart $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ is as follows:
-\begin{itemize}
-    \item $\mathcal{V}_0=\mathbb{R}^{(n-k)\times k}$
-    \item $\varphi_0:A\mapsto\mathbf{col}\left(\frac{I_k}{A}\right)$, where $I_k$ is the $k\times k$ identity matrix
-    \item $\mathcal{U}_0=\text{im}\varphi_0$
-\end{itemize}
-Observe that for all $A\in\mathbb{R}^{(n-k)\times k}$, the matrix $\left(\frac{I_k}{A}\right)$ is in reduced column echelon form, so $\varphi_0$ is an injective map into $\mathbf{Gr}_{n,k}$, and thus $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ comprises a coordinate chart. \\
-
-We construct the rest of the coordinate charts in the atlas as follows. Fix integers $i_1,\ldots,i_k$ satisfying $1\leq i_1<\ldots<i_k\leq n$. There exists a unique permutation $\pi_{i_1,\ldots,i_k}$ of $\{1,\ldots,n\}$ that satisfies the following conditions.
-\begin{itemize}
-    \item For $j\in\{1,\ldots,k\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=i_j$
-    \item For $j\in\{k+1,\ldots,n\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=\tilde{i}_j$, where $\tilde{i}_j$ is the $j$th smallest element of the set $\{1,\ldots,n\}\setminus\{i_1,\ldots,i_k\}$
-\end{itemize}
-Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. We are now able to construct the coordinate chart $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\varphi_{i_1,\ldots,i_k}\right)$.
-\begin{itemize}
-    \item $\mathcal{V}_{i_1,\ldots,i_k}=\mathbb{R}^{(n-k)\times k}$ (i.e., $\mathcal{V}_{i_1,\ldots,i_k}=\mathcal{V}_0$)
-    \item $\varphi_{i_1,\ldots,i_k}:A\mapsto\mathbf{col}\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)$
-    \item $\mathcal{U}_{i_1,\ldots,i_k}=\text{im}\varphi_{i_1,\ldots,i_k}$
-\end{itemize}
-The set of all such charts is an open cover for $\mathbf{Gr}_{n,k}$, and thus they together comprise an atlas of $\mathbf{Gr}_{n,k}$.
 
 \begin{numclm}\label{clm:equiv_inv}
     For $L\in\mathcal{U}_0$, let $A$ be the unique element of $\mathbb{R}^{(n-k)\times k}$ such that $L=\mathbf{col}\left(\frac{I_k}{A}\right)$. Then $L\in\mathcal{U}_0\cap\mathcal{U}_{2,\ldots,k+1}$ if and only if the bottom-right entry of $A$ is nonzero.
@@ -975,79 +1068,6 @@ $$\sigma_{j,j^\prime}:l\mapsto\left\{\begin{array}{lr}
 \end{array}\right..$$
 There are $(n-k)k$ such maps. The following observation about these $\Sigma_{j,j^\prime}$ are the basis for our construction of transition boundaries on atlas-graph representations of the Grassmannian.
 
-\subsubsection{Grassmannian as both ``space of subspaces'' and ``space of projection matrices''}\label{sec:proj_mat}
-It is important to note that for every $k$-dimensional subspace $V\subset\mathbb{R}^n$, there exists a unique $n\times n$ projection matrix whose rowspace and columnspace are both $V$. Therefore, by isomorphism, we can think of the map $\varphi_0$ from Section \ref{sec:conventional_atlas} instead as the map
-\begin{align*}
-    \tilde{\varphi}_0:\mathbb{R}^{(n-k)\times k}&\to\mathbb{R}^{n\times n} \\
-    A&\mapsto\left(\frac{I_k}{A}\right)\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right).
-\end{align*}
-To convince yourself that $\tilde{\varphi}_0(A)$ is a projection matrix, observe that $\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right)$ is the Moore-Penrose pseudoinverse of $\left(\frac{I_k}{A}\right)$. For more compact notation, we can write
-\begin{equation}\label{eqn:phi_not_tilde_compact}
-    \tilde{\varphi}_0(A)=\left(\begin{array}{c|c}
-        \left(I+A^\top A\right)^{-1} & \left(I+A^\top A\right)^{-1}A^\top \\
-        \hline
-        A\left(I+A^\top A\right)^{-1} & A\left(I+A^\top A\right)^{-1}A^\top
-    \end{array}\right).
-\end{equation}
-Just as $\varphi_{i_1,\ldots,i_k}$ can be defined with respect to $\varphi_0$, we can define $\tilde{\varphi}_{i_1,\ldots,i_k}$ with with respect to $\tilde{\varphi}_0$. \\
-
-The projection operator perspective is helpful, because it allows us to manipulate the Grassmannian using orthogonal matrices in an intuitive way. The group $\mathbf{O}(n)$ of $n\times n$ orthogonal matrices acts transitively on the Grassmannian; that is, for all $Q\in\mathbf{O}(n)$, there is an automorphism of the Grassmannian given by
-\begin{align}\label{fun:group_action}
-    f_Q:\mathbf{Gr}_{n,k}&\to\mathbf{Gr}_{n,k} \\
-    P&\mapsto QPQ^\top,
-\end{align}
-where $P$ is a projection matrix. As a matter of fact, from $\tilde{\varphi}_0(A)$, we can recover an orthogonal matrix $Q_A$ such that
-\begin{equation}\label{eqn:Q_A}
-    \tilde{\varphi}_0(A)=Q_A\left(\begin{array}{c|c}
-        I_k & \mathbf{0}_{k,n-k} \\
-        \hline
-        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
-    \end{array}\right)Q_A^\top.
-\end{equation}
-
-\begin{numclm}\label{clm:Q_A}
-    An orthogonal matrix $Q_A$ which satisfies Equation (\ref{eqn:Q_A}) is given by
-    $$Q_A=\left(\begin{array}{c|c}
-        \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
-        \hline
-        A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
-    \end{array}\right).$$
-    \begin{proof}
-        We first show that $Q_A$ is orthogonal. Observe the following:
-        \begin{align*}
-            Q_AQ_A^\top&=\left(\begin{array}{c|c}
-                \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
-                \hline
-                A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
-            \end{array}\right)\left(\begin{array}{c|c}
-                \sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_k+A^\top A\right)^{-1}}A^\top \\
-                \hline
-                -\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}A & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
-            \end{array}\right) \\
-            &=\left(\begin{array}{c|c}
-                \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A & \left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1} \\
-                \hline
-                A\left(I_k+A^\top A\right)^{-1}-\left(I_{n-k}+AA^\top\right)^{-1}A & A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}
-            \end{array}\right)
-        \end{align*}
-        To show $Q_A$ is orthogonal, then, it suffices to show that:
-        \begin{enumerate}[label=\arabic*)]
-            \item $\left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k$;
-            \item $\left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}$; and
-            \item $A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}$.
-        \end{enumerate}
-        These are shown in Lemmas \ref{lem:Q_A_lem_1}, \ref{lem:Q_A_lem_2}, and \ref{lem:Q_A_lem_3}, respectively. \\
-        
-        It remains to show that $Q_A\left(\begin{array}{c|c}
-        I_k & \mathbf{0}_{k,n-k} \\
-        \hline
-        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
-    \end{array}\right)Q_A^\top=\tilde{\varphi}_0(A)$, which is a straightforward computation.
-    \end{proof}
-\end{numclm}
-
-What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? Well, if $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
-
 \iffalse
 This rationale is critical to the following Claim, which we use to compute the Riemannian metric at each point in the coordinate chart corresponding to $\varphi_0$.
 
@@ -1064,9 +1084,6 @@ Say $X\in\mathbb{R}^{n\times k}$ has full rank. Thinking of $\mathbf{Gr}_{n,k}$ 
     &=\sum_{j=1}^k\left[X\left(X^\top X\right)^{-1}X^\top\right]_{i_ji_j}
 \end{align*}
 Note that the diagonal entries of $X\left(X^\top X\right)X^\top$ are guaranteed to be nonnegative by the positive-semidefiniteness of $X\left(X^\top X\right)^{-1}X^\top$.
-
-\subsubsection{\textit{Ad hoc} chart formation}\label{sec:ad_hoc_chart}
-In Section \ref{sec:proj_mat}, we showed how the orthogonal matrices act transitively on $\mathbf{Gr}_{n,k}$. This serves a second way by which one can formalize the creation of all coordinate charts $\varphi_{i_1,\ldots,i_k}$ from $\varphi_0$ as in Section \ref{sec:conventional_atlas}, using permutation matrices. More importantly, this observation allows us to make ``\textit{ad hoc}'' coordinate charts centered at arbitrary points. {\color{red}THIS IS IMPORTANT; FINISH THIS SECTION.} 
 
 \subsubsection{Local metric equivalence of coordinate charts}\label{sec:metric_equivalence}
 We define
