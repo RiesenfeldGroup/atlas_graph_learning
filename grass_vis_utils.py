@@ -256,7 +256,7 @@ def format_str_from_ratio(num, denom):
 		return str(num_eff)+"\pi/"+str(denom_eff)
 
 def atlas_graph_diagram():
-	fig = plt.figure(figsize=(15, 15))
+	fig = plt.figure(figsize=(15, 12))
 	# Draw chart images
 	ax_x = fig.add_subplot(3, 3, 1, projection="3d")
 	ax_y = fig.add_subplot(3, 3, 4, projection="3d")
@@ -284,6 +284,26 @@ def atlas_graph_diagram():
 			ys.append(y)
 			zs.append(z)
 		ax.plot(xs, ys, zs, color="k")
+		ax.set_box_aspect(np.ones(3))
+		for let in letters:
+			ticklabels = getattr(ax, "get_"+let+"ticks")()
+			getattr(ax, "set_"+let+"ticklabels")([""]*len(ticklabels))
+			getattr(ax, "set_"+let+"label")(let, labelpad=-15, fontsize=16)
+
+	# Label charts
+	ax_x_faux = fig.add_subplot(3, 3, 1, zorder=-10)
+	ax_y_faux = fig.add_subplot(3, 3, 4, zorder=-10)
+	ax_z_faux = fig.add_subplot(3, 3, 7, zorder=-10)
+	axs_faux = [ax_x_faux, ax_y_faux, ax_z_faux]
+	for j, toople in enumerate(zip(axs_faux, letters)):
+		ax, let = toople
+		not_lets = [lett for lett in letters if lett != let]
+		nl_str = "".join(not_lets)
+		ax.set_ylabel(r"$\mathcal{U}_{"+nl_str+"}$", fontsize=16,
+				rotation=0)
+		ax.set_xticks([])
+		ax.set_yticks([])
+		ax.spines[:].set_visible(False)
 
 	# Draw graph
 	gs = GridSpec(3, 3)
@@ -337,8 +357,9 @@ def draw_networkx_for_atlas_graph(ax=None):
 				labels=label_dict,
 				node_color="k",
 				font_color="white",
+				font_size=16,
 				alpha=1.0,
-				node_size=800,
+				node_size=1000,
 				connectionstyle="arc3, rad = 0.2",
 				arrowsize=40)
 

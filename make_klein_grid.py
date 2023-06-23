@@ -103,10 +103,12 @@ for j_theta, theta in enumerate(theta_flags):
 
 		if j_theta == 0:
 			label_str = format_str_from_ratio(j_phi, 4)
-			ax_faux.set_xlabel(r"$\theta="+label_str+"$")
+			ax_faux.set_xlabel(r"$\theta="+label_str+"$", rotation=90,
+						fontsize=16)
 		if j_phi == 0:
 			label_str = format_str_from_ratio(j_theta, 8)
-			ax_faux.set_ylabel(r"$\phi="+label_str+"$")
+			ax_faux.set_ylabel(r"$\phi="+label_str+"$", rotation=0,
+						fontsize=16, labelpad=35)
 
 		ax = fig.add_subplot(8, 8, 56-8*j_theta+j_phi+1,
 					projection="3d")
@@ -138,10 +140,12 @@ for j_theta, theta in enumerate(theta_flags):
 
 		if j_theta == 0:
 			label_str = format_str_from_ratio(j_phi, 4)
-			ax.set_xlabel(r"$\theta="+label_str+"$")
+			ax.set_xlabel(r"$\theta="+label_str+"$", rotation=90,
+					fontsize=16)
 		if j_phi == 0:
 			label_str = format_str_from_ratio(j_theta, 8)
-			ax.set_ylabel(r"$\phi="+label_str+"$")
+			ax.set_ylabel(r"$\phi="+label_str+"$", rotation=0,
+					fontsize=16, labelpad=35)
 
 #plt.show()
 fig.savefig(fig_dir+"/polar_panes.png")
@@ -157,10 +161,12 @@ for j_theta, theta in enumerate(theta_flags):
 
 		if j_theta == 0:
 			label_str = format_str_from_ratio(j_phi, 4)
-			ax.set_xlabel(r"$\theta="+label_str+"$")
+			ax.set_xlabel(r"$\theta="+label_str+"$", rotation=90,
+					fontsize=16)
 		if j_phi == 0:
-			labe_str = format_str_from_ratio(j_theta, 8)
-			ax.set_ylabel(r"$\phi="+label_str+"$")
+			label_str = format_str_from_ratio(j_theta, 8)
+			ax.set_ylabel(r"$\phi="+label_str+"$", rotation=0,
+					fontsize=16, labelpad=35)
 
 #plt.show()
 fig.savefig(fig_dir+"/patch_panes.png")

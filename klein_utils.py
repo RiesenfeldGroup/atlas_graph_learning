@@ -99,6 +99,8 @@ def format_polar_axes(ax):
 	ax.set_yticks(polar_yticks)
 	ax.set_xticklabels(polar_xlabels)
 	ax.set_yticklabels(polar_ylabels)
+	ax.set_xlabel(r"$\theta$", fontsize=16)
+	ax.set_ylabel(r"$\phi$", fontsize=16, rotation=0)
 
 def make_zig_zag_gif(png_dir="graphics/klein/klein_path", filename="klein_path.gif"):
 	# Bleach PNG directory
@@ -588,7 +590,8 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable = ScalarMappable(cmap=rgb_map)
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
-	fig.colorbar(mappable, shrink=0.6, label="Iteration")
+	cb = fig.colorbar(mappable, shrink=0.6)
+	cb.set_label("Iteration", fontsize=16)
 	fig.savefig("graphics/klein/pos_path_scatter.png")
 	plt.close(fig)
 	print("Draw negative path")
@@ -607,7 +610,8 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable = ScalarMappable(cmap=rgb_map)
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
-	fig.colorbar(mappable, shrink=0.6, label="Iteration")
+	cb = fig.colorbar(mappable, shrink=0.6)
+	cb.set_label("Iteration", fontsize=16)
 	fig.savefig("graphics/klein/neg_path_scatter.png")
 	plt.close(fig)
 	print("Draw boundary")
@@ -626,6 +630,7 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable = ScalarMappable(cmap=rgb_map)
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
-	fig.colorbar(mappable, shrink=0.6, label="Iteration")
+	cb = fig.colorbar(mappable, shrink=0.6)
+	cb.set_label("Iteration", fontsize=16)
 	fig.savefig("graphics/klein/bou_path_scatter.png")
 	plt.close(fig)
