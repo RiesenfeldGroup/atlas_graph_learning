@@ -3,10 +3,12 @@ import matplotlib.pyplot as plt
 from matplotlib import colormaps
 from matplotlib.cm import ScalarMappable
 from matplotlib.gridspec import GridSpec
+import networkx as nx
 from tqdm import tqdm
 
 twopi = 2*np.pi
 rt2 = np.sqrt(2)
+NoneType = type(None)
 
 n_thetas = 40
 n_radii = 40
@@ -25,7 +27,7 @@ lam_colors = ["red", "orange", "yellow", "green", "blue"]
 rgb_map = colormaps["viridis"]
 phi_colors = [rgb_map(val)[:-1] for val in np.linspace(0, 1, n_phis)]
 
-def draw_sphere(ax, alpha=0.3, eps=1e-6):
+def draw_sphere(ax, alpha=0.3, eps=1e-6, color="grey"):
 	radii = np.linspace(eps, 1.0, n_radii)
 	thetas = np.linspace(0, twopi, n_thetas)
 	Radii, Thetas = np.meshgrid(radii, thetas)
@@ -40,9 +42,9 @@ def draw_sphere(ax, alpha=0.3, eps=1e-6):
 	Z_lo = -Z_hi
 
 	ax.plot_surface(X, Y, Z_hi, alpha=alpha,
-			color="grey")
+			color=color)
 	ax.plot_surface(X, Y, Z_lo, alpha=alpha,
-			color="grey")
+			color=color)
 
 	for let in letters:
 		getattr(ax, "set_"+let+"label")(let)
@@ -252,3 +254,115 @@ def format_str_from_ratio(num, denom):
 		return "\pi/"+str(denom_eff)
 	else:
 		return str(num_eff)+"\pi/"+str(denom_eff)
+
+def atlas_graph_diagram():
+	fig = plt.figure(figsize=(15, 15))
+	# Draw chart images
+	ax_x = fig.add_subplot(3, 3, 1, projection="3d")
+	ax_y = fig.add_subplot(3, 3, 4, projection="3d")
+	ax_z = fig.add_subplot(3, 3, 7, projection="3d")
+	axs = [ax_x, ax_y, ax_z]
+	I = np.eye(3)
+	thetas = np.linspace(0, twopi, n_thetas)
+	for j, toople in enumerate(zip(axs, colors)):
+		ax, color = toople
+		draw_sphere(ax, color=color)
+		not_js = [k for k in range(3) if k != j]
+		k_0 = not_js[0]
+		k_1 = not_js[1]
+		vec_0 = I[k_0, :]
+		vec_1 = I[k_1, :]
+		sints = np.sin(thetas)
+		costs = np.cos(thetas)
+		pts = np.outer(sints, vec_0) + np.outer(costs, vec_1)
+		xs = []
+		ys = []
+		zs = []
+		for k in range(n_thetas):
+			x, y, z = pts[k, :]
+			xs.append(x)
+			ys.append(y)
+			zs.append(z)
+		ax.plot(xs, ys, zs, color="k")
+
+	# Draw graph
+	gs = GridSpec(3, 3)
+	ax = fig.add_subplot(gs[:, 1:])
+	draw_networkx_for_atlas_graph(ax)
+
+	#plt.show()
+	fig.savefig("graphics/gr_3-1_atlas_graph.png")
+
+def draw_networkx_for_atlas_graph(ax=None):
+	if isinstance(ax, NoneType):
+		fig = plt.figure(figsize=(10, 10))
+		ax = fig.add_subplot()
+		ax.spines[:].set_visible(False)
+
+	angle = 2*np.pi/3
+	sina = np.sin(angle)
+	cosa = np.cos(angle)
+	rot_mat = np.array([[cosa, -sina],
+				[sina, cosa]])
+	base_vec = np.array([0.0, 1.0])
+
+	G = nx.DiGraph()
+	label_dict = {}
+	pos_dict = {}
+	for j, let in enumerate(letters):
+		otras = [lett for lett in letters if lett != let]
+		G.add_node(j)
+		label_dict[j] = r"$\mathcal{V}_{"+"".join(otras)+"}$"
+		rot_mat_eff = np.linalg.matrix_power(rot_mat, j)
+		pos_dict[j] = rot_mat_eff @ base_vec
+
+	mid_dict = {}
+	for j in range(3):
+		val_j = pos_dict[j]
+		for k in range(j, 3):
+			val_k = pos_dict[k]
+			if k != j:
+				mid_dict[(j, k)] = (val_j + val_k) / 2
+	forward_pairs = [(0, 1), (1, 2), (2, 0)]
+	factor_long = 1.2
+	factor_smol = 0.8
+
+	for j in range(3):
+		for k in range(3):
+			if k != j:
+				G.add_edge(j, k)
+
+	# Draw DiGraph
+	nx.draw_networkx(G, ax=ax, pos=pos_dict,
+				labels=label_dict,
+				node_color="k",
+				font_color="white",
+				alpha=1.0,
+				node_size=800,
+				connectionstyle="arc3, rad = 0.2",
+				arrowsize=40)
+
+	# Manually label edges
+	for j in range(3):
+		not_js = [jj for jj in range(3) if jj != j]
+		for k in range(3):
+			not_ks = [kk for kk in range(3) if kk != k]
+			if k != j:
+				pair = (j, k)
+				pair_list = list(pair)
+				pair_list.sort()
+				pair_sorted = tuple(pair_list)
+				mid = mid_dict[pair_sorted]
+				if pair in forward_pairs:
+					factor = factor_long
+				else:
+					factor = factor_smol
+				label_pos = factor * mid
+				from_label = "".join([letters[jj] for jj in not_js])
+				to_label = "".join([letters[kk] for kk in not_ks])
+				edge_label = r"$\psi_{"+from_label+"\\to"+" "+to_label+"}$"
+				x, y = label_pos
+				ax.text(x, y, edge_label, fontsize=16)
+
+	ax.set_box_aspect(1)
+	ax.spines[:].set_visible(False)
