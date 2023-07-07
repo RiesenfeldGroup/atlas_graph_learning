@@ -1,115 +1,314 @@
-\documentclass[a4paper]{article}
-\usepackage[utf8x]{inputenc}
+\documentclass[twoside,11pt]{article}
 
-\setlength\parindent{0cm}
-\pagenumbering{arabic}
+\usepackage{blindtext}
 
+\usepackage{jmlr2e}
+
+%\documentclass[a4paper]{article}
+%\usepackage[utf8x]{inputenc}
+
+%\setlength\parindent{0cm}
+%\pagenumbering{arabic}
+
+% Extra packages Ryan insists on using
+\usepackage{xcolor,colortbl}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{amsthm}
 \usepackage{mathtools}
 \usepackage{enumitem}
-\usepackage[margin=1in]{geometry}
-\usepackage{xcolor,colortbl}
-\usepackage{sidecap}
-\usepackage{subcaption}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
-
-\theoremstyle{definition}
-\newtheorem{numrmk}{Remark}
-\newtheorem*{rmk}{Remark}
-\newtheorem{numclm}{Claim}
-\newtheorem*{clm}{Claim}
-\newtheorem{numlem}{Lemma}
-\newtheorem*{lem}{Lemma}
-\newtheorem{numthm}{Theorem}
-\newtheorem*{thm}{Theorem}
-\newtheorem{numcor}{Corollary}
-\newtheorem*{cor}{Corollary}
-\newtheorem{numdefinition}{Definition}
-\newtheorem*{definition}{Definition}
-
-\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
-\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
-\DeclarePairedDelimiter\abs{\lvert}{\rvert}
-\DeclarePairedDelimiter\Abs{\lVert}{\rVert}
-\let\biconditional\leftrightarrow
-\DeclarePairedDelimiter\ABS{\biggr\lvert}{\biggr\rvert}
-\newcommand{\verteq}{\rotatebox{90}{$\,=$}}
-
-\DeclareMathOperator*{\argmax}{argmax}
-\DeclareMathOperator*{\argmin}{argmin}
-\DeclareMathOperator*{\arccot}{arccot}
 
 %\usepackage{hyperref}
 
-\title{Atlas Graph Paper}
-\author{Ryan Robinett}
-\date{December 2022}
+\iffalse
+\title{A scheme for accelerating and extending Riemannian optimization techniques using local tangent space proxies}
+\author{Ryan Robinett, Lorenzo Orecchia, and Samantha Riesenfeld}
+\date{July 2023}
+\fi
+
+\newcommand{\dataset}{{\cal D}}
+\newcommand{\fracpartial}[2]{\frac{\partial #1}{\partial  #2}}
+
+% Heading arguments are {volume}{year}{pages}{date submitted}{date published}{paper id}{author-full-names}
+
+\usepackage{lastpage}
+%%% Ryan's insertion
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\DeclareMathOperator*{\arccot}{arccot}
+%%% End insertion
+\jmlrheading{23}{2022}{1-\pageref{LastPage}}{1/21; Revised 5/22}{9/22}{21-0000}{Robinett, Orecchia, and Riesenfeld}
+
+% Short headings should be running head and authors last names
+
+\ShortHeadings{A scheme for accelerating and extending Riemannian optimization techniques}{Robinett, Orecchia, and Riesenfeld}
+\firstpageno{1}
 
 \begin{document}
 
-%\maketitle
+\title{Accelerating and extending Riemannian optimization techniques using local tangent space proxies}
+
+\author{\name Ryan Robinett \email robinett@uchicago.edu \\
+\addr Department of Computer Science \\
+University of Chicago \\
+Chicago, IL 60637, USA
+\AND
+\name Lorenzo Orecchia \email orecchia@uchicago.edu \\
+\addr Department of Computer Science \\
+University of Chicago \\
+Chicago, IL 60637, USA
+\AND
+\name Samantha Riesenfeld \email sriesenfeld@uchicago.edu \\
+\addr Pritzker School of Molecular Engineering \\
+University of Chicago \\
+Chicago, IL 60637, USA}
+
+\editor{My Editor}
+
+\maketitle
+
+\iffalse
+\begin{abstract}
+    In machine learning, Riemannian manifolds offer a useful abstraction for approximating commonly encountered, non-Euclidean empirical data distributions and optimization state space. Riemannian manifolds are characterized by finite collections, or \emph{atlases}, of overlapping coordinate charts. Each coordinate chart within an atlas of a Riemannian manifold allows for tangent vectors and points on the manifold alike to be represented by elements of the tangent plane based at some specified centerpoint of the chart. While tangent vectors and points on manifolds cannot generally be intercomposed in the same way that Euclidean points and gradients can, we present a universal numerical scheme for performing these compositions quickly and with small error by taking advantage of the locally linear structure of atlases. This framework---which we call an ``atlas-graph representation''---for the Grassmann manifold specifically and for manifolds represented by finite samples in Euclidean space generally. We demonstrate runtime advantage for the Grassmann atlas-graph representation in an online learning task against state-of-the-art manifold learning frameworks. We further demonstrate the ability of the atlas-graph approach to widen the applicability of existing Riemannian optimization routines by implementing the Riemannian Principal Boundary algorithm by Yao \textit{et al.} on Carlsson's manifold of high-contrast, $3\times3$ patches to effectively perform the first non-trivial generalization of the support vector machine in Riemannian geometry.
+\end{abstract}
+\fi
+
+\begin{abstract}
+   In machine learning, Riemannian manifolds offer a useful abstraction for approximating commonly encountered, non-Euclidean empirical data distributions and optimization state spaces. 
+   While Euclidean machine learning algorithms have been adapted to Riemannian manifolds, these adaptations rely on computing differential-geometric primitives, such as exponential maps and parallel transports, that are computationally intensive, even for cases with known closed forms. Here, we present a framework for efficiently approximating differential-geometric primitives of an arbitrary manifold via construction of an \emph{atlas-graph representation}, which leverages the canonical characterization of a manifold as a finite collection, or \emph{atlas}, of overlapping \emph{coordinate charts}.  % which leverages their locally linear structure 
+    %for the Grassmann manifold specifically and for manifolds represented by finite samples in Euclidean space generally. 
+    We demonstrate a run-time advantage for an atlas-graph representation of the Grassmann manifold in online subspace learning, compared with state-of-the-art manifold learning approaches. Furthermore, we use the atlas-graph framework to implement the principal boundary algorithm from Yao \textit{et al.}, a Riemannian generalization of support vector machines. Applying it to Carlsson's manifold of high-contrast image patches, we effectively perform the first generalization of support vector machines to Riemannian manifolds with complex differential-geometric primitives. Our results accelerate and render more broadly applicable Riemannian optimization routines at the forefront of modern data science and machine learning.   
+\end{abstract}
 
 \section{Introduction}
-\subsection{State-of-the-art for Riemannian Optimization: algorithmic pseudocode with differential-geometric primitives}
-Papers presenting novel Riemannian optimization algorithms---as well as surveys of Riemannian optimization techniques---most often present algorithms in pseudocode invoking differential-geometric quantities such as the Riemannian metric, geodesic arcs, etc. as primitives ({\color{red}ADD SOURCE}). Presenting algorithms in this way is prudent in the sense that it allows for the algorithm to be implemented on any applicable Riemannian manifold, as the differential-geometric quantities referenced are well defined once the underlying manifold is specified. However, the mathematical guarantee that the quantities are well defined does not immediately guarantee that computing these quantities can be done accurately and quickly enough for Riemannian optimization to be practical ({\color{red}ADD SOURCE}). There are of course manifolds for which these quantities are relatively easy to compute, such as the manifold of $n\times n$ positive-definite, symmetric matrices (which we denote by $\mathbf{S}_+^n$) and the $(n,k)$-Grassmann manifold (which we donte by $\mathbf{Gr}_{n,k}$) ({\color{red}ADD SOURCE}). Riemannian optimization algorithms implemented on these manifolds has demonstrated several advantages, such as accelerating the learning of Gaussian mixtures, online subspace learning, and object tracking in computer vision ({\color{red}ADD SOURCE}). 
+\iffalse
+In machine learning, computational biology, computer vision, and other fields, it is increasingly the case that researchers confront data that are best represented as elements of a Riemannian manifold. It has been shown that single-call RNA sequencing (scRNA-seq) data for peripheral blood mononuclear cells, gastrulation cells from embryonic mice between embryonic days E6.5 and E8.5, and brain cells from embryonic mice at E18 all possess nontrivial Riemannian geometry whose scalar curvature can be measured with staistical significance [\cite{sritharan,pbmc,gastrulation,neurogenesis}]. In big data and online learning, keeping a low-dimensional representation of data through PCA and online PCA depends on being able to make first-order updates on the Grassmann manifold efficiently [\cite{naik_2018,cardot_2018,hauberg_2016}]. In computer vision and neurology, it has become well established that feats like edge detection are accomplished by effectively computing on low-dimensional feature spaces with Riemannian, such as Carlsson's manifold of high-contrast, natural-image patches [\cite{carlsson}] ({\color{red}ADD MORE SOURCES}). And in clustering, partitioning, and compression algorithms applied to networks, it is increasingly common to perform analysis not on a graph itself, but on a low-rank approximant of its adjacency matrix or graph Laplacian, taking the state space into the manifold $\mathbf{S}^+_{n,k}$ of $n\times n$ symmetric, positive-semidefinite (PSD) matrices of rank $k$ ({\color{red}ADD SOURCES}).
+\fi
 
-\subsection{Talk about state-of-the-art on $\mathbf{Gr}_{n,k}$}
+\textbf{Scientists increasingly encounter empirical data that are well characterized by non-Euclidean Riemannian manifolds.} For example, single-cell RNA-sequencing (scRNA-seq) datasets from peripheral blood mononuclear cells, embryonic mouse cells during gastrulation, %between embryonic days E6.5 and E8.5, 
+and embryonic mouse brain cells, %at E18 
+all have nontrivial Riemannian geometry with statistically significant scalar curvature [\cite{sritharan}]. %,pbmc,gastrulation,neurogenesis}]. 
+Similarly, computational tasks in computer vision, %and neurology
+such as edge detection, are effectively performed on low-dimensional feature spaces with Riemannian geometry, such as Carlsson's manifold of high-contrast natural-image patches, which is homeomorphic to the Klein bottle [\cite{carlsson,wang_huang_wang_2014}].
 
-\subsection{Talk about extent and limits of manifold representation schemes}
-\subsubsection{Manopt: Manifold Optimization Toolkit}\label{sec:manopt}
-\subsubsection{Vertical-horizontal bundle constructions}
-\subsubsection{Variational Autoencoders}
+\textbf{Several unsupervised machine learning algorithms also optimize over solution state spaces with Riemannian geometry.} For example, in online PCA, maintaining a low-dimensional representation of the data depends on efficiently making first-order updates on the Grassmann manifold [\cite{naik_2018,cardot_2018,hauberg_2016}]. Similarly, graph partitioning and compression algorithms typically operate on a low-rank approximation of the graph adjacency matrix or Laplacian, which belongs to the manifold $\mathbf{S}^+_{n,k}$ of $n\times n$ symmetric, positive-semidefinite (PSD) matrices of rank $k$ (see, e.g., [\cite{arv,cifuentes_2021}]).
 
-\section{Mathematical Preliminaries}
-\subsection{Topological vs. Differentiable Manifolds}
-A \textit{topological manifold} is a Hausdorff topological space $\tilde{X}=(X,\mathcal{T})$ such that, for every $x\in X$, there exists an open set $\mathcal{U}\in\mathcal{T},\mathcal{U}\ni x$ such that there exists open set $\mathcal{V}\subset\mathbb{R}^d$ that is homeomorphic to $\mathcal{U}$ (see, e.g., \cite{munkres}). In laymen's terms: a manifold is a topological space such that sufficiently small neighborhoods arount any point are topologically indistinguishable from Euclidean space. It is not necessary that $d$ is constant unless $\tilde{X}$ is connected. \\
+\iffalse
+\textbf{As Riemannian structure is encountered in both empirical sciences and machine learning, computational tasks in these domains increasingly lean into differential geometry and Riemannian optimization.} Often, these tasks are intuitive adaptations of routines in Euclidean space based on first- and second-order methods. While the primitives necessary to formalize first- and second-order routines on Euclidean domains generally have clear differential-geometric analogues, the means of composing tangent vectors with points on a manifold is generally much more complicated\footnote{More formally: the action of gradients on state-vectors in Euclidean space is simply vector addition, while the action of tangent vectors on points in a Riemannian manifold requires the computation of geodesics.} than is the case for Riemannian manifolds\footnote{See [\cite{hosseini_and_sra}] for a thorough discussion on generalizing stochastic first-order methods.}. This task of generalization is easier for some manifolds than for others; some manifolds, like $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$, have a well defined structure as the topological quotient of some matrix group under by the orbit of a group action (see, e.g., \cite{artin,munkres,absil}). In such manifolds, Riemannian primitives like geodesic computation can be expressed entirely in terms of matrix operations (see, e.g., [\cite{weber,chakraborty_gifme}]). Otherwise, there exist constructions like vertical/vertical bundles (see, e.g., [\cite{absil}]) or probelm-specific reparametrizations (see, e.g., [\cite{boumal_2016,em_alt}]) which allow for accelerated computation of first-order updates.
+\fi
 
-To define a differentiable manifold, it is helpful to first define a structure called an atlas.
+\textbf{Riemannian structure in empirical data and machine learning make efficient Riemannian optimization routines increasingly important.}
+%As Riemannian structure is encountered more often in both empirical sciences and machine learning, computational tasks in these domains increasingly lean into differential geometry and Riemannian optimization.} 
+Often, these routines are intuitive adaptations of Euclidean routines based on first- and second-order methods. However, it is far more complex to compute analogous first- and second-order primitives on Riemannian manifolds. More formally, movement along a gradient in Euclidean space is simply vector addition, whereas in a Riemannian manifold, it requires the computation of geodesics.
 
-\begin{numdefinition}\label{def:atlas}
-    Say we have a topological space $\tilde{X}=(X,\mathcal{T})$. Let $A$ be some index set, and let $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ be some collection indexed by $A$. We say that $\mathcal{A}$ is an \textit{atlas} of $\tilde{X}$ if the following hold for all $\alpha\in A$:
-    \begin{enumerate}[label=\alph*)]
-        \item $\mathcal{U}_\alpha$ is an open set in $\tilde{X}$;
-        \item $\mathcal{V}_\alpha$ is an open set in $\mathbb{R}^d$, where $d$ is not necessarily constant;
-        \item $\varphi_\alpha$ is a homeomorphism from $\mathcal{U}_\alpha$ to $\mathcal{V}_\alpha$; and
-        \item $\bigcup_{\alpha\in A}\mathcal{U}_\alpha=\tilde{X}$.
-    \end{enumerate}
-    We refer to each $V_\alpha$ as a \textit{coordinate chart}. If, for fixed $\alpha,\beta\in A$ we have that $\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq\varnothing$, then the map
-    \begin{equation}\label{eqn:transition_map}
-        \psi_{\alpha\beta}:=\left.\left(\varphi_\beta^{-1}\circ\varphi_\alpha\right)\right\rvert_{\varphi_\alpha^{-1}\left(\mathcal{U}_\alpha\cap\mathcal{U}_\beta\right)}
-    \end{equation}
-    is well defined. We refer to $\psi_{\alpha\beta}$ as the \textit{transition map} from $\mathcal{V}_\alpha$ to $\mathcal{V}_\beta$.
-\end{numdefinition}
+\iffalse
+[SO FAR, a lot of the work on computing these primitives efficiently has focused on manifolds with a particular, well-defined structure. BLAH BLAH. Lots of important manifolds do not have this structure, though. Some progress has still been made... for example... Still big gap, which is... This is where we come in...]
+\fi
 
-Two important observations about atlases are the following.
+\iffalse
+\textbf{However, Riemannian manifolds do not generally enjoy group-theoretic structural conveniences.} Neither are the manifolds of interest to modern science---such as the scRNA-seq geometries from [\cite{sritharan,pbmc,gastrulation,neurogenesis}] and the Carlsson manifold as parametrized in [\cite{sritharan}]---restricted to those than enjoy such conveniences. For these manifolds, the corpus Riemannian optimization techniques is much less helpful, as techniques applicable to general manifolds are necessarily written in terms of differential-geometric primitives, closed forms for which are not generally known ({\color{red}ADD EXAMPLE}). While Riemannian optimization techniques are not widely applied to such manifolds---perhaps for reasons of difficulty---the incentive for doing so is greater now than ever before. Many techniques that have recently become of interest to the analysis of scRNA-seq data are easily restated in terms of Riemannian geometry. One such technique is the incorporation of unspliced RNA transcripts for the estimation of ``RNA velocity''. In eukaryotic cells, coding regions of DNA are transcribed into RNA transcripts, which are then spliced to become mRNA transcripts before being translated to amino acid chains~[\cite{central_dogma}]. For this reason, the number of unspliced transcripts present at time $t$ can be used to estimate the number of spliced transcripts present at time $t+\epsilon$ for small $\epsilon$. This roughly characterizes a derivative of the concentration of spliced transcripts with respect to time, and creates a notion of ``RNA velocity''~[\cite{la_manno}]. This differential information has been used to study the transcriptomic response of innate lymphoid cells (ILCs) to allergenic motifs~[\cite{riesenfeld}]; the influence of cell cycle on transcriptomic profile~[\cite{regev}]; and the influence of the diurnal cycle on transcriptomic profile in plants, among other applications~[\cite{chlamydomonas,frank_rec}]. It is easy (at least conceptually) to pose RNA velocity in terms of Riemannian geometry, where the set of permissible transcriptomic states is ascribed the structure of a Riemannian manifold and RNA velocity vectors are interpreted as vector fields on the manifold.
+\fi
+
+\iffalse
+Akin to the idea of RNA velocity is the application of continuous stochastic models to low-dimensional transcriptomic spaces. Like the case of RNA velocity, this is amenable to representation as a vector field over a manifold. A difference between continuous stochastic models and RNA velocity, however, is that continuous stochastic models describe the evolution of a probability measure over time (see, e.g., [\cite{information_geometry}]). This allows vector fields to be dually interpreted as the gradient of a probability or energy functional\footnote{This meshes well with Waddington's theory that an ``energy landscape'' over the transcriptomic state space determines gene regulation~[\cite{waddington}].}, permitting discrimination between the relative permissibility of two transcriptomic states using first-order methods (see, e.g., [\cite{boyd_vandenberghe}]; for first-order methods specialized for Riemannian geometry, see, e.g., [\cite{hosseini_and_sra}]). Continuous stochastic models have been used in tandem with low-dimensional representations of scRNA-seq data for purposes of studying cell fate in embryogenesis~[\cite{moon}], as well as studying means of ILC specialization in response to allergenic motifs~[\cite{riesenfeld}], among other applications.
+\fi
+
+\textbf{What is lacking in applied Riemannian geometry is a scheme for implementing/approximating differential-geometric primitives for general manifolds, including those with closed forms as the locus of some equation (e.g., $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$) as well as those learned from point clouds without definitive algebraic structure.} In this paper, we present the ``atlas-graph'' representation scheme. By construction, it is effectively universal in the breadth of Riemannian geometries it can encode. Further, while being able to approximate any Riemannian geometry up to arbitrary precision, it is constructed such that differential-geometric primitives can be easily, quickly, and closely approximated for first-order methods.
+
+\textbf{In this paper,} we present a formal mathematical construction of atlas-graphs in Section \ref{sec:preliminaries}. In Section ({\color{red}ADD SECTION HANDLE}), we derive approximants of differential-geometric primitives in terms of the atlas-graph for the purpose of general, black-box implementation for computing differential-geometric primitives. We demonstrate the ability of the atlas-graph approach to match (in terms of accuracy) and exceed (in terms of runtime) state-of-the-art methods for online Grassmann learning on $\mathbf{Gr}_{n,k}$ in Section ({\color{red}ADD SECTION HANDLE}), while in Section ({\color{red}ADD SECTION HANDLE}) we show how the atlas-graph approach makes the Riemannian principal boundary (RPB) algorithm from [\cite{yao_2020}] implementable for a piecewise-quadratic approximation of the Carlsson manifold, implicating the accessibility of a vast many Riemannian algorithms to atlas-graphs constructed from point clouds.
+
+\section{Related Work}\label{sec:related_work}
+\textbf{This task of generalizing machine learning routines from Euclidean space to Riemannian manifolds is easier for some manifolds than for others.} Some manifolds, like $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$, have a well defined structure as the topological quotient of some matrix group by the orbit of a group action (see, e.g., \cite{artin,munkres,absil}). In such manifolds, Riemannian primitives like geodesic computation can be expressed entirely in terms of matrix operations (see, e.g., [\cite{weber,chakraborty_gifme}]). Otherwise, there exist constructions like vertical and horizontal bundles (see, e.g., [\cite{absil}]) or problem-specific reparametrizations (see, e.g., [\cite{boumal_2016,em_alt}]) which allow for accelerated computation of first-order updates.
+
+\textbf{For such manifolds, the work of implementing differential-geometric primitives is considerable.} As far as software implementations for Riemannian optimization are concerned, Manopt by Boumal \textit{et al.} seems to be universally accepted as the best~\cite{boumal_2016,em_alt,luchnikov_2021}. This software numerically computes differential geometric primitives---such as exponential maps, Riemannian logarithms, and parallel transport of tangent vectors---for several manifolds defined as the locii of certain equations (e.g., spheres, Grassmann manifolds, orthogonal matrices, and fixed-rank positive-semidefinite matrices). These primitives have been used to implement more complicated Riemannian optimization routines, such as accelerated fitting of Guassian mixture models and fitting optimal orthogonal matrices for quantum computing [\cite{em_alt,luchnikov_2021}]. While it is hard to overstate the utility of the Manopt package for the manifolds it accommodates, the software does not provide means of representing arbitrary Riemannian manifolds. Furthermore, the dimensionality of representations used for certain manifolds classes is not minimal. For example: while $\mathbf{Gr}_{n,k}$ is of dimension $n(n-k)$, Manopt operates on $\overline{M}\in\mathbf{Gr}_{n,k}$ by proxy of matrices $M\in\mathbb{R}^{n\times k}$ such that $\overline{M}$ is the columnspace $\mathbf{col}M$ of $M$. In addition to increasing space and runtime requirements for representation, this requires Manopt routines to account for redundant operations through orthonormalizing columnspaces (i.e., $\mathbf{col}M=\mathbf{col}(MG)$ for all invertible matrices $G\in\mathbb{R}^{k\times k}$).
+
+\textbf{Riemannian manifolds do not generally enjoy the group-theoretic structural conveniences that make the state-of-the-art Riemannian optimization implementations possible.} Neither are the manifolds of interest to modern science---such as the scRNA-seq geometries and the Carlsson manifold as parametrized in [\cite{sritharan}]---restricted to those that enjoy such conveniences. For these manifolds, the corpus of Riemannian optimization techniques is much less helpful, as techniques applicable to general manifolds are necessarily written in terms of differential-geometric primitives, closed forms for which are not generally known. While Riemannian optimization techniques are not widely applied to such manifolds---perhaps for reasons of difficulty---the incentive for doing so is greater now than ever before. For example: Many techniques that have recently become of interest to the analysis of scRNA-seq data are easily restated in terms of Riemannian geometry. One such technique is the incorporation of unspliced RNA transcripts for the estimation of ``RNA velocity,'' which approximates instantaneous rates of change in transcriptomic states of single cells. Another is the application of stochastic models to low-dimensional transcriptomic spaces, which is used to study, among other things, cell fate in embryogenesis and innate lymphoid cell specialization~[\cite{moon,riesenfeld}].
+
+\textbf{For general manifolds---and especially those observed empirically---the implementation of Riemannian optimization routines and adaptation of machine learning algorithms is virtually nonexistent.} Conversion of empirically observed manifolds into low-dimensional representations is mostly relegated to dimensionality reduction techniques. It has been shown that state-of-the-art dimensionality reduction techniques forfeit much of the topological and geometric information intrinsic to the underlying manifold, especially in the case of scRNA-seq data~[\cite{cooley}]. Attempts at machine learning on representations of scRNA-seq data learned from such techniques include clustering, pseudotime computation, and RNA velocity. Such applications are highly sensitive to both the choice of low-dimensionality representation technique and fluctuations in the data ({\color{red}ASK SAM FOR SOURCES}).
+
+\textbf{While state-of-the-art dimensionality reduction techniques cause distortions and loss of information, there exists techniques which provably compute aspects of a Riemannian manifold with statistical significance.} Little \textit{et al.} prove that if a manifold $\mathcal{M}\subset\mathbb{R}^D$ is observed as a finite sample perturbed by sub-Gaussian noise, then the tangent plane $T_p\mathcal{M}$ at $p\in\mathcal{M}$ can be computed precisely~[\cite{little}]. They further demonstrate an algorithm---multiscale singular value decomposition (mSVD)---which can be used for either computing local tangent plane approximations or for computing the intrinsic dimensionality of $\mathcal{M}$. It has also been shown that the scalar curvature of a Riemannian manifold can be computed with statistical significance using either harmonic analysis or local quadratic approximations paired with the Gauss-Codazzi equations~[\cite{sritharan}]. Sritharan \textit{et al.} demonstrate that their method for computing scalar curvature from local quadratic approximations---which can also estimate the Riemannian metric and Riemannian curvature tensor at any given point\footnote{Sritharan \textit{et al.} do not give any analysis as to the accuracy or convergence rates of these estimates of the Riemannian metric and Riemannian curvature tensor; they only do for the scalar curvature.}---wields much more statistical power than harmonic methods, albeit the harmonic methods are longstanding in the literature~[\cite{sritharan,kac}].
+
+\textbf{The sole landmark success in machine learning on manifolds learned from point clouds is the Carlsson manifold, which was constructed in [\cite{carlsson}] so as to preserve topological aspects of the empirical distribution of $3\times3$ natural image patches.} While Carlsson \textit{et al.} were able to present an elegant parametrization of their manifold in terms of polynomials, the validity of their parametrization was proved through a series of \textit{ad hoc} computations. These computations were particular to the persistent homology barcodes presented by the authors, and were feasible due to the low ambient and intrinsic dimensionalities of the data (nine and two dimensions, respectively). For empirically observed manifolds with higher ambient and intrinsic dimensionalities---such as those observed in scRNA-seq data---such methods cannot be used with either statistical significance or computational tractability [\cite{sritharan,oudot}].
+
+\iffalse
+\textbf{For some specific families of manifold, there has been success in implementing Riemannian optimization routines, as well as in adapting machine learning algorithms from the Euclidean domain.} As far as software implementations for Riemannian optimization are concerned, Manopt by Boumal \textit{et al.} seems to be universally accepted as the best~\cite{boumal_2016,em_alt,luchnikov_2021}. This software numerically computes differential geometric primitives---such as exponential maps, Riemannian logarithms, and parallel transport of tangent vectors---for several manifolds defined as the locii of certain equations (e.g., spheres, Grassmann manifolds, orthogonal matrices, and fixed-rank positive-semidefinite matrices). These primitives have been used to implement more complicated Riemannian optimization routines, such as accelerated fitting of Guassian mixture models and fitting optimal orthogonal matrices for quantum computing [\cite{em_alt,luchnikov_2021}]. While it is hard to overstate the utility of the Manopt package for the manifolds it accommodates, the software does not provide means of representing arbitrary Riemannian manifolds. Furthermore, the dimensionality of representations used for certain manifolds classes is not minimal. For example: while $\mathbf{Gr}_{n,k}$ is of dimension $n(n-k)$, Manopt operates on $\overline{M}\in\mathbf{Gr}_{n,k}$ by proxy of matrices $M\in\mathbb{R}^{n\times k}$ such that $\overline{M}$ is the columnspace $\mathbf{col}M$ of $M$. In addition to increasing space and runtime requirements for representation, this requires Manopt routines to account for redundant operations through orthonormalizing columnspaces (i.e., $\mathbf{col}M=\mathbf{col}(MG)$ for all invertible matrices $G\in\mathbb{R}^{k\times k}$).
+\fi
+
+\section{Mathematical Preliminaries}\label{sec:preliminaries}
+In this section, we present the mathematical background necessary to understand our atlas-graph representation scheme. We briefly review what is minimally necessary to encode a Riemannian manifold, which particular emphasis on differentiable structures and atlases. We then ({\color{red}FINISH THIS}).
+
+A Riemannian manifold can be thought of as a topological manifold $\mathcal{M}$ equipped with a tangent bundle $T\mathcal{M}$ (i.e., a differentiable structure) and a Riemannian metric $\mathfrak{g}$ on $T\mathcal{M}$. A topological manifold is a topological space $\mathcal{X}$ such that, for all $x\in X$, there exists an open set $\mathcal{U}\ni x$ in $X$ such that $\mathcal{U}$ is homeomorphic (i.e., topologically equivalent) to $\mathbb{R}^n$ for some $n$ (see, e.g., [\cite{munkres}]). The tangent bundle formalizes ideas of covariant differentiation and infinitessimal movement on the manifold. It assigns a vector space $T_x\mathcal{M}$ to each $x\in\mathcal{M}$ called \textit{the tangent space at }$x$. Insight into the tangent bundle can be gained from [\cite{absil,dasilva}]. Lastly, a Riemannian metric $\mathfrak{g}$ assigns to each $x\in\mathcal{M}$ an inner product $\left\langle\cdot,\cdot\right\rangle_{\mathfrak{g}_x}$ which is smooth as a function of $x$.
+
+The tangent bundle of a Riemannian manifold is entirely encoded by---and sometimes formalized in terms of---what is known as an atlas. Atlases are composed of coordinate charts. A \textit{coordinate chart} on a manifold $\mathcal{M}$ is a triple of the form $\left(\mathcal{U},\mathcal{V},\varphi\right)$, where:
 \begin{itemize}
-    \item If a topological space $\tilde{X}$ admits an atlas, then $\tilde{X}$ is necessarily a topological manifold.
-    \item For all $\alpha,\beta\in A$ for which $\psi_{\alpha\beta}$ is well defined, we have that $\psi_{\alpha\beta}$ is the restriction of some map $f:\mathbb{R}^d\to\mathbb{R}^d$. Therefore, whether $\psi_{\alpha\beta}$ is $k$-times differentiable, smooth, analytic, etc. is well defined.
+    \item $\mathcal{U}$ is an open set in $\mathcal{M}$;
+    \item $\mathcal{V}$ is an open set in $\mathbb{R}^d$; and
+    \item $\varphi:\mathcal{U}\to\mathcal{V}$ is a homeomorphism.
 \end{itemize}
-The last observation above makes obvious the need for the following definition.
-\begin{numdefinition}\label{def:diff_atlas}
-    Let $k$ be some fixed element of $\mathbb{N}\cup\{\infty\}$. We say that an atlas $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ is a $C^k$\textit{ atlas} if all the transition maps $\psi_{\alpha\beta}$ of $\mathcal{A}$ are $C^k$ functions.
-\end{numdefinition}
+For some index set $A$, we say that the collection of coordinate charts $\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ is an \textit{atlas} of $\mathcal{M}$ if $\bigcup_{\alpha\in A}\mathcal{U}_\alpha=\mathcal{M}$ (i.e., the coordinate charts ``cover'' $\mathcal{M}$). If for fixed $\alpha,\beta\in A$ we have that $\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq\varnothing$, then the map
+\begin{equation}\label{eqn:transition_map}
+    \psi_{\alpha\beta}:=\left.\left(\varphi_\beta^{-1}\circ\varphi_\alpha\right)\right\rvert_{\varphi_\alpha^{-1}\left(\mathcal{U}_\alpha\cap\mathcal{U}_\beta\right)}
+\end{equation}
+is well defined. We refer to $\psi_{\alpha\beta}$ as the \textit{transition map from $\mathcal{V}_\alpha$ to $\mathcal{V}_\beta$}. Because $\psi_{\alpha\beta}$ is the restriction of some map $f:\mathbb{R}^d\to\mathbb{R}^d$, it is well defined to say that $\psi_{\alpha\beta}$ is $k$-times differentiable, smooth, analytic, etc. If all the transition maps of an atlas $\mathcal{A}$ are $C^k$ functions, we refer to $\mathcal{A}$ as a \textit{$C^k$-atlas}.
 
-It is important to recognize that the topological structure of a topological manifold $\mathcal{M}$ does not induce a unique differentiable structure on $\mathcal{M}$. A proof and motivating example for this fact are given in Appendix \ref{app:top_insufficient}. Even further: there exist topological manifolds which do not admit a differentiable structure, a nontrivial result first shown in 1960 by Kervaire~\cite{kervaire1960manifold}. Considering the nontriviality of non-differentiable topological manifolds, as well as the ubiquity of differentiable manifolds in machine learning, we note that ``most'' topological manifolds in the realm of practical application admit a differentiable structure. For this reason, we restrict ourselves to differentiable manifolds for the remainder on the manuscript.
+Let $\mathcal{M}$ be a smooth manifold, and let $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ be an atlas of $\mathcal{M}$. We assume that $\lvert A\rvert$ is finite; if $\mathcal{M}$ is compact, then there exists a finite atlas $\mathcal{A}^\prime$ inducing the same differentiable structure~\cite{rowland,munkres}. We can construct a \textit{compressed atlas} by taking the set
+$$A^*=\left\{\left.(\alpha,\beta)\in A\times A\right\rvert\alpha\neq\beta\text{ and }\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq0\right\}$$
+and restraining our attentions to the sets
+\begin{equation}\label{eqn:nodes_and_edges}
+    V=\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\hspace{2cm}\begin{array}{l}
+        E=\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}, \\
+        \psi_{\alpha\beta}=\varphi_\beta\circ\left.\varphi_\alpha^{-1}\right\lvert_{\varphi_\alpha\left(\mathcal{U}_\alpha\cap\mathcal{U}_\beta\right)}.
+    \end{array}
+\end{equation}
+In this way, $V$ and $E$ can be thought of as the vertices and edges of a graph $G=(V,E)$. As a matter of fact, while $\overline{A}$ does not strictly contain enough information to reconstruct $\mathcal{M}$ (as the $\mathcal{U}_\alpha$ are irrecoverable), we can always reconstruct a manifold $\overline{\mathcal{M}}$ that is diffeomorphic to $\mathcal{M}$; namely,
+\begin{equation}\label{eqn:compressed_homeo}
+    \overline{\mathcal{M}}=\left(\bigsqcup_{\alpha\in A}\mathcal{V}_\alpha\right)/\sim,
+\end{equation}
+where ``$\bigsqcup$'' denotes disjoint union, ``$/$'' denotes topological quotienting (see, e.g., [\cite{munkres}]) and ``$\sim$'' denotes the relation
+$$x\sim y\hspace{1cm}\iff\hspace{1cm}y=\psi_{\alpha\beta}(x)\text{ for some }(\alpha,\beta)\in A^*.$$
+We refer to 
+$$\overline{\mathcal{A}}=\big(\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}\big)$$
+as an \textit{atlas-graph} of $\mathcal{M}$.
 
-\subsection{Riemannian Manifolds}
-\begin{numdefinition}\label{def:riem_mfld}
-    A \textit{Riemannian manifold} is a smooth manifold $\mathcal{M}$ paired with a function $\mathfrak{g}$ (called a \textit{Riemannian metric}) that takes $p\in\mathcal{M}$ to a positive-definite inner product $\mathfrak{g}_p$ on $T_p\mathcal{M}$.
-\end{numdefinition}
-A Riemannian metric on $\mathcal{M}$ induces a unique length on all smooth paths $\gamma:[0,1]\to\mathcal{M}$ given by
-\begin{equation}\label{eqn:path_length}
-    L(\gamma)=\int_0^1\sqrt{\left\langle\dot{\gamma}(t),\dot{\gamma}(t)\right\rangle_{\mathfrak{g}_{\gamma(t)}}}dt.
+The atlas-graph is only helpful as a computational tool if there exist ways to represent $\mathcal{V}_\alpha$ and $\psi_{\alpha\beta}$ in memory. If $\mathcal{V}_\alpha$ is a copy of $\mathbb{R}^d$, this is easy enough. Similarly, if $\mathcal{V}_\alpha$ is the interior of a convex set (or, equivalentsly, the level set of a convex function, this is also easy to represent in memory (see, e.g., [\cite{boyd_vandenberghe}]).
+
+The functions $\psi_{\alpha\beta}$, as restrictions of functions $f:\mathbb{R}^d\to\mathbb{R}^d$, might not have a closed form representation amenable to computation. However, using Taylor series, each coordinate of $\psi\left(\vec{\tau}\right)$ can be approximated as a quadratic polynomial in $\vec{\tau}$. We demonstrate in our experiment on the Carlsson manifold that this level of approximation is sufficient for performing first-order Riemannian optimization routines with small stepsizes ({\color{red}ADD REFERENCE TO SECTION}). We also prove accuracy of these approximations up to the second order in Appendices \ref{sec:metric_equivalence} and \ref{sec:transport_equivalence} for $\mathbf{Gr}_{n,k}$. For atlas-graphs constructed from point clouds, this is simply a consequence of Taylor's Theorem.
+
+\subsection{Example: an atlas-graph representation of the (3,1)-Grassmannian}\label{sec:grass_example}
+
+In this subsection, we construct an atlas-graph representation of  $\mathbf{Gr}_{n,k}$ from a conventional atlas of $\mathbf{Gr}_{n,k}$. We first construct a single coordinate chart in $\mathbf{Gr}_{n,k}$, and we use the symmetries of $\mathbf{Gr}_{n,k}$ to create other charts which together will comprise a $C^\infty$ atlas. This is then used to construct the atlas-graph.
+
+For convenience, we define
+\begin{equation*}
+    \mathbf{col}:\mathbb{R}^{n\times k}\to\bigsqcup_{i=0}^k\mathbf{Gr}_{n,i}
+\end{equation*}
+as the map that takes $A\in\mathbb{R}^{n\times k}$ to the columnspace of $A$. If $A$ has full rank, then $\mathbf{col}A\in\mathbf{Gr}_{n,k}$. The first coordinate chart $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ is as follows:
+\begin{itemize}
+    \item $\mathcal{V}_0=\mathbb{R}^{(n-k)\times k}$
+    \item $\varphi_0^{-1}:A\mapsto\mathbf{col}\left(\frac{I_k}{A}\right)$, where $I_k$ is the $k\times k$ identity matrix
+    \item $\mathcal{U}_0=\text{im}\left(\varphi_0^{-1}\right)$
+\end{itemize}
+Observe that for all $A\in\mathbb{R}^{(n-k)\times k}$, the matrix $\left(\frac{I_k}{A}\right)$ is in reduced column echelon form, so $\varphi_0$ is an injective map into $\mathbf{Gr}_{n,k}$, and thus $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ comprises a coordinate chart.
+
+We construct the rest of the coordinate charts in the atlas as follows. Fix integers $i_1,\ldots,i_k$ satisfying $1\leq i_1<\ldots<i_k\leq n$. There exists a unique permutation $\pi_{i_1,\ldots,i_k}$ of $\{1,\ldots,n\}$ that satisfies the following conditions.
+\begin{itemize}
+    \item For $j\in\{1,\ldots,k\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=i_j$
+    \item For $j\in\{k+1,\ldots,n\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=\tilde{i}_j$, where $\tilde{i}_j$ is the $j$th smallest element of the set $\{1,\ldots,n\}\setminus\{i_1,\ldots,i_k\}$
+\end{itemize}
+Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. We are now able to construct the coordinate chart $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\varphi_{i_1,\ldots,i_k}\right)$.
+\begin{itemize}
+    \item $\mathcal{V}_{i_1,\ldots,i_k}=\mathbb{R}^{(n-k)\times k}$ (i.e., $\mathcal{V}_{i_1,\ldots,i_k}=\mathcal{V}_0$)
+    \item $\varphi_{i_1,\ldots,i_k}^{-1}:A\mapsto\mathbf{col}\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)$
+    \item $\mathcal{U}_{i_1,\ldots,i_k}=\text{im}\left(\varphi_{i_1,\ldots,i_k}^{-1}\right)$
+\end{itemize}
+The set of all such charts is an open cover for $\mathbf{Gr}_{n,k}$, and thus they together comprise an atlas of $\mathbf{Gr}_{n,k}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\columnwidth, trim = {1cm 3cm 1cm  1cm}]{graphics/gr_3-1_atlas_graph.png}
+    \caption{\footnotesize Our atlas-graph construction for $\mathbf{Gr}_{3,1}$. The atlas-graph consists of three charts, one for each coordinate axis. Left: An element of a coordinate chart can be interpreted as a line passing through the origin such that the value or the coordinate vanishes only at the origin (hence the dashed lines ({\color{red}MAKE THESE LINES DASHED})). Right: The graph whose nodes are coordinate charts and whose edges correspond to transition maps.}
+    \label{fig:gr_3-1_atlas}
+\end{figure}
+
+To construct an atlas-graph representation of $\mathbf{Gr}_{n,k}$, we must compute the transition maps $\psi_{i_1,\ldots,i_k\to j_1,\ldots,j_k}$. For any $\overline{X}\in\mathcal{U}_{i_1,\ldots,i_k}$ satisfying $\overline{X}=\mathbf{col}X$ for some $X\in\mathbb{R}^{n\times k}$, it holds that
+\begin{equation}\label{eqn:grass_phi_inv}
+    \varphi_{i_1,\ldots,i_k}\left(\overline{X}\right)=X_LX_U^{-1},
+\end{equation}
+where $X_U,X_L$ are given by
+\begin{equation}\label{eqn:grass_phi_inv_simp}
+    X_U=\left(I_k\mid\mathbf{0}_{k, n-k}\right)P_{i_1,\ldots,i_k}^\top X,\hspace{2cm}X_L=\left(\mathbf{0}_{n-k,k}\mid I_{n-k}\right)P_{i_1,\ldots,i_k}^\top X.
+\end{equation}
+We therefore have that $\psi_{i_1,\ldots,i_k\to j_1,\ldots,j_k}(A)$ is equal to
+\begin{equation}\label{eqn:grass_trans_map}
+    \left(\mathbf{0}_{n-k,k}\mid I_{n-k}\right)P_{j_1,\ldots,j_k}^\top P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\left[\left(I_k\mid\mathbf{0}_{k,n-k}\right)P_{j_1,\ldots,j_k}^\top P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right]^{-1}.
 \end{equation}
 
+To build better understanding of this atlas-graph construction, it helps to note that for every $k$-dimensional subspace $V\subset\mathbb{R}^n$, there exists a unique $n\times n$ projection matrix whose rowspace and columnspace are both $V$. Therefore, by isomorphism, we can think of the map $\varphi_0^{-1}$ instead as the map
+\begin{align*}
+    \tilde{\varphi}_0^{-1}:\mathbb{R}^{(n-k)\times k}&\to\mathbb{R}^{n\times n} \\
+    A&\mapsto\left(\frac{I_k}{A}\right)\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right).
+\end{align*}
+To convince yourself that $\tilde{\varphi}_0^{-1}(A)$ is a projection matrix, observe that $\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right)$ is the Moore-Penrose pseudoinverse of $\left(\frac{I_k}{A}\right)$. To get a single block matrix, we can write
+\begin{equation}\label{eqn:phi_not_tilde_compact}
+    \tilde{\varphi}_0^{-1}(A)=\left(\begin{array}{c|c}
+        \left(I+A^\top A\right)^{-1} & \left(I+A^\top A\right)^{-1}A^\top \\
+        \hline
+        A\left(I+A^\top A\right)^{-1} & A\left(I+A^\top A\right)^{-1}A^\top
+    \end{array}\right).
+\end{equation}
+Just as $\varphi_{i_1,\ldots,i_k}$ can be defined with respect to $\varphi_0$, we can define $\tilde{\varphi}_{i_1,\ldots,i_k}$ with with respect to $\tilde{\varphi}_0$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\columnwidth, trim = {1cm 3cm 1cm 1cm}]{graphics/gr_3-1_example.png}
+    \caption{\footnotesize Various paths in $\mathbf{Gr}_{3,1}$, drawn on the spherical representation of $\mathbf{Gr}_{3,1}$ (leftmost column) and the coordinate charts of the atlas-graph representation (other three columns). The paths are drawn by taking the line segments with endpoints $\vec{v}_\theta,-\vec{v}_\theta$ for $\vec{v}_\theta=\left(0,\sin\theta,\cos\theta\right)$ for $\theta\in\big\{j\pi/8\mid j\in\{0,\ldots,7\}\big\}$, and then rotating the path about the $y$-axis by $\phi$ radians for $\phi\in\big\{2\pi j/5\mid j\in\{0,\ldots,4\}\big\}$.} 
+    \label{fig:grass_example}
+\end{figure}
+
+The projection operator perspective is helpful, because it allows us to manipulate the Grassmannian using orthogonal matrices in an intuitive way. The group $\mathbf{O}(n)$ of $n\times n$ orthogonal matrices acts transitively on the Grassmannian; that is, for all $Q\in\mathbf{O}(n)$, there is an automorphism of the Grassmannian given by
+\begin{align}\label{fun:group_action}
+    f_Q:\mathbf{Gr}_{n,k}&\to\mathbf{Gr}_{n,k} \\
+    P&\mapsto QPQ^\top,
+\end{align}
+where $P$ is a projection matrix. As a matter of fact, from $\tilde{\varphi}_0(A)$, we can recover an orthogonal matrix $Q_A$ such that
+\begin{equation}\label{eqn:Q_A}
+    \tilde{\varphi}_0^{-1}(A)=Q_A\left(\begin{array}{c|c}
+        I_k & \mathbf{0}_{k,n-k} \\
+        \hline
+        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)Q_A^\top.
+\end{equation}
+
+\begin{claim}\label{clm:Q_A}
+    An orthogonal matrix $Q_A$ which satisfies Equation (\ref{eqn:Q_A}) is given by
+    $$Q_A=\left(\begin{array}{c|c}
+        \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
+        \hline
+        A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
+    \end{array}\right).$$
+    \begin{proof}
+        We first show that $Q_A$ is orthogonal. Observe that $Q_AQ_A^\top$ is equal to
+        \begin{align*}
+            \left(\begin{array}{c|c}
+                \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A & \left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1} \\
+                \hline
+                A\left(I_k+A^\top A\right)^{-1}-\left(I_{n-k}+AA^\top\right)^{-1}A & A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}
+            \end{array}\right).
+        \end{align*}
+        To show $Q_A$ is orthogonal, then, it suffices to show that:
+        \begin{enumerate}[label=\arabic*)]
+            \item $\left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k$;
+            \item $\left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}$; and
+            \item $A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}$.
+        \end{enumerate}
+        These are shown in Lemmas \ref{lem:Q_A_lem_1}, \ref{lem:Q_A_lem_2}, and \ref{lem:Q_A_lem_3}, respectively. \\
+        
+        It remains to show that $Q_A\left(\begin{array}{c|c}
+        I_k & \mathbf{0}_{k,n-k} \\
+        \hline
+        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)Q_A^\top=\tilde{\varphi}_0^{-1}(A)$, which is a straightforward computation.
+    \end{proof}
+\end{claim}
+
+What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? Well, if $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
+
+
 \subsection{Special Case: Manifolds Smoothly Embedded into Euclidean Space}\label{sec:smoothlyembedded}
-The unique tangent plane $T_p\mathcal{M}$ at a point $p\in\mathcal{M}$ is well defined for all $C^1$ differentiable manifolds $\mathcal{M}$, as is the tangent bundle $T\mathcal{M}$ of $\mathcal{M}$. When $\mathcal{M}$ is a $d$-dimensional smooth manifold\footnote{We use the term ``smooth manifold'' to refer to a $C^\infty$ manifold.} embedded in $\mathbb{R}^n$, it is intuitive to identify $T_p\mathcal{M}$ with a $d$-dimensional hyperplane in $\mathbb{R}^n$ containing $p$. By translation of $\mathbb{R}^n$, we can assume without loss of generality that $p$ is the origin, in which case $T_p\mathcal{M}$ is a $d$-dimensional vector subspace of $\mathbb{R}^n$. Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement, which we refer to as $N_p\mathcal{M}$: the \textit{normal plane} of $\mathcal{M}$ at $p$. Just as we can associate with the collection of all tangent planes $T_p\mathcal{M}$ the $2d$-dimensional manifold $T\mathcal{M}$, we can define the normal bundle $N\mathcal{M}$, a $2(n-d)$-dimensional manifold, using the collection of $N_p\mathcal{M}$ for all $p\in\mathcal{M}$. Tangent and cotangent bundles are well defined outside the context of smooth manifolds embedded in Euclidean space; however, for many manifolds isometrically embedded into $\mathbb{R}^n$, the definition here is sufficient. \\
+The unique tangent plane $T_p\mathcal{M}$ at a point $p\in\mathcal{M}$ is well defined for all $C^1$ differentiable manifolds $\mathcal{M}$, as is the tangent bundle $T\mathcal{M}$ of $\mathcal{M}$. When $\mathcal{M}$ is a $d$-dimensional smooth manifold\footnote{We use the term ``smooth manifold'' to refer to a $C^\infty$ manifold.} embedded in $\mathbb{R}^n$, it is intuitive to identify $T_p\mathcal{M}$ with a $d$-dimensional hyperplane in $\mathbb{R}^n$ containing $p$. By translation of $\mathbb{R}^n$, we can assume without loss of generality that $p$ is the origin, in which case $T_p\mathcal{M}$ is a $d$-dimensional vector subspace of $\mathbb{R}^n$. Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement, which we refer to as $N_p\mathcal{M}$: the \textit{normal plane} of $\mathcal{M}$ at $p$. Just as we can associate with the collection of all tangent planes $T_p\mathcal{M}$ the $2d$-dimensional manifold $T\mathcal{M}$, we can define the normal bundle $N\mathcal{M}$, a $2(n-d)$-dimensional manifold, using the collection of $N_p\mathcal{M}$ for all $p\in\mathcal{M}$. Tangent and cotangent bundles are well defined outside the context of smooth manifolds embedded in Euclidean space; however, for many manifolds isometrically embedded into $\mathbb{R}^n$, the definition here is sufficient.
 
+%This parametrization of the Carlsson manifold allows for numerical computation of vector transports and geodesics, albeit there exist no closed forms. The Klein bottle is not as amenable to an algebraic construction of coordinate charts as the Grassmann manifold, as there is no canonical group action which acts transitively upon it (see, e.g., [\cite{artin}]). 
+Using the scheme for local quadratic approximation of point clouds used in [\cite{sritharan}], it is possible to create \textit{approximate coordinate charts} on a manifold. That is, instead of creating the coordinate chart $\left(\mathcal{U}\subset\mathcal{M},\mathcal{V},\varphi\right)$, we create the tuple $\left(\tilde{\mathcal{U}}\subset\mathbb{R}^d,\mathcal{V},\tilde{\varphi}\right)$, where:
+\begin{enumerate}
+    \item $\tilde{\varphi}:\tilde{\mathcal{U}}\to\mathcal{V}$ is a homeomorphism;
+    \item $\tilde{\varphi}^{-1}$ is the restriction of a quadratic polynomial from $T_p\mathcal{M}$ to $N_p\mathcal{M}$; and
+    \item the uniform measures on $\mathcal{U}$ and $\tilde{\mathcal{U}}$ are close in the sense of Wasserstein geometry (see, e.g., [\cite{ay_2017}]).
+\end{enumerate}
+
+\iffalse
 While the Manifold Hypothesis asserts that empirical data distributions which are observed as samples from $\mathbb{R}^n$ tend to have a support that is well approximated by some manifold $\mathcal{M}\subset\mathbb{R}^n$ of relatively low dimension. Given such a distribution with underlying manifold $\mathcal{M}$, it is desirable to compute some approximation of $\mathcal{M}$ from i.i.d. uniform samples. Sritharan \textit{et al.} present a method for creating a local quadratic approximation from a point cloud sampled from smooth manifold $\mathcal{M}\subset\mathbb{R}^n$. When $\mathcal{M}$ is treated as inheriting a Riemannian metric from the ambient Euclidean metric, this methodology faithfully recovers the Riemannian metric of $\mathcal{M}$ pointwise by proxy of quadratic coefficients. \\
+\fi
 
+\iffalse
 \subsubsection{Geodesics}
 
 A path $\gamma:[0,1]\to\mathcal{M}$ from $\gamma(0)=x$ to $\gamma(1)=y$ that minimizes $L(\gamma)$ is called a \textit{geodesic} from $x$ to $y$. While geodesics may be unique, they are not in general; for example, there are uncountably many geodesic paths between two antipodal points on $S^2$. \\
@@ -132,17 +331,17 @@ as the \textit{exponential map}. Observe that, for small neighborhoods $\mathcal
 \subsubsection{Retraction}
 While Exp$_p$ is one of the most intuitive and theoretically motivated maps from $T_p\mathcal{M}$ to $\mathcal{M}$, it is difficult to compute for certain choices of manifold. In general, it requires a closed-form solution for a second-order ODE~\cite{kobayashi_nomizu}. Even when solutions are known, they can be difficult to compute numerically. The exponential map on $\mathcal{M}_2$, for example, requires the computation of non-integer matrix powers and a matrix exponential (see, e.g., \cite{em_alt}). In practice, for a given Riemannian manifold $(\mathcal{M},\mathfrak{g})$, there exist smooth maps Ret$:T\mathcal{M}\to\mathcal{M}$ that are easier to compute than the exponential map, while still maintaining the exponential map's more desirable properties.
 
-\begin{numdefinition}\label{def:retraction_rest}
+\begin{definition}\label{def:retraction_rest}
     For $x\in\mathcal{M}$, a \textit{retraction restriction at } $x$ is a smooth map $\text{Ret}_x:T_x\mathcal{M}\to\mathcal{M}$ such that:
     \begin{itemize}
         \item the differential of $\text{Ret}_x$ at $\vec{0}\in T_x\mathcal{M}$ is the identity operator on $T_x\mathcal{M}$; and
         \item $\text{Ret}_x\left(\vec{0}\right)=x$.
     \end{itemize}
-\end{numdefinition}
+\end{definition}
 
-\begin{numdefinition}\label{def:retraction}
+\begin{definition}\label{def:retraction}
     A smooth map $\text{Ret}:x\mapsto\text{Ret}_x$ that assigns a retraction restriction to each $x\in\mathcal{M}$ is called a \textit{retraction}.
-\end{numdefinition}
+\end{definition}
 
 \subsubsection{Riemannian Gradient}\label{sec:riem_grad}
 To further prepare us for first-order optimization on manifolds, it is important to formalize the notion of a Riemannian gradient. On a Riemannian manifold $\mathcal{M}$ with Riemannian metric $\mathfrak{g}$, the \textit{Riemannian gradient} of a smooth function $f\in C^\infty(\mathcal{M};\mathcal{R})$ is the unique vector field $\text{grad}f\in\mathfrak{X}(\mathcal{M})$ such that, for all vector fields $V\in\mathfrak{X}(\mathcal{M})$,
@@ -152,7 +351,7 @@ To further prepare us for first-order optimization on manifolds, it is important
 where $\partial_Vf$ denotes with directional derivative of $f$ with respect to $V$. The uniqueness of the Riemannian gradient is guaranteed by the Riesz Representation Theorem. \\
 
 \iffalse
-\begin{numclm}\label{clm:riem_grad}
+\begin{claim}\label{clm:riem_grad}
     The Riemannian gradient of a smooth function $f\in C^\infty(\mathcal{M}_2;\mathbb{R})$ is given by
     \begin{equation}\label{eqn:grad_f_m_2}
         \left(\text{grad}f\right)(X)=\frac{1}{2}X\left[\nabla f+\left(\nabla f\right)^\top\right]X,
@@ -172,19 +371,19 @@ where $\partial_Vf$ denotes with directional derivative of $f$ with respect to $
         \end{align*}
         The second line comes from using the chain rule and writing the inner product of $\nabla f$ and $A$ using the Frobenius inner product.
     \end{proof}
-\end{numclm}
+\end{claim}
 \fi
 
 \subsubsection{Vector Transport}
 The geodesic equation gives a way to formalize the notion of ``moving in the direction of the Riemannian gradient.'' Further, the additive structure of tangent spaces makes the Riemannian gradient of a sum of functions well defined. However, adding vectors $\xi,\xi^\prime$ from distinct tangent spaces is not well defined. While this is not necessary to perform first-order optimization on manifolds in the most na\"ive sense, it is important to note that several common Euclidean optimization algorithms---like Nesterov's accelerated gradient descent---rely on the ability to average gradients computed at different points in the domain. Therefore, to translate much of the optimization literature into the Riemannian setting, it is necessary to address scenarios wherein we can effectively compose vectors from different tangent spaces. \\
 
-\begin{numdefinition}\label{def:par_trans}
+\begin{definition}\label{def:par_trans}
     Let $\gamma:\mathbb{R}\to\mathcal{M}$ be a smooth path in a Riemannian manifold. Further, let there be $t,t^\prime\in\mathbb{R}$ such that $\gamma(t)=p$ and $\gamma(t^\prime)=p^\prime$. For $\xi\in T_p\mathcal{M}$, we refer to $\xi^\prime$ as the \textit{parallel transport of} $\xi$ \textit{from} $p$ \textit{to} $p^\prime$ \textit{along} $\gamma$, where $\xi^\prime=X(p^\prime)$ and $X$ is a smooth vector field on $\mathcal{M}$ satisfying the differential equation
     \begin{equation}\label{eqn:par_trans}
         \nabla_{\dot{\gamma}}X=\vec{0}
     \end{equation}
     with initial condition $X(p)=\xi$.
-\end{numdefinition}
+\end{definition}
 
 It is helpful to observe from Equation (\ref{eqn:geodesic_eqn}) that---by construction---a geodesic curve ``parallel-transports'' its own first derivative. Thus, parallel transport creates linear isomorphism between $T_{\gamma(t)}$ and $T_{\gamma(t^\prime)}$ for all $t^\prime\neq t$ in a way that is infinitessimally consistent. \\
 
@@ -196,35 +395,37 @@ By construction, parallel transport of $\dot{\gamma}(0)$ from $\gamma(0)$ to $\g
 $$\dot{\gamma}(\pi/2)=-\hat{x}.$$
 However, parallel transport along $\eta_1$ takes $\dot{\gamma}(0)$ to $\hat{y}\in T_{\hat{z}}S^2$, which is then taken to $\left(-\hat{z}\right)\in T_{\hat{y}}S^2$ by parallel transport along $\eta_2$. \\
 
-\begin{SCfigure}
+\iffalse
+\begin{SCfigure}[H]
     \centering
     \includegraphics[width=0.5\columnwidth, trim=30 30 30 30, clip]{graphics/not_par_trans.png}
     \caption{\footnotesize Parallel transport of an initial tangent vector $\vec{\xi}_0$ along a geodesic compared with vector transport of the same vector by (non-parallel) $\mathcal{T}^{\text{Exp}}$. Parallel-transported vectors are blue, whereas those transported by $\mathcal{T}$ are orange. The geodesic is given by $\gamma:t\mapsto\sin t\hat{y}+\cos t\hat{y}$. The parallel transport is given by \ref{eqn:par_sphere}, whereas $\mathcal{T}$ is given by \ref{eqn:non_par_sphere}. Observe that the angle between $\mathcal{P}^{\text{Exp}_{\hat{y}}}_{\vec{\xi_0}}\left(t\vec{\xi}_0\right)$ and  $\mathcal{T}^{\text{Exp}_{\hat{y}}}_{\vec{\xi}_0}\left(t\vec{\xi}_0\right)$ vanishes for small $t$.}
     \label{fig:non_par_trans}
 \end{SCfigure}
+\fi
 
 Just as it is helpful to generalize the exponential map to retractions for purposes of optimization, it is helpful to generalize the notion of parallel transport by the notion of vector transport.
 
-\begin{numdefinition}\label{def:vec_trans}
+\begin{definition}\label{def:vec_trans}
     A \textit{vector transport} is a smooth map that takes two vectors from the same tangent space to a vector in a (possibly) separate tangent space, Formally, a vector transport is a smooth map $\mathcal{T}$, paired with a retraction Ret, that satisfies the following:
     \begin{itemize}
         \item If $\eta,\xi$ are elements of $T_x\mathcal{M}$, then $\mathcal{T}_\eta(\xi)$ is an element of $T_{\text{Ret}_x(\eta)}\mathcal{M}$;
         \item $\mathcal{T}_{\vec{0}}(\xi)=\xi$; and
         \item For $\eta,\xi,\zeta\in T_x\mathcal{M}$ and $\alpha,\beta\in\mathbb{R}$, it holds that $\mathcal{T}_\eta\left(\alpha\xi+\beta\zeta\right)=\alpha\mathcal{T}_\eta(\xi)+\beta\mathcal{T}_\eta(\zeta)$.
     \end{itemize}
-\end{numdefinition}
+\end{definition}
 
 To finish this section, we define isometric and $\theta$-bounded vector transports. These notions of vector transport further constrain a transport $\mathcal{T}$ associated with retraction Ret to preserve desirable properties of the parallel transport $\mathcal{P}^{\text{Ret}}$. Isometric vector transports, like $\mathcal{P}^{\text{Ret}}$, preserve the Riemannian metric, while $\theta$-bounded vector transports force $\mathcal{T}_\eta(\xi)$ and $\mathcal{P}_\eta^{\text{Ret}_x}(\xi)$ to be sufficiently close in $T_{\text{Ret}_x(\eta)}\mathcal{M}$.
 
-\begin{numdefinition}\label{def:isometric}
+\begin{definition}\label{def:isometric}
     A vector transport $\mathcal{T}$ associated with retraction Ret on a Riemannian manifold $\mathcal{M}$ is called \textit{isometric} if, for all $x\in\mathcal{M}$ and all $\eta,\xi,\zeta\in T_x\mathcal{M}$,
     $$\left\langle\mathcal{T}_\eta(\xi),\mathcal{T}_\eta(\zeta)\right\rangle_{\mathfrak{g}_{\text{Ret}_x(\eta)}}=\left\langle\xi,\zeta\right\rangle_{\mathfrak{g}_x}.$$
-\end{numdefinition}
+\end{definition}
 
-\begin{numdefinition}\label{def:theta_bounded}
+\begin{definition}\label{def:theta_bounded}
     A vector transport $\mathcal{T}$ associated with retraction Ret is called $\theta$\textit{-bounded} on $\mathcal{M}$ if, for all $x\in\mathcal{M}$ and all $\eta,\xi\in T_x\mathcal{M}$,
     $$\left\lVert\mathcal{T}_\eta(\xi)-\mathcal{P}_\eta^{\text{Ret}_x}(\xi)\right\rVert_{\mathfrak{g}_{\text{Ret}_x(\eta)}}\leq\theta\lVert\eta\rVert_{\mathfrak{g}_x}\lVert\xi\rVert_{\mathfrak{g}_x}.$$
-\end{numdefinition}
+\end{definition}
 
 \iffalse
 \subsubsection{Curvature}
@@ -232,14 +433,14 @@ A salient feature of manifold geometry that differentiates it from the Euclidean
 
 When a Riemannian manifold $\mathcal{M}$ with metric $\mathfrak{g}$ is not presented as smoothly embedded into $\mathbb{R}^n$, curvature is more difficult to intuitively characterize. That being said, curvature is just as well defined in this case; further, it is completely determined by $\mathfrak{g}$. For this cursory introduction to manifold structure and coverage of recent research, it is not necessary to go into depth concerning how curvature is rigorously defined (i.e. via the Riemannian curvature tensor). We include it here only for the sake of completeness.
 
-\begin{numdefinition}\label{def:riem_curv}
+\begin{definition}\label{def:riem_curv}
     The \textit{Riemannian curvature tensor} on Riemmanian manifold $\mathcal{M}$ with metric $\mathfrak{g}$ is given by
     \begin{align*}
         R:\mathfrak{X}(M)\times\mathfrak{X}(M)\times\mathfrak{X}(M)&\to\mathfrak{X}(M) \\
         (X,Y,Z)&\mapsto\nabla_X\nabla_YZ-\nabla_Y\nabla_XZ-\nabla_{[X,Y]}Z,
     \end{align*}
     where $\nabla$ denotes the Levi-Civita connection induced by $\mathfrak{g}$ and $[\cdot,\cdot]$ denotes the Lie bracket of vector fields (see Section \ref{app:appendix}).
-\end{numdefinition}
+\end{definition}
 
 Instead of a map $R:\big(\mathfrak{X}(\mathcal{M})\big)^3\to\mathfrak{X}(\mathcal{M})$, a map $R^\prime:\big(\mathfrak{X}(\mathcal{M})\big)^4\to\mathbb{R}$ can be used to encode Riemannian curvature. In this alternate representation, a fourth vector field $W\in\mathfrak{X}(\mathcal{M})$ acts a covector field on $R(X,Y,Z)$; i.e.,
 $$R^\prime(X,Y,Z,W)=\left\langle R(X,Y,Z),W\right\rangle_\mathfrak{g}.$$
@@ -249,7 +450,7 @@ So, the Riemannian curvature tensor is effectively a four-tensor and is most oft
 \end{equation}
 where $R^\prime_{ijkl}(x)$ denotes a single entry of $R^\prime$ at $x$.
 
-\begin{SCfigure}
+\begin{SCfigure}[H]
     \centering
     \includegraphics[width=0.5\columnwidth]{graphics/riem_curvature.png}
     \caption{\footnotesize The Riemannian curvature tensor can be thought of as a way to measure the degree to which parallel transport fails to commute for different choices of path. The black curve is the geodesic $\gamma$ from $A$ to $C$. Black arrows denote the parallel transport of a tangent vector $\vec{\xi}\in T_AS^2$ along $\gamma$. The blue arrow at $B$ is given by parallel transport of $\vec{\xi}$ along the piecewise-geodesic path from $A$ to $D$ to $B$. Similarly, the blue arrow at $C$ is given by parallel transport of $\vec{\xi}$ along the piecewise-geodesic path from $A$ to $E$ to $C$. The red arrows are created similarly using $D^\prime$ and $E^\prime$. Observe that the angles between blue, red, and black arrows grow as the parallelepiped increases in diameter. Values of points and $\vec{\xi}$ are given in Figure \ref{fig:riem_supp}.}
@@ -257,6 +458,7 @@ where $R^\prime_{ijkl}(x)$ denotes a single entry of $R^\prime$ at $x$.
 \end{SCfigure}
 \fi
 
+\iffalse
 \section{Generalizing convex optimization algorithms to the Riemannian case}\label{sec:hosseini_sra}
 The simplest first-order, convex optimization subroutine is that of gradient descent. Say that we have convex function $f\in C^\infty\left(\mathbb{R}^n;\mathbb{R}\right)$. In a na\"ive implementation, a gradient descent update can be expressed as the following rule:
 \begin{equation}\label{eqn:grad_desc}
@@ -266,7 +468,7 @@ Here, $\alpha_k$ is some step-size parameter. The most intuitive Riemannian anal
 \begin{equation}\label{eqn:riem_grad_desc_naive}
     x_{k+1}\gets\text{Exp}_{x_k}\left(-\alpha_k\text{grad}f\right)
 \end{equation}
-While this analog fits intuition---and also forces update steps to progress along geodesics---it can be difficult to compute in practice. Computing the exponential map at a point in $\mathcal{M}_2$, for example, requires the computation of non-integer matrix powers and a matrix exponential (see Claim \ref{clm:geo_x_to_y}). In such a case, it is likely more feasible to perform Riemannian gradient updates with respect to a retraction other than the exponential map:
+While this analog fits intuition---and also forces update steps to progress along geodesics---it can be difficult to compute in practice. Computing the exponential map at a point in $\mathcal{M}_2$, for example, requires the computation of non-integer matrix powers and a matrix exponential ({\color{red} ADD REFERENCE FOR THIS}). In such a case, it is likely more feasible to perform Riemannian gradient updates with respect to a retraction other than the exponential map:
 \begin{equation}\label{eqn:riem_grad_desc_rat}
     x_{k+1}\gets\text{Ret}_{x_k}\left(-\alpha_k\text{grad}f\right)
 \end{equation}
@@ -292,7 +494,7 @@ Given the complexity of computing general vector transports, it is desirable to 
 The convergence of gradient descent and N-AGD depends upon the satisfaction of certain properties by the the function $f:\mathbb{R}^n\to\mathbb{R}$ being optimized. It is meaningless to adapt convex algorithms to the Riemannian case unless analagous conditions can be placed on functions $f:\mathcal{M}\to\mathbb{R}$ in terms of the chosen retraction Ret and vector transport $\mathcal{T}$. Fortunately, essentially all functional constraints used in convex optimization have well defined Riemannian analogs given fixed choice of Ret and $\mathcal{T}$. A table of these is given in Figure \ref{fig:riem_analogs}.
 
 \renewcommand{\arraystretch}{1.5}
-\begin{figure}
+\begin{figure}[H]
     \centering
     \begin{tabular}{|c||c|c|}
         \hline
@@ -312,157 +514,15 @@ The convergence of gradient descent and N-AGD depends upon the satisfaction of c
     \caption{\footnotesize Functional constraints commonly used in convex optimization have well defined Riemannian analogs for fixed choice of retraction Ret. The term $\nabla f$ is used to represent both Euclidean and Riemannian gradients. Definitions for convex constraints are taken from \cite{boyd_vandenberghe}; definitions for Riemannian constraints are taken from \cite{hosseini_and_sra}.}
     \label{fig:riem_analogs}
 \end{figure}
-
-\section{The atlas-graph representation scheme}
-\iffalse
-\subsection{Atlases naturally inherit a graph structure}
-\begin{figure}
-    \centering
-    \begin{subfigure}[b]{0.1\textwidth}
-        \includegraphics[width=\columnwidth,trim=110 100 90 100, clip]{graphics/sphere_charts_red.png} \\
-        \includegraphics[width=\columnwidth,trim=110 100 90 100, clip]{graphics/sphere_charts_green.png} \\
-        \includegraphics[width=\columnwidth,trim=110 100 90 100, clip]{graphics/sphere_charts_blue.png}
-    \end{subfigure}\includegraphics[width=0.3\textwidth]{graphics/atlas_graph.png}\includegraphics[height=0.3\textwidth,trim=50 90 50 0,clip]{graphics/annotated_atlas_graph.png}
-    \caption{\footnotesize An example of a smooth atlas on $S^2$, together with its corresponding atlas graph representation. The neighborhoods are the hemispheres centered at $\pm\hat{z}$ (red), $\pm\hat{x}$ (green), and $\pm\hat{y}$ (blue), restricted such that the orthogonal coordinates slightly exceed $\sqrt{2/3}$ for visualization purposes. The center-left graphic depicts this atlas as an undirected atlas graph, with the colors of node labels corresponding to the colors of the neighborhoods depicted in the leftmost graphics. The right graphic restricts the atlas graph to only contain edges incident to $\mathcal{U}_z$; it represents each undirected edge in the first graph as two directed edges labeled by the corresponding transition map.}
-    \label{fig:atlas_graph}
-\end{figure}
 \fi
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{graphics/gr_3-1_atlas_graph.png}
-    \caption{Caption}
-    \label{fig:gr_3-1_atlas}
-\end{figure}
-
-Let $\mathcal{M}$ be a smooth manifold, and let $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ be an atlas of $\mathcal{M}$. We assume that $\lvert A\rvert$ is finite; if $\mathcal{M}$ is compact, then there exists a finite atlas $\mathcal{A}^\prime$ inducing the same differentiable structure~\cite{rowland,munkres}. We can construct a \textit{compressed atlas} by taking the set
-$$A^*=\left\{\left.(\alpha,\beta)\in A\times A\right\rvert\alpha\neq\beta\text{ and }\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq0\right\}$$
-and restraining our attentions to the sets
-\begin{equation}\label{eqn:nodes_and_edges}
-    V=\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\hspace{2cm}\begin{array}{l}
-        E=\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}, \\
-        \psi_{\alpha\beta}=\varphi_\beta\circ\left.\varphi_\alpha^{-1}\right\lvert_{\varphi_\alpha\left(\mathcal{U}_\alpha\cap\mathcal{U}_\beta\right)}.
-    \end{array}
-\end{equation}
-In this way, $V$ and $E$ can be thought of as the vertices and edges of a graph $G=(V,E)$. As a matter of fact, while $\overline{A}$ does not strictly contain enough information to reconstruct $\mathcal{M}$ (as the $\mathcal{U}_\alpha$ are irrecoverable), we can always reconstruct a manifold $\overline{\mathcal{M}}$ that is diffeomorphic to $\mathcal{M}$; namely,
-\begin{equation}\label{eqn:compressed_homeo}
-    \overline{\mathcal{M}}=\left(\bigsqcup_{\alpha\in A}\mathcal{V}_\alpha\right)/\sim,
-\end{equation}
-where ``$\bigsqcup$'' denotes disjoint union, ``$/$'' denotes topological quotienting (see, e.g., \cite{munkres}) and ``$\sim$'' denotes the relation
-$$x\sim y\hspace{1cm}\iff\hspace{1cm}y=\psi_{\alpha\beta}(x)\text{ for some }(\alpha,\beta)\in A^*.$$
-For this reason, we refer to 
-$$\overline{\mathcal{A}}=\big(\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}\big)$$
-as a \textit{compressed atlas} of $\mathcal{M}$.
-
-\subsection{Example: an atlas-graph representation of $\mathbf{Gr}_{3,1}$}\label{sec:grass_example}
-\subsubsection{Conventional atlas on $\mathbf{Gr}_{n,k}$}\label{sec:conventional_atlas}
-In this subsection, we present a common atlas for $\mathbf{Gr}_{n,k}$ {\color{red}ADD SOURCES}. We present a single coordinate chart in $\mathbf{Gr}_{n,k}$, and we use the symmetries of $\mathbf{Gr}_{n,k}$ to create other charts which together will comprise a $C^\infty$ atlas. For convenience, we define
-\begin{equation*}
-    \mathbf{col}:\mathbb{R}^{n\times k}\to\bigsqcup_{i=0}^k\mathbf{Gr}_{n,i}
-\end{equation*}
-as the map that takes $A\in\mathbb{R}^{n\times k}$ to the columnspace of $A$. If $A$ has full rank, then $\mathbf{col}A\in\mathbf{Gr}_{n,k}$. \\
-
-The first coordinate chart $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ is as follows:
-\begin{itemize}
-    \item $\mathcal{V}_0=\mathbb{R}^{(n-k)\times k}$
-    \item $\varphi_0:A\mapsto\mathbf{col}\left(\frac{I_k}{A}\right)$, where $I_k$ is the $k\times k$ identity matrix
-    \item $\mathcal{U}_0=\text{im}\varphi_0$
-\end{itemize}
-Observe that for all $A\in\mathbb{R}^{(n-k)\times k}$, the matrix $\left(\frac{I_k}{A}\right)$ is in reduced column echelon form, so $\varphi_0$ is an injective map into $\mathbf{Gr}_{n,k}$, and thus $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$ comprises a coordinate chart. \\
-
-We construct the rest of the coordinate charts in the atlas as follows. Fix integers $i_1,\ldots,i_k$ satisfying $1\leq i_1<\ldots<i_k\leq n$. There exists a unique permutation $\pi_{i_1,\ldots,i_k}$ of $\{1,\ldots,n\}$ that satisfies the following conditions.
-\begin{itemize}
-    \item For $j\in\{1,\ldots,k\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=i_j$
-    \item For $j\in\{k+1,\ldots,n\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=\tilde{i}_j$, where $\tilde{i}_j$ is the $j$th smallest element of the set $\{1,\ldots,n\}\setminus\{i_1,\ldots,i_k\}$
-\end{itemize}
-Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. We are now able to construct the coordinate chart $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\varphi_{i_1,\ldots,i_k}\right)$.
-\begin{itemize}
-    \item $\mathcal{V}_{i_1,\ldots,i_k}=\mathbb{R}^{(n-k)\times k}$ (i.e., $\mathcal{V}_{i_1,\ldots,i_k}=\mathcal{V}_0$)
-    \item $\varphi_{i_1,\ldots,i_k}:A\mapsto\mathbf{col}\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)$
-    \item $\mathcal{U}_{i_1,\ldots,i_k}=\text{im}\varphi_{i_1,\ldots,i_k}$
-\end{itemize}
-The set of all such charts is an open cover for $\mathbf{Gr}_{n,k}$, and thus they together comprise an atlas of $\mathbf{Gr}_{n,k}$.
-
-\subsubsection{Grassmannian as both ``space of subspaces'' and ``space of projection matrices''}\label{sec:proj_mat}
-It is important to note that for every $k$-dimensional subspace $V\subset\mathbb{R}^n$, there exists a unique $n\times n$ projection matrix whose rowspace and columnspace are both $V$. Therefore, by isomorphism, we can think of the map $\varphi_0$ from Section \ref{sec:conventional_atlas} instead as the map
-\begin{align*}
-    \tilde{\varphi}_0:\mathbb{R}^{(n-k)\times k}&\to\mathbb{R}^{n\times n} \\
-    A&\mapsto\left(\frac{I_k}{A}\right)\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right).
-\end{align*}
-To convince yourself that $\tilde{\varphi}_0(A)$ is a projection matrix, observe that $\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right)$ is the Moore-Penrose pseudoinverse of $\left(\frac{I_k}{A}\right)$. For more compact notation, we can write
-\begin{equation}\label{eqn:phi_not_tilde_compact}
-    \tilde{\varphi}_0(A)=\left(\begin{array}{c|c}
-        \left(I+A^\top A\right)^{-1} & \left(I+A^\top A\right)^{-1}A^\top \\
-        \hline
-        A\left(I+A^\top A\right)^{-1} & A\left(I+A^\top A\right)^{-1}A^\top
-    \end{array}\right).
-\end{equation}
-Just as $\varphi_{i_1,\ldots,i_k}$ can be defined with respect to $\varphi_0$, we can define $\tilde{\varphi}_{i_1,\ldots,i_k}$ with with respect to $\tilde{\varphi}_0$.
-
-\subsubsection{\textit{Ad hoc} formation of charts on $\mathbf{Gr}_{n,k}$}\label{sec:ad_hoc_charts}
-The projection operator perspective is helpful, because it allows us to manipulate the Grassmannian using orthogonal matrices in an intuitive way. The group $\mathbf{O}(n)$ of $n\times n$ orthogonal matrices acts transitively on the Grassmannian; that is, for all $Q\in\mathbf{O}(n)$, there is an automorphism of the Grassmannian given by
-\begin{align}\label{fun:group_action}
-    f_Q:\mathbf{Gr}_{n,k}&\to\mathbf{Gr}_{n,k} \\
-    P&\mapsto QPQ^\top,
-\end{align}
-where $P$ is a projection matrix. As a matter of fact, from $\tilde{\varphi}_0(A)$, we can recover an orthogonal matrix $Q_A$ such that
-\begin{equation}\label{eqn:Q_A}
-    \tilde{\varphi}_0(A)=Q_A\left(\begin{array}{c|c}
-        I_k & \mathbf{0}_{k,n-k} \\
-        \hline
-        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
-    \end{array}\right)Q_A^\top.
-\end{equation}
-
-\begin{numclm}\label{clm:Q_A}
-    An orthogonal matrix $Q_A$ which satisfies Equation (\ref{eqn:Q_A}) is given by
-    $$Q_A=\left(\begin{array}{c|c}
-        \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
-        \hline
-        A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
-    \end{array}\right).$$
-    \begin{proof}
-        We first show that $Q_A$ is orthogonal. Observe the following:
-        \begin{align*}
-            Q_AQ_A^\top&=\left(\begin{array}{c|c}
-                \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
-                \hline
-                A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
-            \end{array}\right)\left(\begin{array}{c|c}
-                \sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_k+A^\top A\right)^{-1}}A^\top \\
-                \hline
-                -\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}A & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
-            \end{array}\right) \\
-            &=\left(\begin{array}{c|c}
-                \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A & \left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1} \\
-                \hline
-                A\left(I_k+A^\top A\right)^{-1}-\left(I_{n-k}+AA^\top\right)^{-1}A & A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}
-            \end{array}\right)
-        \end{align*}
-        To show $Q_A$ is orthogonal, then, it suffices to show that:
-        \begin{enumerate}[label=\arabic*)]
-            \item $\left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k$;
-            \item $\left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}$; and
-            \item $A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}$.
-        \end{enumerate}
-        These are shown in Lemmas \ref{lem:Q_A_lem_1}, \ref{lem:Q_A_lem_2}, and \ref{lem:Q_A_lem_3}, respectively. \\
-        
-        It remains to show that $Q_A\left(\begin{array}{c|c}
-        I_k & \mathbf{0}_{k,n-k} \\
-        \hline
-        \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
-    \end{array}\right)Q_A^\top=\tilde{\varphi}_0(A)$, which is a straightforward computation.
-    \end{proof}
-\end{numclm}
-
-What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? Well, if $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
+\fi
 
 \subsection{Example: an atlas-graph representation of the Carlsson manifold}\label{sec:carlsson_example}
 \begin{figure}
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/positive_example.png} \\
     \includegraphics[width=0.9\columnwidth]{graphics/klein/pos_path_scatter_ideal.png}
-    \caption{Top: an example of a positive quadratic patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of positive patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
+    \caption{\footnotesize Top: an example of a convex patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of convex patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
     \label{fig:pos_class}
 \end{figure}
 
@@ -470,14 +530,14 @@ What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{G
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/negative_example.png} \\
     \includegraphics[width=0.9\columnwidth]{graphics/klein/neg_path_scatter_ideal.png}
-    \caption{Top: an example of a negative quadratic patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of negative patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
+    \caption{\footnotesize Top: an example of a concave patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom: A sample of concave patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
     \label{fig:neg_class}
 \end{figure}
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/nonquadratic_example.png}
-    \caption{An example of a nonquadratic patch in the Carlsson manifold (right), together with its representation in polar coordinates (left).}
+    \caption{\footnotesize An example of a nonquadratic patch in the Carlsson manifold (right), together with its representation in polar coordinates (left).}
     \label{fig:nonquadratic}
 \end{figure}
 In the supplementary material of \cite{sritharan}, Sritharan \textit{et al.} parametrize the Klein bottle as the set of polynomials
@@ -489,24 +549,18 @@ for $(\theta,\phi)\in[0,\pi]\times[0,2\pi]$. This parametrization of the Klein b
 $$k^0_{0,\phi}:(x,y)\mapsto x^2\cos\phi+x\sin\phi.$$
 Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K_0:[0,\pi]\times[0,2\pi]\to\mathbb{R}^{3\times3}$. The polynomials $k^0_{0,\phi}(x,y)$ are all constant in $y$ and quadratic in $x$, with the function failing to be monotonic with respect to $x$  on $[-1,1]$ if and only if $-2<\tan\phi<2$. These functions that fail to be monotonic then fall into two camps: those for which $\cos\phi$ is positive, and those for which it is negative, corresponding respectively to convexity and concavity in $x$. We therefore refer to these patches as ``convex'' and ``concave.'' \\
 
-This parametrization of the Carlsson manifold allows for numerical computation of vector transports and geodesics, albeit these remain unwieldy {\color{red} CONSIDER ADDING CITATIONS AND/OR EXAMPLES OF THE DIFFICULTY}. These computations can be approximated much faster, however, using an atlas-graph for the Carlsson manifold {\color{red} REFERENCE SOME SECTION}. The Klein bottle is not as amenable to an algebraic construction of coordinate charts as the Grassmann manifold, as there is no canonical group action which acts transitively upon it {\color{red} CONSIDER ADDING SOURCE TO REFERENCE TRANSITIVE GROUP ACTION}. However, using the scheme for local quadratic approximation of point clouds used in \cite{sritharan}, it is possible to create \textit{approximate coordinate charts} on the Carlsson manifold. That is, instead of creating the coordinate chart $\left(\mathcal{U}\subset\mathcal{M}_\text{Carlsson},\mathcal{V},\varphi\right)$, we create the tuple $\left(\tilde{\mathcal{U}}\subset\mathbb{R}^9,\mathcal{V},\tilde{\varphi}\right)$, where:
-\begin{enumerate}
-    \item $\tilde{\varphi}:\tilde{\mathcal{U}}\to\mathcal{V}$ is both a homeomorphism and a quadratic polynomial of the coordinates in $\mathcal{V}\subset\mathbb{R}^d$; and
-    \item the uniform measures on $\mathcal{U}$ and $\tilde{\mathcal{U}}$ are close in the sense of Wasserstein geometry (see, e.g., \cite{ay_2017}).
-\end{enumerate}
-
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.png}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.png} \\
     \includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.png}
-    \caption{Top left: coordinate charts used in our atlas-graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Top right: the same coordinate charts depicted on the Karcher representation of the Klein bottle. Bottom: the centers of these coordinate charts, depicted as high-contrast, $3\times3$ patches.}
+    \caption{\footnotesize Top left: coordinate charts used in our atlas-graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Top right: the same coordinate charts depicted on the Karcher representation of the Klein bottle. Bottom: the centers of these coordinate charts, depicted as high-contrast, $3\times3$ patches.}
     \label{fig:carlsson_atlas-graph}
 \end{figure}
 
 Using this notion of an approximate atlas-graph, we construct an atlas-graph representation of the Carlsson manifold according to Algorithm \ref{alg:carlsson_atlas-graph}.
 
 \begin{algorithm}
-    \caption{Create atlas-graph approximation of Carlsson manifold}\label{alg:carlsson_atlas-graph}
+    \caption{\footnotesize Create atlas-graph approximation of Carlsson manifold}\label{alg:carlsson_atlas-graph}
     \begin{algorithmic}
         \Require $\left(\theta_1,\phi_1\right),\ldots,\left(\theta_j,\phi_j\right)$ sampled uniformly from $[0,\pi]\times[0,2\pi]$
         \For{$j^\prime\gets1,\ldots,j$}
@@ -526,7 +580,7 @@ Using this notion of an approximate atlas-graph, we construct an atlas-graph rep
 
 We would like to use the Riemannian Principal Boundary algorithm proposed in \cite{yao_2020} in order to learn a boundary discriminating between convex and concave patches.
 
-\subsection{For $\mathcal{M}$ smoothly embedded into $\mathbb{R}^n$, differential-geometric primitives can be derived strictly in terms of a compressed atlas}\label{sec:primitives}
+\subsection{For manifolds smoothly embedded into Euclidean space, differential-geometric primitives can be derived strictly in terms of a compressed atlas}\label{sec:primitives}
 Let $\mathcal{M}$ be a differentiable manifold of dimension $d$. Say there exists a smooth, injective embedding $f:\mathcal{M}\to\mathbb{R}^n$ such that the image im$f$ of $f$ is bounded. The closure of im$f$ is compact, and so there exists a finite cover $\left\{\mathcal{U}_i\right\}_{i\in\mathcal{A}}$ of im$f$ such that $\mathcal{U}_i$ is topologically trivial\footnote{I.e., homeomorphic to an open disk of the same dimension.} for all $i$. Because $\mathcal{U}_i$ is topologically trivial, there exists an atlas $\mathcal{A}=\left\{\left(\mathcal{U}_i,\mathcal{V}_i,\varphi_i\right)\right\}_{i\in A}$ of im$f$ such that $\vec{0}\in\mathcal{V}_i$ for all $i\in A$. We can identify $\mathcal{V}_i$ with a subset of $T_{\varphi_i^{-1}\left(\vec{0}\right)}\left(\text{im}f\right)$ using the restriction of an invertible, affine map $g:\mathbb{R}^d\to T_{\varphi_i^{-1}\left(\vec{0}\right)}\left(\text{im}f\right)$. \\
 
 It will be helpful to define the shorthand $f_i:=\left(f\circ\varphi_i^{-1}\right)$. We refer to $\overline{\mathcal{V}}_i;=f_i\left(\mathcal{V}_i\right)$ as the \textit{image} of $\mathcal{V}_i$. Further, we use the shorthand $\vec{x}_i:=f_i\left(\vec{0}\right)$ to refer to the \textit{center} of $\overline{\mathcal{V}}_i$. By Taylor's Theorem, we may approximate $f_i$ using
@@ -553,7 +607,7 @@ It should be apparent that $\tilde{d}_i$ approximates the Riemannian metric $\ma
 \end{align*}
 In the above series of deductions, we implicitly use the shorthand
 \begin{equation}\label{eqn:lambda_kappa_shorthand}
-    \lambda:=\left(\vec{\xi}_1-\vec{\xi}_0\right)^\top\left(\vec{\xi}_1-\vec{\xi}_0\right),\hspace{2cm}\kappa_{ij0}:=\left(\vec{\xi}_1-\vec{\xi}_0\right)^\top K_{ij}\vec{\xi}_0,\hspace{2cm}\kappa_{ij1}:=\left(\vec{\xi}_1-\vec{\xi}_0\right)^\top K_{ij}\vec{\xi}_1,
+    \lambda:=\left(\vec{\xi}_1-\vec{\xi}_0\right)^\top\left(\vec{\xi}_1-\vec{\xi}_0\right),\hspace{1.3cm}\kappa_{ij0}:=\left(\vec{\xi}_1-\vec{\xi}_0\right)^\top K_{ij}\vec{\xi}_0,\hspace{1.3cm}\kappa_{ij1}:=\left(\vec{\xi}_1-\vec{\xi}_0\right)^\top K_{ij}\vec{\xi}_1,
 \end{equation}
 \begin{equation}\label{eqn:mu_shorthand}
     \mu_{i00}:=\sum_{j=1}^{n-d}\kappa_{ij0}^2,\hspace{2cm}\mu_{i01}:=\sum_{j=1}^{n-d}\kappa_{ij0}\kappa_{ij1},\hspace{2cm}\mu_{i11}:=\sum_{j=1}^{n-d}\kappa_{ij1}^2.
@@ -621,20 +675,20 @@ this quartic takes the form
 \end{equation}
 In addition to speeding up computation of the quartic, this representation is also more desirable from the perspective of space requirements, as none of the matrices in the reduced quartic have shapes contingent on the ambient dimension of the data.
 
-\begin{numlem}\label{lem:quad_linear_vanish}
+\begin{lemma}\label{lem:quad_linear_vanish}
     For a (multivariate, not necessarily homogeneous) polynomial of degree 2, there exists (under a general position assumption) a translation of coordinates such that the linear term vanishes.
     \begin{proof}
         For arbitrary $\vec{\lambda}\in\mathbb{R}^d$, we can perform the translation of coordinates $\vec{x}\mapsto\vec{y}-\vec{\lambda}$. This allows us to rewrite the polynomial $\vec{x}^\top A\vec{x}+\vec{b}^\top\vec{x}+c$ as $\vec{y}^\top A\vec{y}-2\vec{\lambda}^\top A\vec{y}+\vec{\lambda}^\top A\vec{\lambda}+\vec{b}^\top\vec{y}-\vec{b}^\top\vec{\lambda}+c$ (recall that $A$ is symmetric without loss of generality). The linear term vanishes if and only if $\vec{b}=2A\vec{\lambda}$. Such a $\vec{\lambda}$ is guaranteed to exist when $A$ is invertible. Given $A$ is learned by soft-margin support vector machine with the kernel given in Section \ref{sec:kernel_trick}, and given a general position assumption on the data, this can be taken for granted.
     \end{proof}
-\end{numlem}
+\end{lemma}
 
 \subsubsection{Shortest-path approximation between two points}
-Geodesic paths on Riemannian manifolds are usually specified in one of two ways: 1) as the path determined by integrating the geodesic equation with initial point $\vec{x}$ and initial tangent vector $\vec{\xi}$; or 2) as the shortest path between points $\vec{x}$ and $\vec{x}^\prime$ with respect to the Riemannian metric. As discussed in Section {\color{red}ADD SECTION}, the atlas-graph scheme allows for local approximation of geodesic updates (in an Eulerian fashion) by means of retractions that are Euclidean within coordinate charts. However, it is difficult to compute the shortest distance between two arbitrary points in an atlas-graph representation. In such a case, finding a minimizer to (\ref{eqn:path_length}) requires consideration of paths passing between charts, which further requires specification of a point for boundary overlap\footnote{For a manifold $\mathcal{M}$ of dimension $d$, the set of such transition points would itself be a manifold (possibly with boundary) of dimension $(d-1)$}. This computation becomes unwieldly for distance points, and so we elect to approximate shortest paths between two points using a subgraph of points densely sampled from the underlying manifold, as generated in Algorithm \ref{alg:dense_graph}.
+Geodesic paths on Riemannian manifolds are usually specified in one of two ways: 1) as the path determined by integrating the geodesic equation with initial point $\vec{x}$ and initial tangent vector $\vec{\xi}$; or 2) as the shortest path between points $\vec{x}$ and $\vec{x}^\prime$ with respect to the Riemannian metric. As discussed in Section {\color{red}ADD SECTION}, the atlas-graph scheme allows for local approximation of geodesic updates (in an Eulerian fashion) by means of retractions that are Euclidean within coordinate charts. However, it is difficult to compute the shortest distance between two arbitrary points in an atlas-graph representation. In such a case, finding a length-minimizing path requires consideration of paths passing between charts, which further requires specification of a point for boundary overlap\footnote{For a manifold $\mathcal{M}$ of dimension $d$, the set of such transition points would itself be a manifold (possibly with boundary) of dimension $(d-1)$}. This computation becomes unwieldly for distance points, and so we elect to approximate shortest paths between two points using a subgraph of points densely sampled from the underlying manifold, as generated in Algorithm \ref{alg:dense_graph}.
 
 \begin{algorithm}
     \caption{Create dense subgraph for geodesic approximation}\label{alg:dense_graph}
     \begin{algorithmic}
-        \Require ambient chart centers $\vec{c}_1,\ldots,\vec{c}_k\in\mathbb{R}^D$; Jacobian Stiefel matrices $L_1,\ldots,L_k\in\mathbb{R}^{D\times d}$
+        \Require ambient chart centers $\vec{c}_1,\ldots,\vec{c}_k\in\mathbb{R}^D$; Stiefel matrices $L_1,\ldots,L_k\in\mathbb{R}^{D\times d}$
         \Require Orthocomplement Stiefel matrices $M_1,\ldots,M_k\in\mathbb{R}^{D\times(D-d)}$; chart radii $r_1,\ldots,r_k>0$
         \Require quadratic coefficient matrices $K_1,\ldots,K_k\in\mathbb{R}^{(D-d)\times d^2}$
         \Require boundary functions $f_1,\ldots,f_k:\mathbb{R}^d\to\mathbb{R}$
@@ -722,36 +776,6 @@ Geodesic paths on Riemannian manifolds are usually specified in one of two ways:
     \end{algorithmic}
 \end{algorithm}
 
-\subsubsection{Parallel transport computations}\label{sec:par_trans}
-{\color{red} SHOULD I KEEP THIS IN HERE? I DO NOT USE THESE MATHS ANYWHERE IN THE CODE, BUT IT IS AN INDEPENDENT POINT OF INTEREST WITH RESPECT TO THE THESIS OF THE PARENT SECTION.} \\
-Within coordinate chart $i$, the relationship between tangential and ambient coordinates is given by
-$$\vec{x}=\frac{1}{2}M_iK_i\left(\vec{\xi}\otimes\vec{\xi}\right)+L_i\vec{\xi}+\vec{x}_i.$$
-Given this relationship, the projection matrix $P$ onto $T_{\vec{x}}\mathcal{M}$ is given by
-\begin{equation}\label{eqn:jacobian_projection}
-    P=J\left(J^\top J\right)J^\top,
-\end{equation}
-where $J$ is the Jacobian matrix given in the following series of deductions.
-\begin{align*}
-    J&=\frac{\partial}{\partial\vec{\xi}}\left[\frac{1}{2}M_iH_i\left(\vec{\xi}\otimes\vec{\xi}\right)+L_i\vec{\xi}+\vec{x}_i\right] \\
-    &=\frac{1}{2}M_iH_i\left[I\otimes\vec{\xi}+\vec{\xi}\otimes I\right]+L_i
-\end{align*}
-We can decompose $P$ into the sum of a $\vec{\xi}$-dependent term $\overline{P}$ and a $\vec{\xi}$-independent term $\tilde{P}$.  We have that
-\begin{equation}\label{eqn:p_bar}
-    \overline{P}=\frac{1}{4}M_iH_i\left[I\otimes\vec{\xi}+\vec{\xi}\otimes I\right]\left(J^\top J\right)^{-1}\left[I\otimes\vec{\xi}^\top+\vec{\xi}^\top\otimes I\right]H_i^\top M_i^\top.
-\end{equation}
-It is helpful to distribute the Kronecker product summands:
-\begin{align*}
-    \overline{P}&=\frac{1}{4}M_iH_i\Bigg(\left(I\otimes\vec{\xi}\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\xi}\right) + \left(I\otimes\vec{\xi}\right)\left(J^\top J\right)^{-1}\left(\vec{\xi}\otimes I\right) \\
-    &\hspace{5mm}+\left(\vec{\xi}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\xi}\right)+\left(\vec{\xi}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\xi}\otimes I\right)\Bigg)H_i^\top M_i^\top
-\end{align*}
-Substituting $\vec{\xi}=t\vec{\alpha}+\vec{\beta}$, and decomposing $\overline{P}$ into the sum of a $t$-dependent term $\overline{P}_t$ and a $t$-independent term $\overline{P}_c$, the above becomes
-\begin{align*}
-    \overline{P}_t&=\frac{1}{4}M_iH_i\Bigg(t^2\left(I\otimes\vec{\alpha}\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\alpha}\right)+t\left[\left(I\otimes\vec{\alpha}(J^\top J\right)^{-1}\left(I\otimes\vec{\beta}\right)+\left(I\otimes\vec{\beta}\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\alpha}\right)\right] \\
-    &\hspace{5mm}+t^2\left(I\otimes\vec{\alpha}\right)\left(J^\top J\right)^{-1}\left(\vec{\alpha\otimes I}\right)+t\left[\left(I\otimes\vec{\alpha}\right)(J^\top J)^{-1}\left(\vec{\beta}\otimes I\right)+\left(I\otimes\vec{\beta}\right)\left(J^\top J\right)^{-1}\left(\vec{\alpha}\otimes I\right)\right] \\
-    &\hspace{5mm}+t^2\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\alpha}\right)+t\left[\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\beta}\right)+\left(\vec{\beta}\otimes I\right)\left(J^\top J\right)^{-1}\left(I\otimes\vec{\alpha}\right)\right]\\ 
-    &\hspace{5mm}+t^2\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\alpha}\otimes I\right)+t\left[\left(\vec{\alpha}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\beta}\otimes I\right)+\left(\vec{\beta}\otimes I\right)\left(J^\top J\right)^{-1}\left(\vec{\alpha}\otimes I\right)\right]\Bigg)H_i^\top M_i^\top
-\end{align*}
-
 \iffalse
 \begin{algorithm}
     \caption{Grow Little ball}\label{alg:little_ball}
@@ -826,68 +850,33 @@ Substituting $\vec{\xi}=t\vec{\alpha}+\vec{\beta}$, and decomposing $\overline{P
 In this section, we share experimental results to demonstrate the utility of the atlas-graph approach. In Section \ref{sec:exp_grass}, we demonstrate runtime advantages of using an atlas-graph-based approach over the Pymanopt package in computing a robust online subspace estimator~\cite{pymanopt,chakraborty_gifme}. Lastly, in Section \ref{sec:exp_carlsson}, we demonstrate how the atlas-graph approach allows one to approximate arbitrary Riemannian optimization routines by using the Riemannian principal boundary (RPB) algorithm by Yao \textit{et al.} to discriminate between positive and negative quadratic patches on the Carlsson manifold~\cite{yao_2020,carlsson}.
 
 \subsection{Grassmann inductive Fr\'echet expectation estimator}\label{sec:exp_grass}
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\columnwidth]{grassmann_graphics_new/n300_k10_power_scaling_iterations.png} \\
     \includegraphics[width=0.9\columnwidth]{grassmann_graphics_new/n300_k10_power_scaling_time.png} \\
     \includegraphics[width=0.9\columnwidth]{grassmann_graphics_new/n300_k5_power_scaling_it_time.png}
-    \caption{Top row: Grassmann distances between the population Fr\'echet mean and the online Fr\'echet mean approximants for four different methods with respect to time as measured in number of observations, as described in Section {\color{red}ADD SECTION}. Middle row: The same Grassmann distances between the population Fr\'echet mean and online approximants with respect to time, but with time measured in seconds. Bottom row: relationship between time elapsed and number of iterations for all four online Grassmann Fr\'echet mean estimators.}
+    \caption{\footnotesize Top row: Grassmann distances between the population Fr\'echet mean and the online Fr\'echet mean approximants for four different methods with respect to time as measured in number of observations, as described in Section {\color{red}ADD SECTION}. Middle row: The same Grassmann distances between the population Fr\'echet mean and online approximants with respect to time, but with time measured in seconds. Bottom row: relationship between time elapsed and number of iterations for all four online Grassmann Fr\'echet mean estimators.}
     \label{fig:grass_new_n300_k10_iter}
 \end{figure}
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\columnwidth]{grassmann_graphics_newer/n300_k10_power_scaling_iterations_empirical.png}
-    \caption{Caption}
+    \caption{\footnotesize Caption}
     \label{fig:grass_newer_n300_k10_emp_iter}
 \end{figure}
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\columnwidth]{grassmann_graphics_newer/n300_k10_power_scaling_time_empirical.png}
-    \caption{Caption}
+    \caption{\footnotesize Caption}
     \label{fig:grass_newer_n300_k10_emp_time}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p2_pairwise.png}
-    \caption{Caption}
-    \label{fig:pairwise_n300_k10_p2}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p3_pairwise.png}
-    \caption{Caption}
-    \label{fig:pairwise_n300_k10_p3}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p5_pairwise.png}
-    \caption{Caption}
-    \label{fig:pairwise_n300_k10_p5}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p7_pairwise.png}
-    \caption{Caption}
-    \label{fig:pairwise_n300_k10_p7}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_pairwise/n300_k10_p10_pairwise.png}
-    \caption{Caption}
-    \label{fig:pairwise_n300_k10_p10}
 \end{figure}
 
 One of the motivating features of atlas-graph representations is that their construction immediately provides an easy-to-compute retraction on the manifold being represented. In the case of Riemannian manifolds wherein geodesics are difficult to compute, approximating the exponential map with a retraction that looks like affine updates within coordinate charts is advantageous from a runtime perspective, assuming the retraction approximates the exponential map sufficiently well\footnote{The degree and kind of ``closeness'' necessary between the exponential map and retractions is discussed at length for many stochastic Riemannian optimization algorithms in \cite{hosseini_and_sra}}. To belabor this point: In this subsection, we demonstrate accelerated convergence of an online Riemannian optimization algorithm on $\mathbf{Gr}_{n,k}$ via atlas-graph representation as compared to Pymanopt representation. In \cite{chakraborty_gifme}, the Grassmann inductive Fre\'echet expectation estimator (GiFEE) algorithm is presented as a means of online subspace learning on the Grassmann manifold.
 
-\subsubsection{Atlas-graph representation of $\mathbf{Gr}_{n,k}$}
-For a given chart, the charts adjacent are determined by the coordinate permutations described in Appendix \ref{sec:count_trans_maps}, one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (see Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\frac{\pi}{4}$, the transition map is invoked. Transition maps are as given in {\color{red}FINISH THIS}.
+\subsubsection{Atlas-graph representation of the (n,k)-Grassmannian}
+For a given chart, the charts adjacent are determined by the coordinate permutations described in Section \ref{sec:grass_example}, one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (see Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\frac{\pi}{4}$, the transition map is invoked. Transition maps are as given in Expression (\ref{eqn:grass_trans_map}).
 
 \iffalse
 \subsection{Metropolis-Hastings algorithm on $\mathbf{S}_+^n$}\label{sec:exp_elliptope}
@@ -927,10 +916,20 @@ To the authors' knowledge, there is no known algorithm for computing the Fr\'ech
 
 \subsection{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
 
-
+\subsubsection{Choices of parameter and modifications}\label{sec:params_and_mods}
 For the univariate kernel $\kappa_h$ specified in Section 2.2 of \cite{yao_2020}, we use the indicator function for the ball of radius $h$. \\
 
-The authors implemented the RPB algorithm as described in \cite{yao_2020}, with the exception of the following: Instead of computing $\lambda_\delta(t)$ at each iteration per equation (10) in \cite{yao_2020}, we assume that $\lambda_\delta(t)=1/2$ for all $t$. This choice was made for a mixture of desired simplicity and divergent results in practice when computing $\lambda_\delta(t)$ as specified.
+The authors implemented the RPB algorithm as described in \cite{yao_2020}, with the exception of the following: Instead of computing $\lambda_\delta(t)$ at each iteration per equation (10) in \cite{yao_2020}, we assume that $\lambda_\delta(t)=1/2$ for all $t$. This choice was made for a mixture of desired simplicity and divergent results in practice when computing $\lambda_\delta(t)$ as specified. \\
+
+The differential equation for $\gamma^+$ induced by Equation (5) of \cite{yao_2020} is effectively follows the vector field defined by the top eigenvector of the local covariance matrix $\Sigma_h$. This top eigenvector field is necessarily nonsmooth in the case that the top eigenvalue has multiplicity greater than one for a set of measure zero such that the first and second eigenspaces ``switch places.'' For this reason, the authors of this paper found integrating the differential equation for $\gamma^+$ as given expressly in the paper to be difficult due to such eigenspace degeneracies. First of all, due to eigenvector computations being insensitive to multiplication by $-1$, the authors find it necessary to enforce a positive inner product between tangent vectors at adjacent iterates; degenerate top eigenspaces can cause rotations in the vector field by ninety degrees, which precludes one from further integrating $\gamma^+$ in a meaningful way. Second, due to inevitable nonuniformity from sampling, the authors find that the top eigenvector inevitably, eventually leads an ODE integrator away from the dataset (given the support of the data is sufficiently small), causing $\Sigma_h$ to eventually become undefined. For these reasons, the authors of this paper present the following modification of the Yao ODE. \\
+
+Let $W$ be as in Equation (4) of \cite{yao_2020}. Instead of following the update rule
+$$\dot{\gamma}=W(\gamma),$$
+we instead follow the rule
+\begin{equation}\label{eqn:modified_yao}
+    \dot{\gamma}=W(\gamma)+\alpha\left(I-W(\gamma)W(\gamma)^\top\right)\left(\frac{1}{\sum_i\kappa_h\left(x_i,\gamma\right)}\sum_i\log_\gamma x_j\right),
+\end{equation}
+where $\alpha>0$ is some mean correction coefficient. The right part of the summand computes the mean Riemannian logarithm of nearby sample points, projected onto the orthocomplement of the top eigenvector of the local covariance matrix.
 
 \subsubsection{An algorithm for computing approximate Fr\'echet mean}\label{sec:atlas_frechet}
 By construction, $\tilde{d}_i\left(\vec{\xi}_0,\vec{\xi}_1\right)$ is symmetric with respect to $\vec{\xi}_0$ and $\vec{\xi}_1$, and agrees up to the first order with geodesic path length induced by the quadratic coefficients $K_{ij}$. Therefore, for sufficiently close $\vec{x}_0,\vec{x}_1\in\mathcal{M}$ with representatives $\vec{\xi}_0:=\vec{x}_0,\vec{\xi}_1:=\vec{x}_1$ in the $i$th chart, we have Algorithm \ref{alg:frechet_two}.
@@ -961,33 +960,33 @@ By construction, $\tilde{d}_i\left(\vec{\xi}_0,\vec{\xi}_1\right)$ is symmetric 
 \end{algorithm}
 \fi
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.3\columnwidth]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/bou_path_scatter.png}
-    \caption{Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation {\color{red}ADD THIS}) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
+    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
     \label{fig:actual_path}
 \end{figure}
 
 \iffalse
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/neg_path_scatter.png}
-    \caption{The path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation {\color{red}ADD THIS}) for the class of negative patches.}
+    \caption{\footnotesize The path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation {\color{red}ADD THIS}) for the class of negative patches.}
     \label{fig:neg_path}
 \end{figure}
 \fi
 
 \iffalse
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\columnwidth]{graphics/klein/bou_path_scatter.png}
-    \caption{The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions depicted in Figures \ref{fig:pos_path} and \ref{fig:neg_path}.}
+    \caption{\footnotesize The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions depicted in Figures \ref{fig:pos_path} and \ref{fig:neg_path}.}
     \label{fig:bou_path}
 \end{figure}
 \fi
 
 \subsubsection{Transition boundaries}\label{sec:transition_boundaries}
-Transition maps are constructed using the methodology behind Expression (\ref{eqn:simplified_quartic}). Coordinate charts were constructed by a least-squares quadratic fit as in \cite{sritharan}. The points for the $i$th fit were chosen as the set of all texture points ({\color{red}DEFINE THIS}) within radius $r_i$ of center $\vec{p}_i$ ({\color{red}MAKE TABLE SHOWING $(r_i,\vec{p}_i)$ pairs}). To be pedantic: this is the set of all texture points $\vec{x}_j$ satisfying the quadratic $\vec{y}_j^\top\vec{y}_j<r_i^2$ under the change of coordinates $\vec{y}_j=\vec{x}_j-\vec{p}_j$. Within the $i$th coordinate chart, then, Expression (\ref{eqn:simplified_quartic}) yields the inequality
+Transition maps are constructed using the methodology behind Expression (\ref{eqn:simplified_quartic}). Coordinate charts were constructed by a least-squares quadratic fit as in \cite{sritharan}. The points for the $i$th fit were those within radius\footnote{We found that $r_i=1.1$ for all $i$ was sufficient to cover the Carlsson manifold, whilst being small enough to maintain topological triviality for all $i$.} $r_i$ of center $\vec{p}_i$. To be pedantic: this is the set of all texture points $\vec{x}_j$ satisfying the quadratic $\vec{y}_j^\top\vec{y}_j<r_i^2$ under the change of coordinates $\vec{y}_j=\vec{x}_j-\vec{p}_j$. Within the $i$th coordinate chart, then, Expression (\ref{eqn:simplified_quartic}) yields the inequality
 \begin{equation}\label{eqn:transition_boundary_klein}
     \left(\vec{\tau}\otimes\vec{\tau}\right)^\top K_i^\top K_i\left(\vec{\tau}\otimes\vec{\tau}\right)+2\vec{h}_i^\top K_i\left(\vec{\tau}\otimes\vec{\tau}\right)+\vec{\tau}^\top\vec{\tau}+\vec{h}_i^\top\vec{h}_i-r_i^2<0,
 \end{equation}
@@ -997,6 +996,48 @@ where $L_i,M_i,K_i$ are as in Section \ref{sec:primitives}.
 Transitioning from tangential coordinates in the $i$th chart to tangential coordinates in the $i^\prime$th chart is given by the map {\color{red}FINISH THIS}.
 
 \section{Discussion}
+%    1. How do these results relate to the objectives outlined in the Introduction?
+The objective outlined in the introduction is to create a universal manifold representation scheme that allows for a) the acceleration of first-order methods in comparison to exponential map implementations, and b) the application of Riemannian optimization/learning techniques to manifolds heretofore untouched. We demonstrate a) in our accelerated performance on the Grassmann manifolds in comparison to both MANOPT and GiFEE. We demonstrate b) in that we are able to perform the RPB (which requires both exponential map and parallel transport primitives) on a manifold which does not have a numerical representation for Riemannian optimization (like MANOPT); further, we constructed the representation in a way that is generalizable in principle to any manifold observed as point cloud samples.
+
+%    2. Do the data support your hypothesis?
+%        ◦ See previous
+%    3. Are your results consistent with what other investigators have reported?
+We have the opportunity here to give credit where credit is due to both MANOPT and GiFEE. The reasons for our outspeeding make sense; GiFEE requires the most advanced matrix operations per iteration, MANOPT-vanilla requires slightly less, MANOPT-ret even fewer (these all need to be qualified explicitly, together with per-iteration complexities). This can be compared, of course, to the (small) matrix inversion, followed by matrix multiplication, in the case of atlas-graph updates.
+
+%    4. Discuss weaknesses and discrepancies.
+The “amortized” discrepancies are covered by that mentioned in the previous. With respect to “O(1)” discrepancy: it is clear that, in the initial iterations, the atlas-graph approach takes obnoxiously longer that the other implementations due to the amount of time needed to change coordinate charts. For our atlas-graph representation of the Grassmann manifold, these coordinate chart changes are grossly expensive, requiring matrix inversions, matrix square-roots, and the like. Yet, due to the fact that both population and empirical Frechet means converge with respect to iterations, and due to the fact that the Grassmann manifolds are all compact, we have that the number of coordinate chart changes is always few (in our cases, just once).
+
+%    5. Is there another way to interpret your results?
+It is true that there exists a more efficient implementation of GIFEE, sans Python. But for apples-to-apples comparison, our comparative platform is otherwise above scrutiny, especially given complexity class considerations discussed in the previous.
+
+%    6. What further research is needed to answer questions raised by your results?
+Further research would involve making atlas-graph representations for common manifolds and performing similar comparative experiments. It is worth mentioning here that, originally, experiments were also performed comparing an atlas-graph representation of the PSD-elliptope (possibly just the PSD manifold? Need to check) against the MANOPT Implementation. We could not outspeed them, and we found in hindsight that they simply use naive Euclidean retractions (like us) for first-order updates, rendering our approach less advantageous in that case.
+
+With respect to general manifolds, it is salient to find a way to programmatically and “automatically” generate an atlas-graph representation from point clouds sampled from a manifold. This would allow for the method to be generalized beyond manifolds that can be parametrized as the image of some well-behaved, closed-form map (e.g., the Carlsson manifold).
+
+%    7. What is new? Don’t exaggerate
+Outspeeding MANOPT on Grassmann experiments.
+First application of RPB (and therefore, any Riemannian opitmization/learning routine) to a manifold representation learned from a point cloud.
+
+\section{Conclusion}\label{sec:conclusion}
+\begin{itemize}
+    \item Scientific justification for work
+    \begin{itemize}
+        \item A universal Riemannian manifold representation scheme for Riemannian optimization/learning, constructed from principles universal to Riemannian manifolds, with demonstrable numerical stability up to second order (NEED TO SHOW THIS BETTER) and successful performance in both Grassmann and Carlsson tasks
+    \end{itemize}
+    \item Potential applications of this work
+    \begin{itemize}
+        \item RNA velocity fields on manifolds learned from scRNA-seq point clouds
+        \item Generalizations of SVM, trajectory inference, and HMCMC to low-dimensional-manifold representations of scRNA-seq data, low-dimensional linguistic embeddings, etc. (NEED TO DO ACTUAL RESEARCH INTO THE WHOLE LINGUISTIC THING)
+        \item Accelerated/improved performance in manifold neural networks (NEED CITATIONS FOR THIS) (esp. computer vision)
+        \item Application of Riemannian optimization routines that have heretofore been inaccessible due to lack of means of computing differential-geometric primitives in practice
+    \end{itemize}
+    \item Potential extensions of this work
+    \begin{itemize}
+        \item Creation of atlas-graph representations of manifolds useful for other domains that do not currently have numerical representation schemes, such as Calabi-Yau manifolds and certain electron orbital configurations (NEED TO DO PROPER RESEARCH INTO THIS)
+        \item Automated procedure for learning atlas-graph representation of a manifold from points clouds sampled from the manifold
+    \end{itemize}
+\end{itemize}
 
 \appendix
 \section*{Appendix}
@@ -1012,7 +1053,7 @@ For Riemannian manifold $\mathcal{M}$ with metric $\mathfrak{g}$, the \textit{Le
 
 \subsection{Grassmannian}
 
-\begin{numclm}\label{clm:equiv_inv}
+\begin{claim}\label{clm:equiv_inv}
     For $L\in\mathcal{U}_0$, let $A$ be the unique element of $\mathbb{R}^{(n-k)\times k}$ such that $L=\mathbf{col}\left(\frac{I_k}{A}\right)$. Then $L\in\mathcal{U}_0\cap\mathcal{U}_{2,\ldots,k+1}$ if and only if the bottom-right entry of $A$ is nonzero.
     \begin{proof}
         For convenience, we use the shorthand $Q=\left(\begin{array}{c|c}
@@ -1055,8 +1096,9 @@ For Riemannian manifold $\mathcal{M}$ with metric $\mathfrak{g}$, the \textit{Le
         \end{array}\right),\hspace{2cm}P_{01}=\vec{e}_1\vec{e}_{n-k}^\top,$$
         and thus the Claim is proved.
     \end{proof}
-\end{numclm}
+\end{claim}
 
+\iffalse
 \subsubsection{Counting transition maps}\label{sec:count_trans_maps}
 Let us look at the set of coordinate charts $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathbb{R}^{(n-k)\times k},\varphi_{i_1,\ldots,i_k}\right)$ in this atlas. Which of these charts overlaps with $\left(\mathcal{U}_0,\mathbb{R}^{(n-k)\times k},\varphi_0\right)$? A subset of these is the set such that
 $$\varphi_{i_1,\ldots,i_k}(A)=\Sigma_{j,j^\prime}\varphi_0(A),$$
@@ -1067,13 +1109,6 @@ $$\sigma_{j,j^\prime}:l\mapsto\left\{\begin{array}{lr}
     l, & \text{otherwise}
 \end{array}\right..$$
 There are $(n-k)k$ such maps. The following observation about these $\Sigma_{j,j^\prime}$ are the basis for our construction of transition boundaries on atlas-graph representations of the Grassmannian.
-
-\iffalse
-This rationale is critical to the following Claim, which we use to compute the Riemannian metric at each point in the coordinate chart corresponding to $\varphi_0$.
-
-\begin{numclm}\label{clm:Q_A_action_varphi_0}
-    For $A\in\mathcal{V}_0$, action by $Q_A$ on $\mathbf{Gr}_{n,k}$ (as defined in (\ref{fun:group_action})) transforms $\mathcal{V}_0$ according to the change of coordinates $B\mapsto\text{\color{red}FIX THIS}$.
-\end{numclm}
 \fi
 
 \subsubsection{How to ingest columnspanning matrix into atlas-graph}\label{sec:ingestion}
@@ -1084,6 +1119,19 @@ Say $X\in\mathbb{R}^{n\times k}$ has full rank. Thinking of $\mathbf{Gr}_{n,k}$ 
     &=\sum_{j=1}^k\left[X\left(X^\top X\right)^{-1}X^\top\right]_{i_ji_j}
 \end{align*}
 Note that the diagonal entries of $X\left(X^\top X\right)X^\top$ are guaranteed to be nonnegative by the positive-semidefiniteness of $X\left(X^\top X\right)^{-1}X^\top$.
+
+More generally, let $Q$ be an orthogonal matrix such that $f_Q$ from (\ref{fun:group_action}) takes $\left(\begin{array}{c|c}
+    I_k & \mathbf{0}_{k,n-k} \\
+    \hline
+    \mathbf{0}_{k,n-k} & \mathbf{0}_{n-k,n-k}
+\end{array}\right)$ to some projection matrix $P$. We ingest a full-rank matrix $X\in\mathbb{R}^{n\times k}$ into the chart centered at $P$ by the map
+\begin{equation}\label{eqn:ingestion_general}
+    X\mapsto X_LX_U^{-1},
+\end{equation}
+where $X_U,X_L$ are given by
+\begin{equation*}
+    X_U=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top X,\hspace{2cm}X_L=\left(\mathbf{0}_{n-k,k}\mid I_{n-k}\right)Q\top X.
+\end{equation*}
 
 \subsubsection{Local metric equivalence of coordinate charts}\label{sec:metric_equivalence}
 We define
@@ -1112,15 +1160,73 @@ for scalar $x$, we can use the functional calculus to move the above series of d
 Lastly, using the Taylor series expansion of $\arctan$, we can complete the proof as follows.
 \begin{align*}
     \alpha_t&=\sqrt{\mathbf{Tr}\left[\left(t\Sigma-O(t^3)\right)^2\right]} \\
-    &=\sqrt{\mathbf{Tr\left[\left(t\left(\Sigma-O(t^2)\right)\right)^2\right]}} \\
+    &=\sqrt{\mathbf{Tr}\left[\left(t\left(\Sigma-O(t^2)\right)\right)^2\right]} \\
     &=\sqrt{\mathbf{Tr}\left[t^2\left(\Sigma^2-O(t^2)\right)\right]} \\
     &=t\sqrt{\mathbf{Tr}\left[\Sigma^2-O(t^2)\right]} \\
     &=t\sqrt{\mathbf{Tr}\Sigma^2}-O(t^2) \\
     &=t\left\lVert A\right\rVert_2-O(t^2)
 \end{align*}
 
+\subsubsection{Local equivalence of vector and parallel transports}\label{sec:transport_equivalence}
+{\color{red}This sub-subsection is incomplete. The proof is almost done, but things are not agreeing in the linear term up to a factor of $-1$, which I believe is carelessness on my part rather than it actually being wrong.}
+
+In this subsection, we implicitly use Equation (4) from [\cite{shrivastava_2014}] and notation used therein.
+\begin{align*}
+    \tau\Delta\left(t_a,t_b\right)&=Q_S\exp\left(\begin{array}{cc}
+        \mathbf{0}_{k,k} & t_aA^\top \\
+        -t_aA & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right)
+\end{align*}
+Substituting $I_n$ for $Q_S$,
+\begin{align*}
+    \tau\Delta\left(t_a,t_b\right)&=t_b\exp\left[t_a\left(\begin{array}{cc}
+        \mathbf{0}_{k,k} & A^\top \\
+        -A & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)\right]\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
+    &=t_b\left(I_n+t_a\left(\begin{array}{cc}
+        \mathbf{0}_{k,k} & A^\top \\
+        -A & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)+\frac{1}{2}t_a^2\left(\begin{array}{cc}
+        -A^\top A & \mathbf{0}_{k,n-k} \\
+        \mathbf{0}_{n-k,k} & -AA^\top
+    \end{array}\right)+\sum_{j=2}^\infty\frac{1}{j!}\left(\begin{array}{cc}
+        \mathbf{0}_{k,k} & A^\top \\
+        -A & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)^j\right)\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
+    &=t_b\left(\left(\frac{\mathbf{0}_{k,k}}{B}\right)+t_a\left(\frac{A^\top B}{\mathbf{0}_{n-k,k}}\right)-\frac{1}{2}t_a^2\left(\frac{\mathbf{0}_{k,k}}{AA^\top B}\right)\right)+O(t_a^2t_b)
+\end{align*}
+
+Now the other thing!
+\begin{equation}
+    S=\left(\frac{\sqrt{\left(I_k+A^\top A\right)^{-1}}}{A\sqrt{\left(I_k+A^\top A\right)^{-1}}}\right),\hspace{2cm}S_\perp=\left(\frac{-A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}{\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}\right)
+\end{equation}
+\begin{align*}
+    \tau\Delta\left(t_a,t_b\right)&=Q_S\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right) \\
+    &=t_b\left(\begin{array}{c|c}
+        \sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & -t_aA^\top\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}} \\
+        \hline
+        t_aA\sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}
+    \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right) \\
+    &=\left(\frac{-t_aA^\top}{I_{n-k}}\right)\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}B
+\end{align*}
+We recall the series
+\begin{equation}
+    \frac{1}{\sqrt{1-z}}=\sum_{j=0}^\infty (-1)^j\binom{-1/2}{j}z^j.
+\end{equation}
+\begin{equation}
+    X^{-1/2}=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I-X\right)^j
+\end{equation}
+\begin{align*}
+    \left(I_{n-k}+t_a^2AA^\top\right)^{-1/2}&=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I_{n-k}-I_{n-k}-t_a^2AA^\top\right)^j \\
+    &=\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j
+\end{align*}
+\begin{align*}
+    \tau\Delta\left(t_a,t_b\right)&=t_b\left(\frac{-t_aA^\top}{I_{n-k}}\right)\left(\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j\right)B \\
+    &=
+\end{align*}
+
 \subsection{Miscellaneous Grassmann computations}
-\begin{numclm}\label{clm:grass_dist_0}
+\begin{claim}\label{clm:grass_dist_0}
     For $t\in\mathbb{R}$, we define $V_t:=\left(\frac{I_k}{t\vec{e}_{n-k}\vec{e}_k^\top}\right)$. The Grassmann distance between $\mathbf{col}\left(V_t\right)$ and $\mathbf{col}(U)$---where $U=\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$---is equal to $\left\lvert\arctan t\right\rvert$.
     \begin{proof}
         The Claim follows from Lemma 5 in \cite{neretin}.
@@ -1136,9 +1242,9 @@ Lastly, using the Taylor series expansion of $\arctan$, we can complete the proo
             &=\left\lvert\arctan t\right\rvert
         \end{align*}
     \end{proof}
-\end{numclm}
+\end{claim}
 
-\begin{numclm}\label{clm:grass_dist_other}
+\begin{claim}\label{clm:grass_dist_other}
     Let $U,V_t$ be as in Claim \ref{clm:grass_dist_0}, and let $U_\varnothing=QU$, where $Q$ is as in Claim \ref{clm:equiv_inv}. The Grassmann distance between $\mathbf{col}\left(V_t\right)$ and $\mathbf{col}U_\varnothing$ is equal to $\lvert\arccot t\rvert$.
     \begin{proof}
         The Claim follows from the discussion of Jordan angles in \cite{neretin}.
@@ -1172,9 +1278,9 @@ Lastly, using the Taylor series expansion of $\arctan$, we can complete the proo
             &=\left\lvert\arccot t\right\rvert
         \end{align*}
     \end{proof}
-\end{numclm}
+\end{claim}
 
-\begin{numlem}\label{lem:Q_A_lem_1}
+\begin{lemma}\label{lem:Q_A_lem_1}
     $$\left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k$$
     \begin{proof}
         Using a Neumann series representation of the matrix inverse (see, e.g., \cite{stewart}), we begin by leveraging the fact that
@@ -1190,9 +1296,9 @@ Lastly, using the Taylor series expansion of $\arctan$, we can complete the proo
             &=I_k
         \end{align*}
     \end{proof}
-\end{numlem}
+\end{lemma}
 
-\begin{numlem}\label{lem:Q_A_lem_2}
+\begin{lemma}\label{lem:Q_A_lem_2}
     $$\left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}$$
     \begin{proof}
         Using a Neumann series representation of the matrix inverse (see, e.g., \cite{stewart}), the Lemma is proved by the following series of deductions.
@@ -1202,16 +1308,16 @@ Lastly, using the Taylor series expansion of $\arctan$, we can complete the proo
             &=\left(I_k+A^\top A\right)^{-1}A^\top
         \end{align*}
     \end{proof}
-\end{numlem}
+\end{lemma}
 
-\begin{numlem}\label{lem:Q_A_lem_3}
+\begin{lemma}\label{lem:Q_A_lem_3}
     $$A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}$$
     \begin{proof}
         A proof for this Lemma is easily recreated from the method used to prove Lemma \ref{lem:Q_A_lem_1}.
     \end{proof}
-\end{numlem}
+\end{lemma}
 
-\begin{numlem}\label{len:A_commutes_with_root}
+\begin{lemma}\label{len:A_commutes_with_root}
     $A\sqrt{I_k+A^\top A}=\sqrt{I_{n-k}+AA^\top}A,\hspace{2cm}A^\top\sqrt{I_{n-k}+AA^\top}=\sqrt{I_k+A^\top A}A^\top$
     \begin{proof}
         This proof relies on a Neumann series representation of the square root of a matrix (see, e.g., \cite{stewart}).
@@ -1224,29 +1330,13 @@ Lastly, using the Taylor series expansion of $\arctan$, we can complete the proo
             &=\sqrt{I_{n-k}+AA^\top}A
         \end{align*}
     \end{proof}
-\end{numlem}
+\end{lemma}
 
 \section{A computation involving the SVM ``kernel trick''}\label{sec:kernel_trick}
 Say we want to create a discriminating boundary between two classes which is the locus of a quadric. Consider the feature map
 \begin{align*}
     \varphi:\mathbb{R}^d&\to\mathbb{R}^{d+\frac{d(d+1)}{2}} \\
-    \vec{x}&\mapsto\left(\begin{array}{c}
-        \vec{x} \\
-        \hline
-        x_1^2 \\
-        \hline
-        x_1x_2 \\
-        \hline
-        \vdots \\
-        \hline
-        x_1x_d \\
-        \hline
-        x_2^2 \\
-        \hline
-        \vdots \\
-        \hline
-        x_d^2
-    \end{array}\right).
+    \vec{x}&\mapsto\left(\vec{x}\mid x_1^2\mid x_1x_2\mid\ldots\mid x_1x_d\mid x_2^2\mid\ldots\mid x_d^2\right)^\top
 \end{align*}
 Let $\vec{a}$ be an element of $\mathbb{R}^{d+\frac{d(d+1)}{2}}$, and let $b$ be some real number. Then the locus of the equation $\vec{a}^\top\vec{y}=b$ is a hyperplane $H$ in $\mathbb{R}^{d+\frac{d(d+1)}{2}}$. We can express $H\cap\mathbf{im}\varphi$ as the locus of the equation $\vec{a}^\top\varphi\left(\vec{x}\right)=b$. Defining $\vec{\lambda}\in\mathbb{R}^d,\vec{\mu}\in\mathbb{R}^{\frac{d(d+1)}{2}}$ by the equation $\vec{a}=\left(\frac{\vec{\lambda}}{\vec{\mu}}\right)$, we get the following, simplifying series of deductions.
 \begin{align*}
@@ -1259,77 +1349,30 @@ $$\vec{x}^\top M\vec{x}+\vec{\lambda}^\top\vec{x}+b^\prime=0,$$
 and we are done. \\
 
 Recall that solutions to hard-margin SVMs are invariant under linear isomorphism of the feature space. For this reason, we have as much expressive power with the feature map $\varphi$ used above as with the feature map
-$$\varphi^\prime:\vec{x}\mapsto\left(\begin{array}{c}
-        \vec{x} \\
-        \hline
-        x_1^2 \\
-        \hline
-        2x_1x_2 \\
-        \hline
-        \vdots \\
-        \hline
-        2x_1x_d \\
-        \hline
-        x_2^2 \\
-        \hline
-        \vdots \\
-        \hline
-        x_d^2
-    \end{array}\right)$$
+$$\varphi^\prime:\vec{x}\mapsto\left(\vec{x}\mid x_1^2\mid 2x_1x_2\mid\ldots\mid 2x_1x_d\mid x_2^2\mid\ldots\mid x_d^2\right)^\top$$
 (observe that this is simply the result of multiplying coordinate values corresponding to mixed quadratic terms by 2). The kernel $k$ associated with $\varphi$ has the same expressive power as the kernel $k^\prime$ associated with $\varphi^\prime$; however, $k^\prime$ has a concise form, given by the following series of deductions.
 \begin{align*}
     k^\prime\left(\vec{x},\vec{y}\right)&=\varphi^\prime\left(\vec{x}\right)\cdot\varphi^\prime\left(\vec{y}\right) \\
-    &=\left(\begin{array}{c}
-        \vec{x} \\
-        \hline
-        x_1^2 \\
-        \hline
-        2x_1x_2 \\
-        \hline
-        \vdots \\
-        \hline
-        2x_1x_d \\
-        \hline
-        x_2^2 \\
-        \hline
-        \vdots \\
-        \hline
-        x_d^2
-    \end{array}\right)\cdot\left(\begin{array}{c}
-        \vec{y} \\
-        \hline
-        y_1^2 \\
-        \hline
-        2y_1y_2 \\
-        \hline
-        \vdots \\
-        \hline
-        2y_1y_d \\
-        \hline
-        y_2^2 \\
-        \hline
-        \vdots \\
-        \hline
-        y_d^2
-    \end{array}\right) \\
+    &=\left(\vec{x}\mid x_1^2\mid 2x_1x_2\mid\ldots\mid x_2^2\mid\ldots\mid x_d^2\right)\cdot\left(\vec{y}\mid y_1^2\mid 2y_1y_2\mid\ldots\mid y_2^2\mid\ldots\mid y_d^2\right) \\
     &=\vec{x}^\top\vec{y}+\mathbf{vec}\left(\vec{x}\vec{x}^\top\right)\cdot\mathbf{vec}\left(\vec{y}\vec{y}^\top\right) \\
     &=\vec{x}^\top\vec{y}+\mathbf{Tr}\left(\vec{x}\vec{x}^\top\vec{y}\vec{y}^\top\right) \\
     &=\vec{x}^\top\vec{y}+\left(\vec{x}^\top\vec{y}\right)^2
 \end{align*}
 
+\iffalse
 \section{A note on the insufficiency of topological structure to induce differentiable structure}\label{app:top_insufficient}
 For arbitrary topological manifold $\mathcal{M}$, the notion of a \textit{unique} tangent plane at $p\in\mathcal{M}$ is poorly defined unless $\mathcal{M}$ is paired with a $C^1$ atlas. We formalize this idea in the following claim.
 
-\begin{numclm}\label{clm:C1_necessary}
+\begin{claim}\label{clm:C1_necessary}
     Let $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$ be an atlas for a topological manifold $\mathcal{M}$. Let $\alpha,\beta\in A$ be such that $\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq\varnothing$, and for some open set $\mathcal{U}\subset\mathcal{U}_\alpha\cap\mathcal{U}_\beta$, let $f:\mathcal{U}\to\mathbb{R}$ be a continuous function. If $\psi_{\alpha\beta}$ is $C^1$, then $f_\alpha:=f\circ\varphi_\alpha^{-1}$ is $C^1$ if and only if $f_\beta:=f\circ\varphi_\beta^{-1}$ is $C^1$.
     \begin{proof}
         Observe that $f_\beta=\left(f_\alpha\circ\psi_{\alpha\beta}\right)$. Therefore, if $\psi_{\alpha\beta}$ is $C^1$, then $f_\beta$ is $C^1$ if and only if $f_\alpha$ is $C^1$.
     \end{proof}
-\end{numclm}
+\end{claim}
 
 How does this claim show that a tangent plane is poorly defined unless an atlas is $C^1$? Say that we have an atlas that is (at least) $C^1$. Clearly, the set $C^0(\mathcal{M};\mathbb{R})$ of continuous functions $f:\mathcal{M}\to\mathbb{R}$ is a real vector space. If we were to define a differentiation operator for (some of) these functions, we would want the operator to be independent of our choice of coordinate chart. Further, we would like our operator to be linear (i.e. $\partial\left(af+bg\right)=a\partial f+b\partial g$ for $a,b\in\mathbb{R}$ and $f,g\in C^0(\mathcal{M};\mathbb{R})$ for which $\partial f,\partial g$ are well defined). The differentiability of the transition maps guarantees that all possible, nondegenerate definitions of $\partial$ are linearly isomorphic, and so can be identified under an equivalence class. This aforementioned equivalence class induces a vector space structure at each point $x\in\mathcal{M}$ (i.e. $[\partial(f+g)](x)$ is well defined for all $x$). Each of these vector spaces is referred to as the \textit{tangent space at} $x$, for which we use the shorthand $T_x\mathcal{M}$). The collection of all tangent spaces together is known as the \textit{tangent bundle}, for which we use the shorthand $T\mathcal{M}$. \\
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.5\columnwidth]{graphics/square_atlas.png}\includegraphics[width=0.5\columnwidth]{graphics/circle_atlas.png}
     \caption{\footnotesize (Left:) Intuition might lead one to believe that spheres and squares, as topological spaces, are distinct: as if circles have a global property of ``smoothness'' while squares do not. However, any coordinate chart $(\mathcal{U},\mathcal{V},\varphi)$ on $S^1$ can be made into a coordinate chart on $\square^1$ by postcomposing $\varphi$ with $f^{-1}$, where $f$ is given by (\ref{eqn:sqr_to_circ}). This effectively makes every $C^\infty$ atlas on $S^1$ a $C^\infty$ atlas on $\square^1$ as well. (Right:) The atlas on $S^1$ given by Equations \ref{eqn:gammas}.}
@@ -1355,6 +1398,7 @@ So $\psi_{12}$ is $C^\infty$. To finish the example, we utilize the homeomorphis
     (x,y)&\mapsto\frac{(x,y)}{\sqrt{x^2+y^2}}.
 \end{align}
 Note that postcomposing all maps $\gamma_i$ by $f^{-1}$ also results in a $C^\infty$ atlas, though the notion of smoothness given by the first atlas is irreconcilable with the notion given by the second. \\
+\fi
 
 \iffalse
 \section{A note on topologically trivial sets}\label{app:top_triv}
@@ -1383,7 +1427,7 @@ Definition \ref{def:riem_curv} also references the Levi-Civita connection. For R
 
 \iffalse
 \subsection{Supplementary information/lemmas concerning the manifold $\mathcal{M}_2$}
-\begin{numlem}\label{lem:m_2_gamma_dot}
+\begin{lemma}\label{lem:m_2_gamma_dot}
     For $X,Y\in\mathcal{M}_2$, let $\gamma:[0,1]\to\mathcal{M}_2$ be defined by $\gamma(t)=X^{1/2}\left(X^{-1/2}YX^{-1/2}\right)^tX^{1/2}$. The term $\dot{\gamma}(t)$ is given by
     $$\dot{\gamma}(t)=X^{1/2}\left(X^{-1/2}YX^{-1/2}\right)^t\log\left(X^{-1/2}YX^{-1/2}\right)X^{1/2}.$$
     \begin{proof}
@@ -1399,9 +1443,9 @@ Definition \ref{def:riem_curv} also references the Levi-Civita connection. For R
             &=X^{1/2}\left(X^{-1/2}YX^{-1/2}\right)^t\log\left(X^{-1/2}YX^{-1/2}\right)X^{1/2}
         \end{align*}
     \end{proof}
-\end{numlem}
+\end{lemma}
 
-\begin{numlem}\label{lem:trace_term_const}
+\begin{lemma}\label{lem:trace_term_const}
     For $X,Y\in\mathcal{M}_2$, let $\gamma:[0,1]\to\mathcal{M}_2$ be defined by $\gamma(t)=X^{1/2}\left(X^{-1/2}YX^{-1/2}\right)^tX^{1/2}$. The term
     $$\text{Tr}\left[\gamma(t)^{-1}\dot{\gamma}(t)\right]$$
     is constant.
@@ -1413,7 +1457,7 @@ Definition \ref{def:riem_curv} also references the Levi-Civita connection. For R
                 &=\text{Tr}\left[\log\left(X^{-1/2}YX^{-1/2}\right)\right]
         \end{align*}
     \end{proof}
-\end{numlem}
+\end{lemma}
 \fi
 
 \iffalse
@@ -1494,7 +1538,7 @@ For Figure \ref{fig:non_par_trans}, we set $\alpha=1/2$.
     $D^\prime=\left(\sqrt{3}/3,\sqrt{3}/3,\sqrt{3}/3\right)$ \\
     $E^\prime=\left(\frac{\sqrt{2}-1}{\sqrt{7-4\sqrt{2}}},\frac{\sqrt{2}-1}{\sqrt{7-4\sqrt{2}}},\frac{1}{\sqrt{7-4\sqrt{2}}}\right)$
     \end{subfigure}
-    \caption{Value for the points and vectors depicted in Figure \ref{fig:riem_curvature}.}
+    \caption{\footnotesize Value for the points and vectors depicted in Figure \ref{fig:riem_curvature}.}
     \label{fig:riem_supp}
 \end{figure}
 \fi
@@ -1536,7 +1580,7 @@ $$\dot{\tilde{\gamma}}_\phi(t)=\left(-\sin t,\cos\phi\cos t,\sin\phi\cos t\right
 $$\left\langle\dot{\gamma}_\phi(t),\dot{\tilde{\gamma}}_\phi(t)\right\rangle=\cos\phi\sin^2t+\cos^2\phi\cos^2t$$
 \fi
 
-\bibliographystyle{ieeetr}
+%\bibliographystyle{ieeetr}
 \bibliography{references.bib}
 
 \end{document}
