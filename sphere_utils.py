@@ -457,6 +457,7 @@ def atlas_graph_diagram():
 			format_ax_3d(ax)
 
 	fig.savefig("graphics/sphere_ag.png")
+	plt.close(fig)
 	#plt.show()
 
 tau_a = [0.1, 0.35]
@@ -557,4 +558,86 @@ def transition_map_example_pre():
 			color="r")
 
 	fig.savefig("graphics/sphere_transition_ex.png")
+	plt.close(fig)
 	#plt.show()
+
+def uniform_sample_from_sphere(n_pts=500, seed=316):
+	pts_pre = np.random.randn(n_pts, 3)
+	xs = []
+	ys = []
+	zs = []
+	for j in range(n_pts):
+		vec = pts_pre[j, :]
+		x, y, z = vec / np.linalg.norm(vec)
+		xs.append(x)
+		ys.append(y)
+		zs.append(z)
+	return xs, ys, zs
+
+def get_rotated_coordinates(X, Y, Z, rot_mat):
+	X_rep = np.zeros(X.shape)
+	Y_rep = np.zeros(Y.shape)
+	Z_rep = np.zeros(Z.shape)
+	j, k = X_rep.shape
+	for jj in range(j):
+		for kk in range(k):
+			x = X[jj, kk]
+			y = Y[jj, kk]
+			z = Z[jj, kk]
+			vec = np.array([x, y, z])
+			x_rep, y_rep, z_rep = rot_mat @ vec
+			X_rep[jj, kk] = x_rep
+			Y_rep[jj, kk] = y_rep
+			Z_rep[jj, kk] = z_rep
+	return X_rep, Y_rep, Z_rep
+
+def make_three_subplots():
+	fig_0 = plt.figure(figsize=(10, 10))
+	fig_1 = plt.figure(figsize=(10, 10))
+	fig_2 = plt.figure(figsize=(10, 10))
+
+	ax_0 = fig_0.add_subplot(projection="3d")
+	ax_1 = fig_1.add_subplot(projection="3d")
+	ax_2 = fig_2.add_subplot(projection="3d")
+	axs = [ax_0, ax_1, ax_2]
+
+	for ax in axs:
+		draw_sphere(ax)
+
+	xs, ys, zs = uniform_sample_from_sphere()
+	for ax in [ax_1, ax_2]:
+		ax.scatter(xs, ys, zs, "bo")
+
+	theta_xy = np.pi/3
+	theta_xz = 4*np.pi/3 - 0.1
+
+	sin_xy = np.sin(theta_xy)
+	cos_xy = np.cos(theta_xy)
+	sin_xz = np.sin(theta_xz)
+	cos_xz = np.cos(theta_xz)
+
+	rot_mat_xy = np.array([[cos_xy, -sin_xy, 0],
+				[sin_xy, cos_xy, 0],
+				[0, 0, 1]])
+	rot_mat_xz = np.array([[cos_xz, 0, -sin_xz],
+				[0, 1, 0],
+				[sin_xz, 0, cos_xz]])
+
+	X, Y, Z_tilde, xs, ys, zs, xs_1, ys_1, xs_2, ys_2 = get_top_quadratic_image()
+
+	X_xy, Y_xy, Z_xy = get_rotated_coordinates(X, Y, Z_tilde,
+						rot_mat_xy)
+	X_xz, Y_xz, Z_xz = get_rotated_coordinates(X, Y, Z_tilde,
+						rot_mat_xz)
+
+	ax_2.plot_surface(X_xy, Y_xy, Z_xy, color="b", alpha=0.3)
+	ax_2.plot_surface(X_xz, Y_xz, Z_xz, color="r", alpha=0.3)
+
+	for ax in axs:
+		format_ax_3d(ax)
+
+	#plt.show()
+	figs = [fig_0, fig_1, fig_2]
+	for j, fig in enumerate(figs):
+		fig.savefig("graphics/three_subplots_"+str(j)+".png")
+		plt.close(fig)
