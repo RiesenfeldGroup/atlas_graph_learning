@@ -15,7 +15,7 @@ for chart, color in zip(charts, colors):
 
 #draw_lines_z(ax)
 
-#multi_panel_y()
+multi_panel_y()
 
 atlas_graph_diagram()
 

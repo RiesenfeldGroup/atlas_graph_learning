@@ -283,7 +283,7 @@ def atlas_graph_diagram():
 			xs.append(x)
 			ys.append(y)
 			zs.append(z)
-		ax.plot(xs, ys, zs, color="k")
+		ax.plot(xs, ys, zs, color="k", linestyle="dashed")
 		ax.set_box_aspect(np.ones(3))
 		for let in letters:
 			ticklabels = getattr(ax, "get_"+let+"ticks")()
