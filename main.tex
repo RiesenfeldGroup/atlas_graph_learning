@@ -1,4 +1,4 @@
-\documentclass[twoside,11pt]{article}
+    \documentclass[twoside,11pt]{article}
 
 \usepackage{blindtext}
 
@@ -17,6 +17,12 @@
 \usepackage{mathtools}
 \usepackage{enumitem}
 
+\newcommand{\colornote}[2]{\textcolor{#1}{%TC:ignore 
+#2 %TC:endignore
+}}
+%\newcommand{\note}[1]{#1}
+\newcommand{\samnote}[1]{\colornote{magenta}{#1}}
+\newcommand{\lonote}[1]{\colornote{orange}{#1}}
 %\usepackage{hyperref}
 
 \iffalse
@@ -74,9 +80,15 @@ Chicago, IL 60637, USA}
 
 \begin{abstract}
    In machine learning, Riemannian manifolds offer a useful abstraction for approximating commonly encountered, non-Euclidean empirical data distributions and optimization state spaces. 
-   While Euclidean machine learning algorithms have been adapted to Riemannian manifolds, these adaptations rely on computing differential-geometric primitives, such as exponential maps and parallel transports, that are computationally intensive, even for cases with known closed forms. Here, we present a framework for efficiently approximating differential-geometric primitives of an arbitrary manifold via construction of an \emph{atlas-graph representation}, which leverages the canonical characterization of a manifold as a finite collection, or \emph{atlas}, of overlapping \emph{coordinate charts}.  % which leverages their locally linear structure 
+   While Euclidean machine learning algorithms have been adapted to Riemannian manifolds, these adaptations rely on computing differential-geometric primitives, such as exponential maps and parallel transports, that are already computationally intensive for cases with known closed forms \lonote{and even more so for manifolds learned from point cloud data.} 
+   %
+   Here, we present a framework for efficiently approximating differential-geometric primitives of an arbitrary manifold via construction of an \emph{atlas-graph representation}, which leverages the canonical characterization of a manifold as a finite collection, or \emph{atlas}, of overlapping \emph{coordinate charts}.  % which leverages their locally linear structure 
     %for the Grassmann manifold specifically and for manifolds represented by finite samples in Euclidean space generally. 
-    We demonstrate a run-time advantage for an atlas-graph representation of the Grassmann manifold in online subspace learning, compared with state-of-the-art manifold learning approaches. Furthermore, we use the atlas-graph framework to implement the principal boundary algorithm from Yao \textit{et al.}, a Riemannian generalization of support vector machines. Applying it to Carlsson's manifold of high-contrast image patches, we effectively perform the first generalization of support vector machines to Riemannian manifolds with complex differential-geometric primitives. Our results accelerate and render more broadly applicable Riemannian optimization routines at the forefront of modern data science and machine learning.   
+    We demonstrate a run-time advantage for an atlas-graph representation of the Grassmann manifold in online subspace learning, compared with state-of-the-art manifold learning approaches.
+    Furthermore, \lonote{for small cases}, we show how to learn the atlas-graph representation from point cloud data, in our example the high-contrast image of Carlsson. \lonote{We showcase how this process enables downstream machine learning tasks by implementing a Riemannian generalization of support vector machines to our learned representation}.
+    To the best of our knowledge
+    with complex differential-geometric primitives.
+    Our results accelerate and render more broadly applicable Riemannian optimization routines at the forefront of modern data science and machine learning.   
 \end{abstract}
 
 \section{Introduction}
@@ -90,7 +102,7 @@ all have nontrivial Riemannian geometry with statistically significant scalar cu
 Similarly, computational tasks in computer vision, %and neurology
 such as edge detection, are effectively performed on low-dimensional feature spaces with Riemannian geometry, such as Carlsson's manifold of high-contrast natural-image patches, which is homeomorphic to the Klein bottle [\cite{carlsson,wang_huang_wang_2014}].
 
-\textbf{Several unsupervised machine learning algorithms also optimize over solution state spaces with Riemannian geometry.} For example, in online PCA, maintaining a low-dimensional representation of the data depends on efficiently making first-order updates on the Grassmann manifold [\cite{naik_2018,cardot_2018,hauberg_2016}]. Similarly, graph partitioning and compression algorithms typically operate on a low-rank approximation of the graph adjacency matrix or Laplacian, which belongs to the manifold $\mathbf{S}^+_{n,k}$ of $n\times n$ symmetric, positive-semidefinite (PSD) matrices of rank $k$ (see, e.g., [\cite{arv,cifuentes_2021}]).
+\textbf{Solution state spaces underlying several unsupervised machine learning algorithms also have Riemannian geometry.} For example, in online PCA, maintaining a low-dimensional representation of the data depends on efficiently making first-order updates on the Grassmann manifold [\cite{naik_2018,cardot_2018,hauberg_2016}]. Similarly, graph partitioning and compression algorithms typically operate on a low-rank approximation of the graph adjacency matrix or Laplacian, which belongs to the manifold $\mathbf{S}^+_{n,k}$ of $n\times n$ symmetric, positive-semidefinite (PSD) matrices of rank $k$ (see, e.g., [\cite{arv,cifuentes_2021}]).
 
 \iffalse
 \textbf{As Riemannian structure is encountered in both empirical sciences and machine learning, computational tasks in these domains increasingly lean into differential geometry and Riemannian optimization.} Often, these tasks are intuitive adaptations of routines in Euclidean space based on first- and second-order methods. While the primitives necessary to formalize first- and second-order routines on Euclidean domains generally have clear differential-geometric analogues, the means of composing tangent vectors with points on a manifold is generally much more complicated\footnote{More formally: the action of gradients on state-vectors in Euclidean space is simply vector addition, while the action of tangent vectors on points in a Riemannian manifold requires the computation of geodesics.} than is the case for Riemannian manifolds\footnote{See [\cite{hosseini_and_sra}] for a thorough discussion on generalizing stochastic first-order methods.}. This task of generalization is easier for some manifolds than for others; some manifolds, like $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$, have a well defined structure as the topological quotient of some matrix group under by the orbit of a group action (see, e.g., \cite{artin,munkres,absil}). In such manifolds, Riemannian primitives like geodesic computation can be expressed entirely in terms of matrix operations (see, e.g., [\cite{weber,chakraborty_gifme}]). Otherwise, there exist constructions like vertical/vertical bundles (see, e.g., [\cite{absil}]) or probelm-specific reparametrizations (see, e.g., [\cite{boumal_2016,em_alt}]) which allow for accelerated computation of first-order updates.
