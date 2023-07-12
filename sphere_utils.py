@@ -637,9 +637,9 @@ def make_three_subplots():
 	fs_title = 40
 	for ax in axs:
 		format_ax_3d(ax, fontsize=fs_axes)
-	ax_0.set_title(r"Manifold embedded\ninto $\mathbb{R}^n$", fontsize=fs_title)
-	ax_1.set_title(r"Point cloud sampled\nfrom manifold", fontsize=fs_title)
-	ax_2.set_title(r"Atlas-graph from local\nquadratic approximations", fontsize=fs_title)
+	ax_0.set_title(r"Manifold embedded"+"\n"+"into $\mathbb{R}^n$", fontsize=fs_title)
+	ax_1.set_title(r"Point cloud sampled"+"\n"+"from manifold", fontsize=fs_title)
+	ax_2.set_title(r"Atlas-graph from local"+"\n"+"quadratic approximations", fontsize=fs_title)
 
 	#plt.show()
 	figs = [fig_0, fig_1, fig_2]
