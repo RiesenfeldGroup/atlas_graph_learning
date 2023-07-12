@@ -304,12 +304,12 @@ def draw_plane(ax, let, sign=1, alpha=0.3, color="grey",
 			x_neg, y_neg, z_neg = neg_pt
 			ax.plot([x, x_neg], [y, y_neg], [z, z_neg], color="k")
 
-def format_ax_3d(ax, setlim=True):
+def format_ax_3d(ax, setlim=True, fontsize=20):
 	for let in letters:
 		if setlim:
 			getattr(ax, "set_"+let+"lim")(-lim_val, lim_val)
 		getattr(ax, "set_"+let+"label")(let, labelpad=-10,
-			fontsize=20)
+			fontsize=fontsize)
 		ticks = getattr(ax, "get_"+let+"ticks")()
 		getattr(ax, "set_"+let+"ticklabels")([""]*len(ticks))
 
@@ -633,8 +633,13 @@ def make_three_subplots():
 	ax_2.plot_surface(X_xy, Y_xy, Z_xy, color="b", alpha=0.3)
 	ax_2.plot_surface(X_xz, Y_xz, Z_xz, color="r", alpha=0.3)
 
+	fs_axes = 30
+	fs_title = 40
 	for ax in axs:
-		format_ax_3d(ax)
+		format_ax_3d(ax, fontsize=fs_axes)
+	ax_0.set_title(r"Manifold embedded\ninto $\mathbb{R}^n$", fontsize=fs_title)
+	ax_1.set_title(r"Point cloud sampled\nfrom manifold", fontsize=fs_title)
+	ax_2.set_title(r"Atlas-graph from local\nquadratic approximations", fontsize=fs_title)
 
 	#plt.show()
 	figs = [fig_0, fig_1, fig_2]
