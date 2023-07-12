@@ -426,12 +426,30 @@ def make_multi_panel_gridspec(fig):
 	axs[4] = fig.add_subplot(gs[3:5, 0:2], projection="3d")
 	axs[5] = fig.add_subplot(gs[1:3, 0:2], projection="3d")
 	return axs
+def make_multi_panel_gridspec_smol(fig):
+	axs = {}
+	gs = GridSpec(6, 6, figure=fig)
+	axs[0] = fig.add_subplot(gs[0:2, 2:4], projection="3d")
+	axs[1] = fig.add_subplot(gs[1:3, 4:6], projection="3d")
+	axs[2] = fig.add_subplot(gs[3:5, 4:6], projection="3d")
+	axs[3] = fig.add_subplot(gs[4:6, 2:4], projection="3d")
+	axs[4] = fig.add_subplot(gs[3:5, 0:2], projection="3d")
+	axs[5] = fig.add_subplot(gs[1:3, 0:2], projection="3d")
+	return axs
 
 def atlas_graph_diagram():
+	"""
 	fig = plt.figure(figsize=(20, 10))
 	ax_nx = fig.add_subplot(122)
 	draw_networkx_for_atlas_graph(ax_nx)
 	axs = make_multi_panel_gridspec(fig)
+	"""
+	fig_nx = plt.figure(figsize=(10, 10))
+	ax_nx = fig_nx.add_subplot()
+	draw_networkx_for_atlas_graph(ax_nx)
+
+	fig_charts = plt.figure(figsize=(10, 10))
+	axs = make_multi_panel_gridspec_smol(fig_charts)
 
 	for j, let in enumerate(letters[::-1]):
 		for jj, sign in enumerate([-1, 1]):
@@ -456,8 +474,11 @@ def atlas_graph_diagram():
 			draw_sphere(ax)
 			format_ax_3d(ax)
 
-	fig.savefig("graphics/sphere_ag.png")
-	plt.close(fig)
+	#fig.savefig("graphics/sphere_ag.png")
+	fig_nx.savefig("graphics/sphere_ag_nx.png")
+	fig_charts.savefig("graphics/sphere_ag_charts.png")
+	plt.close(fig_nx)
+	plt.close(fig_charts)
 	#plt.show()
 
 tau_a = [0.1, 0.35]
