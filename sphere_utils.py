@@ -369,6 +369,9 @@ def draw_networkx_for_atlas_graph(ax):
 	nx.draw_networkx(G, ax=ax, pos=pos_dict,
 				labels=label_dict,
 				node_size=1200,
+				node_color="w",
+				font_color="k",
+				font_size=20,
 				connectionstyle="arc3, rad = 0.1",
 				arrowsize=40)
 

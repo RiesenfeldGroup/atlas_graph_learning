@@ -299,7 +299,7 @@ def atlas_graph_diagram():
 		ax, let = toople
 		not_lets = [lett for lett in letters if lett != let]
 		nl_str = "".join(not_lets)
-		ax.set_ylabel(r"$\mathcal{U}_{"+nl_str+"}$", fontsize=16,
+		ax.set_ylabel(r"$\mathcal{U}_{"+nl_str+"}$", fontsize=20,
 				rotation=0)
 		ax.set_xticks([])
 		ax.set_yticks([])
@@ -311,7 +311,7 @@ def atlas_graph_diagram():
 	draw_networkx_for_atlas_graph(ax)
 
 	#plt.show()
-	fig.savefig("graphics/gr_3-1_atlas_graph.png", dpi=800)
+	fig.savefig("graphics/gr_3-1_atlas_graph.png")
 
 def draw_networkx_for_atlas_graph(ax=None):
 	if isinstance(ax, NoneType):
@@ -355,8 +355,8 @@ def draw_networkx_for_atlas_graph(ax=None):
 	# Draw DiGraph
 	nx.draw_networkx(G, ax=ax, pos=pos_dict,
 				labels=label_dict,
-				node_color="k",
-				font_color="white",
+				node_color="w",
+				font_color="k",
 				font_weight="bold",
 				font_size=20,
 				alpha=1.0,
@@ -384,7 +384,8 @@ def draw_networkx_for_atlas_graph(ax=None):
 				to_label = "".join([letters[kk] for kk in not_ks])
 				edge_label = r"$\psi_{"+from_label+"\\to"+" "+to_label+"}$"
 				x, y = label_pos
-				ax.text(x, y, edge_label, fontsize=16)
+				ax.text(x, y, edge_label, fontsize=20,
+					ha="center")
 
 	ax.set_box_aspect(1)
 	ax.spines[:].set_visible(False)
