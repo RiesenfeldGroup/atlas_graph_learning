@@ -475,7 +475,8 @@ def atlas_graph_diagram():
 			format_ax_3d(ax)
 
 	#fig.savefig("graphics/sphere_ag.png")
-	fig_nx.savefig("graphics/sphere_ag_nx.png", transparent=True)
+	fig_nx.savefig("graphics/sphere_ag_nx.png", transparent=True,
+			dpi=600)
 	fig_charts.savefig("graphics/sphere_ag_charts.png", transparent=True)
 	plt.close(fig_nx)
 	plt.close(fig_charts)
