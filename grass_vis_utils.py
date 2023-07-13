@@ -358,7 +358,7 @@ def draw_networkx_for_atlas_graph(ax=None):
 				node_color="k",
 				font_color="white",
 				font_weight="bold",
-				font_size=16,
+				font_size=20,
 				alpha=1.0,
 				node_size=1000,
 				connectionstyle="arc3, rad = 0.2",
