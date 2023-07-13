@@ -311,7 +311,7 @@ def atlas_graph_diagram():
 	draw_networkx_for_atlas_graph(ax)
 
 	#plt.show()
-	fig.savefig("graphics/gr_3-1_atlas_graph.png")
+	fig.savefig("graphics/gr_3-1_atlas_graph.png", dpi=800)
 
 def draw_networkx_for_atlas_graph(ax=None):
 	if isinstance(ax, NoneType):
@@ -357,6 +357,7 @@ def draw_networkx_for_atlas_graph(ax=None):
 				labels=label_dict,
 				node_color="k",
 				font_color="white",
+				font_weight="bold",
 				font_size=16,
 				alpha=1.0,
 				node_size=1000,
