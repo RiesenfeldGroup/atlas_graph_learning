@@ -1,0 +1,273 @@
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+ps = [2, 3, 5, 7]
+nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10),
+		(300, 5), (300, 10), (1000, 5), (1000, 10)]
+
+n_ps = len(ps)
+n_pairs = len(nk_pairs)
+n_iters = 1000
+
+labels = ["GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
+
+# Style parameters
+fontsize_col = 20
+fontsize_row = 20
+fs_yt = 20
+
+def generate_graphics_new():
+	data_dir = "grassmann_data_new"
+	fig_dir = "grassmann_graphics_nuevo"
+
+	# Clear figure directory
+	for filename in os.listdir(fig_dir):
+		os.remove(fig_dir + "/" + filename)
+
+	# Data subtypes
+	subtypes = []
+	subtypes.append("Xs")
+	subtypes.append("gifee_log")
+	subtypes.append("quasi_mat_log")
+	subtypes.append("quasi_chart_log")
+	subtypes.append("gifee_times")
+	subtypes.append("quasi_times")
+	subtypes.append("gifee_cum")
+	subtypes.append("quasi_cum")
+	subtypes.append("quasi_eff_log")
+	subtypes.append("gifee_dists")
+	subtypes.append("quasi_dists")
+	subtypes.append("beacon_log")
+	subtypes.append("gifee_tru_log")
+	subtypes.append("gifee_tru_dists")
+	subtypes.append("gifee_tru_cum")
+	subtypes.append("gifee_ret_log")
+	subtypes.append("gifee_ret_dists")
+	subtypes.append("gifee_ret_cum")
+
+	fig_iterations = plt.figure(figsize=(5*n_pairs, 5*n_ps))
+	fig_time = plt.figure(figsize=(5*n_pairs, 5*n_ps))
+	fig_it_time = plt.figure(figsize=(5*n_pairs, 5*n_ps))
+
+	# Prefixes for reading in data
+	prefixes = []
+	for pair in nk_pairs:
+		prefixes.append(data_dir + "/" + "-".join([str(item) for item in pair]))
+
+	# Iterate over all possible (n,k)-p pairs
+	for j, pair in enumerate(nk_pairs):
+		n, k = pair
+		prefix = prefixes[j]
+		# Cache maximum Grassmann distance
+		dist_max = np.pi / 2 * np.sqrt(k)
+		for jj, p in enumerate(ps):
+			prefix_extra = prefix + str(jj) + "_"
+			# Read in data
+			data_dict = {}
+			for subtype in subtypes:
+				data_dict[subtype] = np.load(prefix_extra+subtype+".npy")
+			# Draw convergence w.r.t iterations
+			ax = fig_iterations.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["gifee_dists"], c="b")
+			ax.plot(data_dict["gifee_tru_dists"], c="g")
+			ax.plot(data_dict["gifee_ret_dists"], c="grey")
+			ax.plot(data_dict["quasi_dists"], c="r")
+			_, y_hi = ax.get_ylim()
+			ax.set_yticks([0, y_hi])
+			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}$"],
+			#	fontsize=fs_yt)
+			ax.set_yticklabels([r"$0$", r"$c$"],
+				fontsize=fs_yt)
+			if jj == 0:
+				ax.set_title("n = "+str(n)+", k = "+str(k),
+					fontsize=fontsize_col)
+			if j == 0:
+				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+					fontsize=fontsize_row)
+			if jj != (n_ps - 1):
+				ax.set_xticks([])
+			else:
+				ax.set_xticks([0, n_iters])
+				ax.set_xticklabels([r"$0$", r"$"+str(n_iters)+"$"],
+					fontsize=fs_yt)
+				ax.set_xlabel("Iteration", fontsize=fontsize_col)
+
+			# Draw convergence w.r.t. time
+			ax = fig_time.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["gifee_cum"], data_dict["gifee_dists"], c="b")
+			ax.plot(data_dict["gifee_tru_cum"], data_dict["gifee_tru_dists"], c="g")
+			ax.plot(data_dict["gifee_ret_cum"], data_dict["gifee_ret_dists"], c="grey")
+			ax.plot(data_dict["quasi_cum"], data_dict["quasi_dists"], c="r")
+			_, x_hi = ax.get_xlim()
+			ax.set_xticks([0, x_hi])
+			#ax.set_xticklabels([r"$0$", r"$t_{n, k, p}$"],
+			#	fontsize=fs_yt)
+			ax.set_xticklabels([r"$0$", r"$t$"],
+				fontsize=fs_yt)
+			_, y_hi = ax.get_ylim()
+			ax.set_yticks([0, y_hi])
+			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}^\prime$"],
+			#	fontsize=fs_yt)
+			ax.set_yticklabels([r"$0$", r"$c^\prime$"],
+				fontsize=fs_yt)
+			if jj == 0:
+				ax.set_title("n = "+str(n)+", k = "+str(k),
+					fontsize=fontsize_col)
+			if j == 0:
+				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+					fontsize=fontsize_row)
+			if jj == (n_ps - 1):
+				ax.set_xlabel("Time", fontsize=fontsize_col)
+			#ax.set_title("p = "+str(p))
+			#ax.set_xlabel("Time (s)")
+
+			# Draw relationship between iterations and time
+			ax = fig_it_time.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["gifee_cum"], c="b")
+			ax.plot(data_dict["gifee_tru_cum"], c="g")
+			ax.plot(data_dict["gifee_ret_cum"], c="grey")
+			ax.plot(data_dict["quasi_cum"], c="r")
+			ax.set_xticks([0, n_iters])
+			ax.set_xticklabels([r"$0$", r"$"+str(n_iters)+"$"],
+				fontsize=fs_yt)
+			_, y_hi = ax.get_ylim()
+			ax.set_yticks([0, y_hi])
+			ax.set_yticklabels([r"$0$", r"$t$"], fontsize=fs_yt)
+			if jj == 0:
+				ax.set_title("n = "+str(n)+", k = "+str(k),
+					fontsize=fontsize_col)
+			if j == 0:
+				ax.set_ylabel("p = "+str(p)+"\nTime",
+					fontsize=fontsize_row)
+			if jj == (n_ps - 1):
+				ax.set_xlabel("Iteration", fontsize=fontsize_col)
+			#ax.set_title("p = "+str(p))
+			#ax.set_xlabel("Iteration")
+
+	#plt.show()
+	figs = [fig_iterations, fig_time, fig_it_time]
+	fig_labels = ["iterations", "time", "it_time"]
+	for fig, fig_label in zip(figs, fig_labels):
+		fig.savefig(fig_dir+"/"+fig_label+".png")
+
+	# Make independent legend
+	fig_leg = plt.figure(figsize=(5, 1))
+	ax = fig_leg.add_subplot()
+	custom_lines = [Line2D([0], [0], color="b", lw=4),
+			Line2D([0], [0], color="g", lw=4),
+			Line2D([0], [0], color="grey", lw=4),
+			Line2D([0], [0], color="r", lw=4)]
+	ax.spines[:].set_visible(False)
+	ax.set_xticks([])
+	ax.set_yticks([])
+	ax.legend(custom_lines, labels,
+			bbox_to_anchor=(0, 0, 1, 1),
+			ncols=4)
+
+	fig_leg.savefig(fig_dir+"/legend.png", transparent=True)
+
+def generate_graphics_newer():
+	data_dir = "grassmann_data_newer"
+	fig_dir = "grassmann_graphics_nuevo"
+
+	"""
+	# Clear figure directory
+	for filename in os.listdir(fig_dir):
+		os.remove(fig_dir + "/" + filename)
+	"""
+
+	# Data subtypes
+	subtypes = []
+	subtypes.append("gifee_dists_empirical")
+	subtypes.append("gifee_tru_dists_empirical")
+	subtypes.append("gifee_ret_dists_empirical")
+	subtypes.append("quasi_dists_empirical")
+	subtypes.append("gifee_cum_empirical")
+	subtypes.append("gifee_tru_cum_empirical")
+	subtypes.append("gifee_ret_cum_empirical")
+	subtypes.append("quasi_cum_empirical")
+
+	fig_iterations = plt.figure(figsize=(5*n_pairs, 5*n_ps))
+	fig_time = plt.figure(figsize=(5*n_pairs, 5*n_ps))
+
+	# Prefixes for reading in data
+	prefixes = []
+	for pair in nk_pairs:
+		prefixes.append(data_dir + "/" + "-".join([str(item) for item in pair]))
+
+	# Iterate over all possible (n,k)-p pairs
+	for j, pair in enumerate(nk_pairs):
+		n, k = pair
+		prefix = prefixes[j]
+		# Cache maximum Grassmann distance
+		dist_max = np.pi / 2 * np.sqrt(k)
+		for jj, p in enumerate(ps):
+			prefix_extra = prefix + str(jj) + "_"
+			# Read in data
+			data_dict = {}
+			for subtype in subtypes:
+				data_dict[subtype] = np.load(prefix_extra+subtype+".npy")
+			# Draw convergence w.r.t iterations
+			ax = fig_iterations.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["gifee_dists_empirical"], c="b")
+			ax.plot(data_dict["gifee_tru_dists_empirical"], c="g")
+			ax.plot(data_dict["gifee_ret_dists_empirical"], c="grey")
+			ax.plot(data_dict["quasi_dists_empirical"], c="r")
+			_, y_hi = ax.get_ylim()
+			ax.set_yticks([0, y_hi])
+			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}$"],
+			#	fontsize=fs_yt)
+			ax.set_yticklabels([r"$0$", r"$c$"],
+				fontsize=fs_yt)
+			if jj == 0:
+				ax.set_title("n = "+str(n)+", k = "+str(k),
+					fontsize=fontsize_col)
+			if j == 0:
+				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+					fontsize=fontsize_row)
+			if jj != (n_ps - 1):
+				ax.set_xticks([])
+			else:
+				ax.set_xticks([0, n_iters])
+				ax.set_xticklabels([r"$0$", r"$"+str(n_iters)+"$"],
+					fontsize=fs_yt)
+				ax.set_xlabel("Iteration", fontsize=fontsize_col)
+
+			# Draw convergence w.r.t. time
+			ax = fig_time.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["gifee_cum_empirical"], data_dict["gifee_dists_empirical"], c="b")
+			ax.plot(data_dict["gifee_tru_cum_empirical"], data_dict["gifee_tru_dists_empirical"], c="g")
+			ax.plot(data_dict["gifee_ret_cum_empirical"], data_dict["gifee_ret_dists_empirical"], c="grey")
+			ax.plot(data_dict["quasi_cum_empirical"], data_dict["quasi_dists_empirical"], c="r")
+			_, x_hi = ax.get_xlim()
+			ax.set_xticks([0, x_hi])
+			#ax.set_xticklabels([r"$0$", r"$t_{n, k, p}$"],
+			#	fontsize=fs_yt)
+			ax.set_xticklabels([r"$0$", r"$t$"],
+				fontsize=fs_yt)
+			_, y_hi = ax.get_ylim()
+			ax.set_yticks([0, y_hi])
+			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}^\prime$"],
+			#	fontsize=fs_yt)
+			ax.set_yticklabels([r"$0$", r"$c^\prime$"],
+				fontsize=fs_yt)
+			if jj == 0:
+				ax.set_title("n = "+str(n)+", k = "+str(k),
+					fontsize=fontsize_col)
+			if j == 0:
+				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+					fontsize=fontsize_row)
+			if jj == (n_ps - 1):
+				ax.set_xlabel("Time", fontsize=fontsize_col)
+			#ax.set_title("p = "+str(p))
+			#ax.set_xlabel("Time (s)")
+
+	figs = [fig_iterations, fig_time]
+	fig_labels = ["iterations", "time"]
+	for fig, fig_label in zip(figs, fig_labels):
+		fig.savefig(fig_dir+"/"+fig_label+"_empirical.png")
+
+generate_graphics_new()
+generate_graphics_newer()
