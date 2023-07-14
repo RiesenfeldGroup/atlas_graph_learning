@@ -74,15 +74,12 @@ Chicago, IL 60637, USA}
 
 \begin{abstract}
    In machine learning, Riemannian manifolds offer a useful abstraction for approximating commonly encountered, non-Euclidean empirical data distributions and optimization state spaces. 
-   While Euclidean machine learning algorithms have been adapted to Riemannian manifolds, these adaptations rely on computing differential-geometric primitives, such as exponential maps and parallel transports, that are already computationally intensive for cases with known closed forms \lonote{and even more so for manifolds learned from point cloud data.} 
+   While Euclidean machine learning algorithms have been adapted to Riemannian manifolds, these adaptations rely on computing differential-geometric primitives, such as exponential maps and parallel transports, that are already computationally intensive for cases with known closed forms and even more so for manifolds learned from point cloud data.
    %
    Here, we present a framework for efficiently approximating differential-geometric primitives of an arbitrary manifold via construction of an \emph{atlas-graph representation}, which leverages the canonical characterization of a manifold as a finite collection, or \emph{atlas}, of overlapping \emph{coordinate charts}.  % which leverages their locally linear structure 
     %for the Grassmann manifold specifically and for manifolds represented by finite samples in Euclidean space generally. 
     We demonstrate a run-time advantage for an atlas-graph representation of the Grassmann manifold in online subspace learning, compared with state-of-the-art manifold learning approaches.
-    Furthermore, \lonote{for small cases}, we show how to learn the atlas-graph representation from point cloud data, in our example the high-contrast image of Carlsson. \lonote{We showcase how this process enables downstream machine learning tasks by implementing a Riemannian generalization of support vector machines to our learned representation}.
-    To the best of our knowledge
-    with complex differential-geometric primitives.
-    Our results accelerate and render more broadly applicable Riemannian optimization routines at the forefront of modern data science and machine learning.   
+    Furthermore, \lonote{for small cases}, we show how to learn the atlas-graph representation from point cloud data, in our example the high-contrast image patches of Carlsson. We showcase how this process enables downstream machine learning tasks by implementing a Riemannian generalization of support vector machines to our learned representation, using the atlsa-graph representation to approximate complex differential-geometric primitives. Our results accelerate and render more broadly applicable Riemannian optimization routines at the forefront of modern data science and machine learning.   
 \end{abstract}
 
 \section{Introduction}
@@ -91,9 +88,12 @@ Chicago, IL 60637, USA}
 and embryonic mouse brain cells, %at E18 
 all have nontrivial Riemannian geometry with statistically significant scalar curvature [\cite{sritharan}]. %,pbmc,gastrulation,neurogenesis}]. 
 Similarly, computational tasks in computer vision, %and neurology
-such as edge detection, are effectively performed on low-dimensional feature spaces with Riemannian geometry, such as Carlsson's manifold of high-contrast natural-image patches, which is homeomorphic to the Klein bottle [\cite{carlsson,wang_huang_wang_2014}].
+such as edge detection, are effectively performed on low-dimensional feature spaces with Riemannian geometry, such as Carlsson's high-contrast natural-image patches, which can be approximated using a parametrization of the Klein bottle [\cite{carlsson,wang_huang_wang_2014}].
 
 \textbf{Solution state spaces underlying several unsupervised machine learning algorithms also have Riemannian geometry.} For example, in online PCA, maintaining a low-dimensional representation of the data depends on efficiently making first-order updates on the Grassmann manifold [\cite{naik_2018,cardot_2018,hauberg_2016}]. Similarly, graph partitioning and compression algorithms typically operate on a low-rank approximation of the graph adjacency matrix or Laplacian, which belongs to the manifold $\mathbf{S}^+_{n,k}$ of $n\times n$ symmetric, positive-semidefinite (PSD) matrices of rank $k$ (see, e.g., [\cite{arv,cifuentes_2021}]).
+
+\textbf{Alongside increased awareness of Riemannian structure in both empirical data and machine learning tasks is the awareness that state-of-the-art methods for learning manifold representations from point clouds leave much to be desired.}
+Conversion of empirically observed manifolds into low-dimensional representations is mostly relegated to dimensionality reduction techniques. It has been shown that state-of-the-art dimensionality reduction techniques forfeit much of the topological and geometric information intrinsic to the underlying manifold, especially in the case of scRNA-seq data~[\cite{cooley}].
 
 \textbf{Riemannian structure in empirical data and machine learning make efficient Riemannian optimization routines increasingly important.}
 %As Riemannian structure is encountered more often in both empirical sciences and machine learning, computational tasks in these domains increasingly lean into differential geometry and Riemannian optimization.} 
@@ -115,6 +115,8 @@ Often, these routines are intuitive adaptations of Euclidean routines based on f
 \textbf{While state-of-the-art dimensionality reduction techniques cause distortions and loss of information, there exists techniques which provably compute aspects of a Riemannian manifold with statistical significance.} Little \textit{et al.} prove that if a manifold $\mathcal{M}\subset\mathbb{R}^D$ is observed as a finite sample perturbed by sub-Gaussian noise, then the tangent plane $T_p\mathcal{M}$ at $p\in\mathcal{M}$ can be computed precisely~[\cite{little}]. They further demonstrate an algorithm---multiscale singular value decomposition (mSVD)---which can be used for either computing local tangent plane approximations or for computing the intrinsic dimensionality of $\mathcal{M}$. It has also been shown that the scalar curvature of a Riemannian manifold can be computed with statistical significance using either harmonic analysis or local quadratic approximations paired with the Gauss-Codazzi equations~[\cite{sritharan}]. Sritharan \textit{et al.} demonstrate that their method for computing scalar curvature from local quadratic approximations---which can also estimate the Riemannian metric and Riemannian curvature tensor at any given point\footnote{Sritharan \textit{et al.} do not give any analysis as to the accuracy or convergence rates of these estimates of the Riemannian metric and Riemannian curvature tensor; they only do for the scalar curvature.}---wields much more statistical power than harmonic methods, albeit the harmonic methods are longstanding in the literature~[\cite{sritharan,kac}].
 
 \textbf{The sole landmark success in machine learning on manifolds learned from point clouds is the Carlsson manifold, which was constructed in [\cite{carlsson}] so as to preserve topological aspects of the empirical distribution of $3\times3$ natural image patches.} While Carlsson \textit{et al.} were able to present an elegant parametrization of their manifold in terms of polynomials, the validity of their parametrization was proved through a series of \textit{ad hoc} computations. These computations were particular to the persistent homology barcodes presented by the authors, and were feasible due to the low ambient and intrinsic dimensionalities of the data (nine and two dimensions, respectively). For empirically observed manifolds with higher ambient and intrinsic dimensionalities---such as those observed in scRNA-seq data---such methods cannot be used with either statistical significance or computational tractability [\cite{sritharan,oudot}].
+
+\textbf{The atlas-graph approach outlined in this paper provides means of both learning Riemannian geometries from point clouds and of quickly approximating differential-geometric primitives for general manifolds.} Our experiments demonstrate runtime advantage over state-of-the-art manifold learning representations of the Grassmann manifold in an online learning tasks. They also present the first nontrivial implementation of a Riemannian optimization algorithm---the Riemannian principal boundary (RPB) algorithm from [\cite{yao_2020}]---on a manifold learned from point cloud data. We hope the methods and formalisms used in this paper provide a foundation for innovation on two fronts: 1) the learning of manifold geometries from point cloud data with high ambient dimensionality and nontrivial sampling noise; and 2) facilitated and accelerated implementation of Riemannian optimization routines on general manifolds.
 
 \section{Mathematical Preliminaries}\label{sec:preliminaries}
 In this section, we present the mathematical background necessary to understand our atlas-graph representation scheme. We briefly review what is minimally necessary to encode a Riemannian manifold, which particular emphasis on differentiable structures and atlases, before defining the atlas-graph. We then review a method from [\cite{sritharan}] for learning local quadratic representations of manifolds from point clouds.
@@ -550,7 +552,7 @@ Fix $p>1$ and $\mathcal{X}\in\mathbf{Gr}_{n,k}$. Points are sampled from the \te
     \item The Grassmann distance $\delta$ between $\mathcal{X}$ and $\mathcal{Y}$ is computed.
     \item A new point $\mathcal{Y}^\prime$ is computed as $\mathcal{Y}^\prime=\exp_\mathcal{X}\left(\left(\frac{\delta}{\delta_{\max}}\right)^p\log_\mathcal{X}\mathcal{Y}\right)$, where $\delta_{\max}$ is the largest possible Grassmann distance between two points\footnote{This is equal to $\frac{\pi}{2}\sqrt{\max\{k,n-k\}}$.} on $\mathbf{Gr}_{n,k}$.
 \end{enumerate}
-Note that as $p\to\infty$, $\mathbf{GPD}(\mathcal{X},p)$ approaches the Dirac delta based at $\mathcal{X}$. Note further that $\mathbf{GPD}(\mathcal{X},p)$ has population Fr\'echet mean $\mathcal{X}$ for all $p>0$.
+Note that as $p\to\infty$, $\mathbf{GPD}(\mathcal{X},p)$ approaches the Dirac delta based at $\mathcal{X}$. Note further that $\mathbf{GPD}(\mathcal{X},p)$ has population Fr\'echet mean $\mathcal{X}$ for all $p>1$.
 
 \subsubsection{Brute-force estimation of empirical Fr\'echet mean}
 To the authors' knowledge, there is no known algorithm for computing the Fr\'echet mean of a finite sample from the Grassmann manifold according to the Grassmann distance. Therefore, in our Grassmann experiments involving the empirical Fr\'echet mean of a finite sample, we use Algorithm \ref{alg:empirical_frechet}, which converges with high probability for distributions on the Grassmann manifold with well-defined, unimodal Fr\'echet mean and small variance.
@@ -871,7 +873,7 @@ We recall the series
     \begin{proof}
         The Claim follows from Lemma 5 in \cite{neretin}.
         \begin{align*}
-            \text{dist}_{\mathbf{Gr}}\big(\varphi_0\left((t\vec{e}_k\vec{e}_k^\top\right)),\varphi_0\left(\mathbf{0}_{n-k,k}\right)\big)&=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(U^\top U\right)^{-1}U^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U}\right)^2\right]} \\
+            \mathbf{dist}_{\mathbf{Gr}}\big(\varphi_0\left((t\vec{e}_k\vec{e}_k^\top\right)),\varphi_0\left(\mathbf{0}_{n-k,k}\right)\big)&=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(U^\top U\right)^{-1}U^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U}\right)^2\right]} \\
             &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(I_k+t^2\vec{e}_k\vec{e}_k^\top\right)^{-1}}\right)^2\right]} \\
             &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top}\right)^2\right]} \\
             &=\sqrt{\mathbf{Tr}\left[\left(\begin{array}{c|c}
@@ -889,33 +891,35 @@ We recall the series
     \begin{proof}
         The Claim follows from the discussion of Jordan angles in \cite{neretin}.
         \begin{align*}
-            \text{dist}_{\mathbf{Gr}}\left(\mathbf{col}V_t,\mathbf{col}U_\varnothing\right)&=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(U_\varnothing^\top U_\varnothing\right)^{-1}U_\varnothing^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U_\varnothing}\right)^2\right]} \\
-            &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(I_k\mid\mathbf{0}_{k,n-k}\right)P\left(\frac{I_k}{t\vec{e}_k\vec{e}_k^\top}\right)\left(I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top\right)\left(I_k\mid t\vec{e}_k\vec{e}_k^\top\right)Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)}\right)^2\right]} \\
-            &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(\begin{array}{c|c}
+            \mathbf{dist}_{\mathbf{Gr}}\left(\mathbf{col}V_t,\mathbf{col}U_\varnothing\right)&=\left(\mathbf{Tr}\left[\arccos\left(\left[\left(U_\varnothing^\top U_\varnothing\right)^{-1}U_\varnothing^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U_\varnothing\right]^{1/2}\right)^2\right]\right)^{1/2} \\
+            &=\Bigg(\mathbf{Tr}\Bigg[\arccos\bigg(\bigg[\left(I_k\mid\mathbf{0}_{k,n-k}\right)P\left(\frac{I_k}{t\vec{e}_k\vec{e}_k^\top}\right)\left(I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top\right) \\
+            &\hspace{1cm}\cdot\left(I_k\mid t\vec{e}_k\vec{e}_k^\top\right)Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)\bigg]^{1/2}\bigg)^2\Bigg]\Bigg)^{1/2} \\
+            &=\Bigg(\mathbf{Tr}\Bigg[\arccos\bigg(\bigg[\left(\begin{array}{c|c}
                 \mathbf{0}_{1,k-1} & t \\
                 \hline
                 I_{k-1} & \mathbf{0}_{k-1,1}
-            \end{array}\right)\left(I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top\right)\left(\begin{array}{c|c}
-                \mathbf{0}_{k-1,1} & I_{k-1} \\
+            \end{array}\right)\left(I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top\right) \\
+            &\hspace{1cm}\cdot\left(\begin{array}{c|c}
+                \mathbf{0}_{k-1.1} & I_{k-1} \\
                 \hline
                 t & \mathbf{0}_{1,k-1}
-            \end{array}\right)}\right)^2\right]} \\
-            &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(\begin{array}{c|c}
+            \end{array}\right)\bigg]^{1/2}\bigg)^2\Bigg]\Bigg)^{1/2} \\
+            &=\left(\mathbf{Tr}\left[\arccos\left(\left[\left(\begin{array}{c|c}
                 t^2 & \mathbf{0}_{1,k-1} \\
                 \hline
                 \mathbf{0}_{k-1,1} & I_{k-1}
-            \end{array}\right)-\frac{t^4}{1+t^2}\vec{e}_1\vec{e}_1^\top}\right)^2\right]} \\
-            &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(\begin{array}{c|c}
+            \end{array}\right)-\frac{t^4}{1+t^2}\vec{e}_1\vec{e}_1^\top\right]^{1/2}\right)^2\right]\right)^{1/2} \\
+            &=\left(\mathbf{Tr}\left[\arccos\left(\left(\begin{array}{c|c}
                 \frac{t^2}{1+t^2} & \mathbf{0}_{1,k-1} \\
                 \hline
                 \mathbf{0}_{k-1,1} & I_{k-1}
-            \end{array}\right)}\right)^2\right]} \\
-            &=\sqrt{\mathbf{Tr}\left[\left(\begin{array}{c|c}
+            \end{array}\right)\right)^2\right]\right)^{1/2} \\
+            &=\left(\mathbf{Tr}\left[\left(\begin{array}{c|c}
                 \arccos\left(\sqrt{\frac{t^2}{1+t^2}}\right) & \mathbf{0}_{1,k-1} \\
                 \hline
                 \mathbf{0}_{k-1,1} & \mathbf{0}_{k-1,k-1}
-            \end{array}\right)^2\right]} \\
-            &=\left\lvert\arccot t\right\rvert
+            \end{array}\right)^2\right]\right)^{1/2} \\
+            &=\lvert\arccot t\rvert
         \end{align*}
     \end{proof}
 \end{claim}
