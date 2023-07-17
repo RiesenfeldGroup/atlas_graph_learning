@@ -14,9 +14,9 @@ n_iters = 1000
 labels = ["GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
 
 # Style parameters
-fontsize_col = 20
-fontsize_row = 20
-fs_yt = 20
+fontsize_col = 24
+fontsize_row = 24
+fs_yt = 24
 
 def generate_graphics_new():
 	data_dir = "grassmann_data_new"
