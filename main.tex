@@ -292,6 +292,22 @@ as shown in Claim \ref{clm:Q_A}.
 
 \subsection{Accelerated online subspace learning on the Grassmann manifold}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\columnwidth, trim={9cm, 3cm, 9cm, 3cm}]{grassmann_graphics_nuevo/time.png} \\
+    \includegraphics[width=0.95\columnwidth, trim={0, 1.5cm, 0, 1.5cm}]{grassmann_graphics_nuevo/legend.png}
+    \caption{Caption}
+    \label{fig:grass_time}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\columnwidth, trim={9cm, 3cm, 9cm, 3cm}]{grassmann_graphics_nuevo/it_time.png} \\
+    \includegraphics[width=0.95\columnwidth, trim={0, 1.5cm, 0, 1.5cm}]{grassmann_graphics_nuevo/legend.png}
+    \caption{Caption}
+    \label{fig:grass_it_time}
+\end{figure}
+
 %\subsection{Special Case: Manifolds Smoothly Embedded into Euclidean Space}\label{sec:smoothlyembedded}
 \subsection{Learning atlas graph representations of manifolds embedded into Euclidean space}\label{sec:smoothlyembedded}
 The unique tangent plane $T_p\mathcal{M}$ at a point $p\in\mathcal{M}$ is well defined for all $C^1$ differentiable manifolds $\mathcal{M}$, as is the tangent bundle $T\mathcal{M}$ of $\mathcal{M}$. When $\mathcal{M}$ is a $d$-dimensional smooth manifold\footnote{We use the term ``smooth manifold'' to refer to a $C^\infty$ manifold.} embedded in $\mathbb{R}^n$, it is intuitive to identify $T_p\mathcal{M}$ with a $d$-dimensional hyperplane in $\mathbb{R}^n$ containing $p$. By translation of $\mathbb{R}^n$, we can assume without loss of generality that $p$ is the origin, in which case $T_p\mathcal{M}$ is a $d$-dimensional vector subspace of $\mathbb{R}^n$. Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement, which we refer to as $N_p\mathcal{M}$: the \textit{normal plane} of $\mathcal{M}$ at $p$. Just as we can associate with the collection of all tangent planes $T_p\mathcal{M}$ the $2d$-dimensional manifold $T\mathcal{M}$, we can define the normal bundle $N\mathcal{M}$, a $2(n-d)$-dimensional manifold, using the collection of $N_p\mathcal{M}$ for all $p\in\mathcal{M}$. Tangent and cotangent bundles are well defined outside the context of smooth manifolds embedded in Euclidean space; however, for many manifolds isometrically embedded into $\mathbb{R}^n$, the definition here is sufficient.
@@ -546,34 +562,6 @@ Having a means of approximating the Riemannian logarithm gives a means of approx
 
 \subsection{Implementing the Riemannian principal boundary algorithm by Yao \textit{et al.} on our atlas graph of Carlsson's natural image patches}
 
-\section{Results}\label{sec:results}
-
-\subsection{Grassmann inductive Fr\'echet expectation estimator}\label{sec:exp_grass}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\columnwidth]{grassmann_graphics_new/n300_k10_power_scaling_iterations.png} \\
-    \includegraphics[width=1\columnwidth]{grassmann_graphics_new/n300_k10_power_scaling_time.png} \\
-    \includegraphics[width=1\columnwidth]{grassmann_graphics_new/n300_k5_power_scaling_it_time.png}
-    \caption{\footnotesize Top row: Grassmann distances between the population Fr\'echet mean and the online Fr\'echet mean approximants for four different methods with respect to time as measured in number of observations, as described in Section {\color{red}ADD SECTION}. Middle row: The same Grassmann distances between the population Fr\'echet mean and online approximants with respect to time, but with time measured in seconds. Bottom row: relationship between time elapsed and number of iterations for all four online Grassmann Fr\'echet mean estimators.}
-    \label{fig:grass_new_n300_k10_iter}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_newer/n300_k10_power_scaling_iterations_empirical.png}
-    \caption{\footnotesize Caption}
-    \label{fig:grass_newer_n300_k10_emp_iter}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\columnwidth]{grassmann_graphics_newer/n300_k10_power_scaling_time_empirical.png}
-    \caption{\footnotesize Caption}
-    \label{fig:grass_newer_n300_k10_emp_time}
-\end{figure}
-
-\subsection{Riemannian principal boundary on Carlsson's natural image patches}
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.3\columnwidth]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/bou_path_scatter.png}
@@ -629,7 +617,7 @@ First application of RPB (and therefore, any Riemannian optimization/learning ro
 \section*{Appendix}
 
 \section{Experimental Methods}\label{sec:methods}
-In this section, we share experimental results to demonstrate the utility of the atlas graph approach. In Section \ref{sec:exp_grass}, we demonstrate runtime advantages of using an atlas graph-based approach over the Pymanopt package in computing a robust online subspace estimator~\cite{pymanopt,chakraborty_gifme}. Lastly, in Section \ref{sec:exp_carlsson}, we demonstrate how the atlas graph approach allows one to approximate arbitrary Riemannian optimization routines by using the Riemannian principal boundary (RPB) algorithm by Yao \textit{et al.} to discriminate between positive and negative quadratic patches on the Carlsson manifold~\cite{yao_2020,carlsson}.
+%In this section, we share experimental results to demonstrate the utility of the atlas graph approach. In Section \ref{sec:exp_grass}, we demonstrate runtime advantages of using an atlas graph-based approach over the Pymanopt package in computing a robust online subspace estimator~\cite{pymanopt,chakraborty_gifme}. Lastly, in Section \ref{sec:exp_carlsson}, we demonstrate how the atlas graph approach allows one to approximate arbitrary Riemannian optimization routines by using the Riemannian principal boundary (RPB) algorithm by Yao \textit{et al.} to discriminate between positive and negative quadratic patches on the Carlsson manifold~\cite{yao_2020,carlsson}.
 
 One of the motivating features of atlas graph representations is that their construction immediately provides an easy-to-compute retraction on the manifold being represented. In the case of Riemannian manifolds wherein geodesics are difficult to compute, approximating the exponential map with a retraction that looks like affine updates within coordinate charts is advantageous from a runtime perspective, assuming the retraction approximates the exponential map sufficiently well\footnote{The degree and kind of ``closeness'' necessary between the exponential map and retractions is discussed at length for many stochastic Riemannian optimization algorithms in \cite{hosseini_and_sra}}. To belabor this point: In this subsection, we demonstrate accelerated convergence of an online Riemannian optimization algorithm on $\mathbf{Gr}_{n,k}$ via atlas graph representation as compared to Pymanopt representation. In \cite{chakraborty_gifme}, the Grassmann inductive Fre\'echet expectation estimator (GiFEE) algorithm is presented as a means of online subspace learning on the Grassmann manifold.
 
