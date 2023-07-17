@@ -78,7 +78,7 @@ def generate_graphics_new():
 			ax.set_yticks([0, y_hi])
 			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}$"],
 			#	fontsize=fs_yt)
-			ax.set_yticklabels([r"$0$", r"$c$"],
+			ax.set_yticklabels([r"$0$", r"$\delta$"],
 				fontsize=fs_yt)
 			if jj == 0:
 				ax.set_title("n = "+str(n)+", k = "+str(k),
@@ -110,7 +110,7 @@ def generate_graphics_new():
 			ax.set_yticks([0, y_hi])
 			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}^\prime$"],
 			#	fontsize=fs_yt)
-			ax.set_yticklabels([r"$0$", r"$c^\prime$"],
+			ax.set_yticklabels([r"$0$", r"$\delta$"],
 				fontsize=fs_yt)
 			if jj == 0:
 				ax.set_title("n = "+str(n)+", k = "+str(k),
@@ -220,7 +220,7 @@ def generate_graphics_newer():
 			ax.set_yticks([0, y_hi])
 			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}$"],
 			#	fontsize=fs_yt)
-			ax.set_yticklabels([r"$0$", r"$c$"],
+			ax.set_yticklabels([r"$0$", r"$\delta$"],
 				fontsize=fs_yt)
 			if jj == 0:
 				ax.set_title("n = "+str(n)+", k = "+str(k),
@@ -252,7 +252,7 @@ def generate_graphics_newer():
 			ax.set_yticks([0, y_hi])
 			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}^\prime$"],
 			#	fontsize=fs_yt)
-			ax.set_yticklabels([r"$0$", r"$c^\prime$"],
+			ax.set_yticklabels([r"$0$", r"$\delta$"],
 				fontsize=fs_yt)
 			if jj == 0:
 				ax.set_title("n = "+str(n)+", k = "+str(k),
