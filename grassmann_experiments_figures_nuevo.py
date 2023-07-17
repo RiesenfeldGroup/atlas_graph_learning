@@ -153,7 +153,7 @@ def generate_graphics_new():
 		fig.savefig(fig_dir+"/"+fig_label+".png")
 
 	# Make independent legend
-	fig_leg = plt.figure(figsize=(5, 1))
+	fig_leg = plt.figure(figsize=(10, 1))
 	ax = fig_leg.add_subplot()
 	custom_lines = [Line2D([0], [0], color="b", lw=4),
 			Line2D([0], [0], color="g", lw=4),
@@ -163,8 +163,9 @@ def generate_graphics_new():
 	ax.set_xticks([])
 	ax.set_yticks([])
 	ax.legend(custom_lines, labels,
-			bbox_to_anchor=(0, 0, 1, 1),
-			ncols=4)
+			#bbox_to_anchor=(0, 0, 1, 1),
+			ncols=4,
+			loc="center")
 
 	fig_leg.savefig(fig_dir+"/legend.png", transparent=True)
 
