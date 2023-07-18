@@ -3,6 +3,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+# Use LaTeX
+plt.rcParams.update({"text.usetex": True})
+
 ps = [2, 3, 5, 7]
 nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10),
 		(300, 5), (300, 10), (1000, 5), (1000, 10)]
@@ -17,6 +20,29 @@ labels = ["GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
 fontsize_col = 24
 fontsize_row = 24
 fs_yt = 24
+
+def draw_table(data, row_labels, col_labels, label_str):
+	plt.figure(figsize=(10, 2))
+	cell_text = []
+	n_rows, n_cols = data.shape
+	for j in range(n_rows):
+		cell_row = []
+		for k in range(n_cols):
+			cell_row.append('%0.2f' % data[j, k])
+		cell_text.append(cell_row)
+	handle = plt.table(cellText=cell_text,
+			rowLabels=row_labels,
+			colLabels=col_labels,
+			loc="center",
+			rowLoc="center",
+			colLoc="center",
+			cellLoc="center")
+	handle.axes.spines[:].set_visible(False)
+	handle.axes.set_xticks([])
+	handle.axes.set_yticks([])
+	handle.axes.text(0.5, 0.8, label_str, ha="center",
+				fontsize=14)
+	return handle.figure
 
 def generate_graphics_new():
 	data_dir = "grassmann_data_new"
@@ -56,6 +82,10 @@ def generate_graphics_new():
 	for pair in nk_pairs:
 		prefixes.append(data_dir + "/" + "-".join([str(item) for item in pair]))
 
+	# Save parameter values for table
+	data_d = np.zeros((n_ps, n_pairs))
+	data_t = np.zeros((n_ps, n_pairs))
+
 	# Iterate over all possible (n,k)-p pairs
 	for j, pair in enumerate(nk_pairs):
 		n, k = pair
@@ -76,6 +106,7 @@ def generate_graphics_new():
 			ax.plot(data_dict["quasi_dists"], c="r")
 			_, y_hi = ax.get_ylim()
 			ax.set_yticks([0, y_hi])
+			data_d[jj, j] = y_hi
 			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}$"],
 			#	fontsize=fs_yt)
 			ax.set_yticklabels([r"$0$", r"$\delta$"],
@@ -102,6 +133,7 @@ def generate_graphics_new():
 			ax.plot(data_dict["quasi_cum"], data_dict["quasi_dists"], c="r")
 			_, x_hi = ax.get_xlim()
 			ax.set_xticks([0, x_hi])
+			data_t[jj, j] = x_hi
 			#ax.set_xticklabels([r"$0$", r"$t_{n, k, p}$"],
 			#	fontsize=fs_yt)
 			ax.set_xticklabels([r"$0$", r"$t$"],
@@ -167,6 +199,14 @@ def generate_graphics_new():
 			ncols=4,
 			loc="center")
 
+	# Make table
+	row_labels = [("p = "+str(p)) for p in ps]
+	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs]
+	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for population Fr\'echet experiments")
+	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (in seconds)")
+	fig_tab_d.savefig(fig_dir+"/delta_table.png")
+	fig_tab_t.savefig(fig_dir+"/time_table.png")
+
 	fig_leg.savefig(fig_dir+"/legend.png", transparent=True)
 
 def generate_graphics_newer():
@@ -198,6 +238,10 @@ def generate_graphics_newer():
 	for pair in nk_pairs:
 		prefixes.append(data_dir + "/" + "-".join([str(item) for item in pair]))
 
+	# Save parameter values for table
+	data_d = np.zeros((n_ps, n_pairs))
+	data_t = np.zeros((n_ps, n_pairs))
+
 	# Iterate over all possible (n,k)-p pairs
 	for j, pair in enumerate(nk_pairs):
 		n, k = pair
@@ -218,6 +262,7 @@ def generate_graphics_newer():
 			ax.plot(data_dict["quasi_dists_empirical"], c="r")
 			_, y_hi = ax.get_ylim()
 			ax.set_yticks([0, y_hi])
+			data_d[jj, j] = y_hi
 			#ax.set_yticklabels([r"$0$", r"$c_{n,k,p}$"],
 			#	fontsize=fs_yt)
 			ax.set_yticklabels([r"$0$", r"$\delta$"],
@@ -244,6 +289,7 @@ def generate_graphics_newer():
 			ax.plot(data_dict["quasi_cum_empirical"], data_dict["quasi_dists_empirical"], c="r")
 			_, x_hi = ax.get_xlim()
 			ax.set_xticks([0, x_hi])
+			data_t[jj, j] = x_hi
 			#ax.set_xticklabels([r"$0$", r"$t_{n, k, p}$"],
 			#	fontsize=fs_yt)
 			ax.set_xticklabels([r"$0$", r"$t$"],
@@ -264,6 +310,14 @@ def generate_graphics_newer():
 				ax.set_xlabel("Time", fontsize=fontsize_col)
 			#ax.set_title("p = "+str(p))
 			#ax.set_xlabel("Time (s)")
+	# Make table
+	row_labels = [("p = "+str(p)) for p in ps]
+	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs]
+	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for empirical Fr\'echet experiments")
+	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (in seconds)")
+	fig_tab_d.savefig(fig_dir+"/delta_table_empirical.png")
+	fig_tab_t.savefig(fig_dir+"/time_table_empirical.png")
+
 
 	figs = [fig_iterations, fig_time]
 	fig_labels = ["iterations", "time"]
