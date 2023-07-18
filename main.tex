@@ -196,8 +196,10 @@ where $K_{\vec{c},r}$ is a matrix of quadratic coefficients and $\vec{a}_{\vec{c
 where $\vec{x}_{\vec{c},r}=\vec{c}+\vec{a}_{\vec{c},r}$.
 
 \section{Results}
+\textbf{In this section, we share the mathematical, computational, and experimental contributions of our work.} This section is structured such that a mathematical or computational contribution immediately precedes the experimental result which it made possible. In Section \ref{sec:grass_example}, we present an atlas graph representation of the $(n,k)$-Grassmann manifold, which we use to outspeed state-of-the-art manifold learning representations of the Grassmann manifold for online subspace learning as shown in in Section \ref{sec:grass_experiment}. Similarly, in Section \ref{sec:smoothlyembedded}, we present a means of constructing an atlas graph representation of point cloud data using what we call ``approximate coordinate charts,'' which is used in Section \ref{sec:carlsson_example} to construct an atlas graph representation of Carlsson's space of natural image patches. Lastly, Section \ref{sec:primitives} shows how to approximate several differential-geometry primitives using the atlas graph construction. These primitives are used in Section \ref{sec:rpb} to create a separating boundary between convex and concave patches in the Carlsson natural image patches using the Riemannian principal boundary algorithm from [\cite{yao_2020}].
+
 \subsection{An atlas graph representation of the (n,k)-Grassmannian}\label{sec:grass_example}
-In this subsection, we construct an atlas graph representation of  $\mathbf{Gr}_{n,k}$ from a conventional atlas of $\mathbf{Gr}_{n,k}$. We first construct a single coordinate chart in $\mathbf{Gr}_{n,k}$, and we use the symmetries of $\mathbf{Gr}_{n,k}$ to create other charts which together will comprise a $C^\infty$ atlas. This is then used to construct the atlas graph.
+\textbf{In this subsection, we construct an atlas graph representation of  $\mathbf{Gr}_{n,k}$ from a conventional atlas of $\mathbf{Gr}_{n,k}$.} We first construct a single coordinate chart in $\mathbf{Gr}_{n,k}$, and we use the symmetries of $\mathbf{Gr}_{n,k}$ to create other charts which together will comprise a $C^\infty$ atlas. This is then used to construct the atlas graph.
 
 For convenience, we define
 \begin{equation*}
@@ -216,7 +218,7 @@ We construct the rest of the coordinate charts in the atlas as follows. Fix inte
     \item For $j\in\{1,\ldots,k\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=i_j$
     \item For $j\in\{k+1,\ldots,n\}$, it holds that $\pi_{i_1,\ldots,i_k}(j)=\tilde{i}_j$, where $\tilde{i}_j$ is the $j$th smallest element of the set $\{1,\ldots,n\}\setminus\{i_1,\ldots,i_k\}$
 \end{itemize}
-Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. We are now able to construct the coordinate chart $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\varphi_{i_1,\ldots,i_k}\right)$.
+Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. We are now able to construct the coordinate chart $\left(\mathcal{U}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\varphi_{i_1,\ldots,i_k}\right)$ as follows.
 \begin{itemize}
     \item $\mathcal{V}_{i_1,\ldots,i_k}=\mathbb{R}^{(n-k)\times k}$ (i.e., $\mathcal{V}_{i_1,\ldots,i_k}=\mathcal{V}_0$)
     \item $\varphi_{i_1,\ldots,i_k}^{-1}:A\mapsto\mathbf{col}\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)$
@@ -290,13 +292,14 @@ as shown in Claim \ref{clm:Q_A}.
 
 %What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? If $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
 
-\subsection{Accelerated online subspace learning on the Grassmann manifold}
+\subsection{Accelerated online subspace learning on the Grassmann manifold}\label{sec:grass_experiment}
+\textbf{In this section, we compare run-time performance of an adapted version of the Grassmann inductive Fr\'echet expectation estimator (GIFEE) algorithm from [\cite{chakraborty_gifme}] on our atlas graph representation of $\mathbf{Gr}_{n,k}$ to state-of-the-art online subspace learning techniques on $\mathbf{Gr}_{n,k}$.} 
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\columnwidth, trim={9cm, 3cm, 9cm, 3cm}]{grassmann_graphics_nuevo/time.png} \\
     \includegraphics[width=\columnwidth, trim={0, 1.5cm, 0, 1.5cm}]{grassmann_graphics_nuevo/legend.png}
-    \caption{Caption}
+    \caption{\footnotesize Distances from online Fr\'echet mean approximates to the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ as a function of time \hinote{(SPECIFY $\mathcal{X}$)}. Values of $\delta$ and $t$ for each combination of $n,k,p$ are given in Figures \ref{fig:delta_table} and \ref{fig:time_table}, respectively.}
     \label{fig:grass_time}
 \end{figure}
 
@@ -304,7 +307,7 @@ as shown in Claim \ref{clm:Q_A}.
     \centering
     \includegraphics[width=0.95\columnwidth, trim={9cm, 3cm, 9cm, 3cm}]{grassmann_graphics_nuevo/it_time.png} \\
     \includegraphics[width=0.95\columnwidth, trim={0, 1.5cm, 0, 1.5cm}]{grassmann_graphics_nuevo/legend.png}
-    \caption{Caption}
+    \caption{\footnotesize Distances from online Fr\'echet mean approximates to the empirical Fr\'echet mean of online samples from $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ as a function of time \hinote{(SPECIFY $\mathcal{X}$)}. Values of $\delta$ and $t$ for each combination of $n,k,p$ are given in Figures \ref{fig:delta_table_empirical} and \ref{fig:time_table_empirical}, respectively.}
     \label{fig:grass_it_time}
 \end{figure}
 
@@ -560,7 +563,7 @@ Having a means of approximating the Riemannian logarithm gives a means of approx
 \end{figure}
 \fi
 
-\subsection{Implementing the Riemannian principal boundary algorithm by Yao \textit{et al.} on our atlas graph of Carlsson's natural image patches}
+\subsection{Implementing the Riemannian principal boundary algorithm by Yao \textit{et al.} on our atlas graph of Carlsson's natural image patches}\label{sec:rpb}
 
 \begin{figure}[H]
     \centering
@@ -627,7 +630,7 @@ One of the motivating features of atlas graph representations is that their cons
 \subsubsection{atlas graph representation of the (n,k)-Grassmann manifold}
 For a given chart, the charts adjacent are determined by the coordinate permutations described in Section \ref{sec:grass_example}, one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (see Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\frac{\pi}{4}$, the transition map is invoked. Transition maps are as given in Expression (\ref{eqn:grass_trans_map}).
 
-\subsubsection{Non-uniform sampling of the Grassmann manifold by geodesic power scaling}
+\subsubsection{Non-uniform sampling of the Grassmann manifold by geodesic power scaling}\label{geodesic_power_distribution}
 For the Grassmann experiments, points for online sampling were generated by sampling randomly from the Grassmann manifold. Given the purpose of the online implementations is to maintain an online estimator of the Fr\'echet mean, it is necessary to generate points from a distribution with well defined Fr\'echet mean, such as the uniform measure on balls of a fixed radius on the Grassmannian. However, the authors found sampling from Grassmann balls to be difficult in practice and instead generated random samplings using a method they call \textit{geodesic power scaling}, described below. \\
 
 Fix $p>1$ and $\mathcal{X}\in\mathbf{Gr}_{n,k}$. Points are sampled from the \textit{geodesic power distribution} $\mathbf{GPD}(\mathcal{X}, p)$ as follows:
@@ -657,6 +660,35 @@ To the authors' knowledge, there is no known algorithm for computing the Fr\'ech
     \end{algorithmic}
 \end{algorithm}
 
+\subsubsection{Supplementary graphics}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/delta_table.png}
+    \caption{\footnotesize Caption}
+    \label{fig:delta_table}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/time_table.png}
+    \caption{\footnotesize Caption}
+    \label{fig:time_table}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/delta_table_empirical.png}
+    \caption{\footnotesize Caption}
+    \label{fig:delta_table_empirical}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/time_table_empirical.png}
+    \caption{\footnotesize Caption}
+    \label{fig:time_table_empirical}
+\end{figure}
 
 \subsection{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
 
