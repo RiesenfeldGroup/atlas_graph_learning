@@ -77,6 +77,7 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
     else:
         X_0 = random_point_with_seed(n, k)
     # Initialize GiFEE and quasi-GiFEE class
+    opca = liang_class(X_0)
     gifee = GiFEE_manopt(X_0)
     gifee_tru = GiFEE_manopt_tru(X_0)
     gifee_ret = GiFEE_manopt_ret(X_0)
@@ -84,6 +85,7 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
     
     # Create logs for updates
     Xs = []
+    opca_log = []
     gifee_log = []
     gifee_tru_log = []
     gifee_ret_log = []
@@ -93,6 +95,7 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
     beacon_log = []
 
     # Create logs for runtimes
+    opca_times = []
     gifee_times = []
     gifee_tru_times = []
     gifee_ret_times = []
@@ -106,6 +109,10 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
     print("Performing experiment...")
     for j, X in tqdm(enumerate(Xs)):
         # Do one iteration
+        start = time()
+        opca.observe_and_update(X)
+        opca_times.append(time() - start)
+
         start = time()
         gifee.observe_and_update(X)
         gifee_times.append(time() - start)
@@ -123,6 +130,7 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
         quasi_times.append(time() - start)
 
         # Log updates
+        opca_log.append(opca.U.copy())
         gifee_log.append(gifee.U.copy())
         gifee_tru_log.append(gifee_tru.U.copy())
         gifee_ret_log.append(gifee_ret.U.copy())
@@ -132,7 +140,7 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
         if quasi.beacon or (j == 0):
             quasi_Qa_log.append(quasi.Qa.copy())
     
-    return X_0, Xs, gifee_log, quasi_mat_log, quasi_chart_log, gifee_times, quasi_times, quasi_Qa_log, beacon_log, gifee_tru_log, gifee_tru_times, gifee_ret_log, gifee_ret_times
+    return X_0, Xs, gifee_log, quasi_mat_log, quasi_chart_log, gifee_times, quasi_times, quasi_Qa_log, beacon_log, gifee_tru_log, gifee_tru_times, gifee_ret_log, gifee_ret_times, opca_log, opca_times
 
 def generate_data_new(n, k, ps, n_iters=1000,
                           seed=42,
@@ -147,11 +155,12 @@ def generate_data_new(n, k, ps, n_iters=1000,
         print("p = "+str(p))
         # Perform experiment
         exp_output = GiFEE_experiment_new(n, k, p, n_iters=n_iters, seed=seed)
-        X_0, Xs, gifee_log, quasi_mat_log, quasi_chart_log, gifee_times, quasi_times, quasi_Qa_log, beacon_log, gifee_tru_log, gifee_tru_times, gifee_ret_log, gifee_ret_times = exp_output
+        X_0, Xs, gifee_log, quasi_mat_log, quasi_chart_log, gifee_times, quasi_times, quasi_Qa_log, beacon_log, gifee_tru_log, gifee_tru_times, gifee_ret_log, gifee_ret_times, opca_log, opca_times = exp_output
 
         Qa_dict = sparse_Qa_list_beacon_to_dict(quasi_Qa_log, beacon_log)
         Qa_mindict = relative_min_dict(Qa_dict)
 
+        opca_cum = cum_sum_list(opca_times)
         gifee_cum = cum_sum_list(gifee_times)
         gifee_tru_cum = cum_sum_list(gifee_tru_times)
         gifee_ret_cum = cum_sum_list(gifee_ret_times)
@@ -166,6 +175,7 @@ def generate_data_new(n, k, ps, n_iters=1000,
             #quasi_eff_log.append(atlas_graph.chart_coords_to_spanning_matrix(mat, chart))
     
         # Compute distances for both experiments
+        opca_dists = [grass_dist(mat, X_0) for mat in opca_log]
         gifee_dists = [grass_dist(mat, X_0) for mat in gifee_log]
         gifee_tru_dists = [grass_dist(mat, X_0) for mat in gifee_tru_log]
         gifee_ret_dists = [grass_dist(mat, X_0) for mat in gifee_ret_log]
@@ -193,6 +203,9 @@ def generate_data_new(n, k, ps, n_iters=1000,
         np.save(prefix_extra+"gifee_ret_dists", gifee_ret_dists)
         np.save(prefix_extra+"gifee_ret_log", gifee_ret_log)
         np.save(prefix_extra+"gifee_ret_cum", gifee_ret_cum)
+        np.save(prefix_extra+"opca_dists", opca_dists)
+        np.save(prefix_extra+"opca_log", opca_log)
+        np.save(prefix_extra+"opca_cum", opca_cum)
 
 def GiFEE_experiment_newer(n, k, p, n_iters=100,
                          seed=42, biased=False):
@@ -205,12 +218,14 @@ def GiFEE_experiment_newer(n, k, p, n_iters=100,
     else:
         X_0 = random_point_with_seed(n, k)
     # Initialize GiFEE, MANOPT, and ATLAS-GRAPH classes
+    opca = liang_class(X_0)
     gifee = GiFEE_manopt(X_0)
     gifee_tru = GiFEE_manopt_tru(X_0)
     gifee_ret = GiFEE_manopt_ret(X_0)
     quasi = PseudoGiFEE_atlas(X_0)
 
     # Create logs for updates
+    opca_log = []
     gifee_log = []
     gifee_tru_log = []
     gifee_ret_log = []
@@ -221,6 +236,7 @@ def GiFEE_experiment_newer(n, k, p, n_iters=100,
     X_mean_log = []
 
     # Create logs for runtimes
+    opca_times = []
     gifee_times = []
     gifee_tru_times = []
     gifee_ret_times = []
@@ -234,6 +250,10 @@ def GiFEE_experiment_newer(n, k, p, n_iters=100,
     print("Performing experiment...")
     for j, X in tqdm(enumerate(Xs)):
         # Do one iteration
+        start = time()
+        opca.observe_and_update(X)
+        opca_times.append(time() - start)
+
         start = time()
         gifee.observe_and_update(X)
         gifee_times.append(time() - start)
@@ -254,6 +274,7 @@ def GiFEE_experiment_newer(n, k, p, n_iters=100,
         X_mean = compute_frechet_mean_otra(Xs)
 
         # Log updates
+        opca_log.append(opca.U.copy())
         gifee_log.append(gifee.U.copy())
         gifee_tru_log.append(gifee_tru.U.copy())
         gifee_ret_log.append(gifee_ret.U.copy())
@@ -264,7 +285,7 @@ def GiFEE_experiment_newer(n, k, p, n_iters=100,
         if quasi.beacon or (j == 0):
             quasi_Qa_log.append(quasi.Qa.copy())
 
-    return X_0, Xs, gifee_log, gifee_tru_log, gifee_ret_log, quasi_mat_log, quasi_chart_log, quasi_Qa_log, beacon_log, X_mean_log, gifee_times, gifee_tru_times, gifee_ret_times, quasi_times
+    return X_0, Xs, gifee_log, gifee_tru_log, gifee_ret_log, quasi_mat_log, quasi_chart_log, quasi_Qa_log, beacon_log, X_mean_log, gifee_times, gifee_tru_times, gifee_ret_times, quasi_times, opca_log, opca_times
 
 def generate_data_newer(n, k, rads, n_iters=100,
                          seed=42,
@@ -276,12 +297,13 @@ def generate_data_newer(n, k, rads, n_iters=100,
         print("p = "+str(p))
         # Perform experiment
         exp_output = GiFEE_experiment_newer(n, k, p, n_iters=n_iters, seed=seed)
-        X_0, Xs, gifee_log, gifee_tru_log, gifee_ret_log, quasi_mat_log, quasi_chart_log, quasi_Qa_log, beacon_log, X_mean_log, gifee_times, gifee_tru_times, gifee_ret_times, quasi_times = exp_output
+        X_0, Xs, gifee_log, gifee_tru_log, gifee_ret_log, quasi_mat_log, quasi_chart_log, quasi_Qa_log, beacon_log, X_mean_log, gifee_times, gifee_tru_times, gifee_ret_times, quasi_times, opca_log, opca_times = exp_output
 
         Qa_dict = sparse_Qa_list_beacon_to_dict(quasi_Qa_log, beacon_log)
         Qa_mindict = relative_min_dict(Qa_dict)
 
         # Compute cumulative times
+        opca_cum = cum_sum_list(opca_times)
         gifee_cum = cum_sum_list(gifee_times)
         gifee_tru_cum = cum_sum_list(gifee_tru_times)
         gifee_ret_cum = cum_sum_list(gifee_ret_times)
@@ -294,6 +316,7 @@ def generate_data_newer(n, k, rads, n_iters=100,
             spanner_pre = atlas_graph.chart_coords_to_spanning_matrix(mat, chart)
             quasi_eff_log.append(Qa @ spanner_pre)
         # Compute distances
+        opca_dists = [grass_dist(mat, X_mean) for mat, X_mean in zip(opca_log, X_mean_log)]
         gifee_dists = [grass_dist(mat, X_mean) for mat, X_mean in zip(gifee_log, X_mean_log)]
         gifee_tru_dists = [grass_dist(mat, X_mean) for mat, X_mean in zip(gifee_tru_log, X_mean_log)]
         gifee_ret_dists = [grass_dist(mat, X_mean) for mat, X_mean in zip(gifee_ret_log, X_mean_log)]
@@ -308,6 +331,8 @@ def generate_data_newer(n, k, rads, n_iters=100,
         np.save(prefix_extra+"gifee_tru_cum_empirical", gifee_tru_cum)
         np.save(prefix_extra+"gifee_ret_cum_empirical", gifee_ret_cum)
         np.save(prefix_extra+"quasi_cum_empirical", quasi_cum)
+        np.save(prefix_extra+"opca_dists_empirical", opca_dists)
+        np.save(prefix_extra+"opca_cum_empirical", opca_cum)
 
 def generate_data_pairwise(n, k, ps, n_iters=1000,
                           seed=42,
@@ -371,6 +396,7 @@ generate_data_newer(300, 5, ps)
 generate_data_newer(300, 10, ps)
 generate_data_newer(1000, 5, ps)
 generate_data_newer(1000, 10, ps)
+"""
 generate_data_pairwise(10, 2, ps)
 generate_data_pairwise(30, 5, ps)
 generate_data_pairwise(100, 5, ps)
@@ -379,3 +405,4 @@ generate_data_pairwise(300, 5, ps)
 generate_data_pairwise(300, 10, ps)
 generate_data_pairwise(1000, 5, ps)
 generate_data_pairwise(1000, 10, ps)
+"""

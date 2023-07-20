@@ -312,9 +312,6 @@ class GiFEE_manopt_tru:
 		Q, _ = np.linalg.qr(X)
 		return Q
 
-	def U_Sig_V_from_XY(self, X, Y):
-		pass
-
 	def observe_and_update(self, X):
 		Q = self.ingest_stiefel_matrix(X)
 		logQ = self.manopt.log(self.U, Q)
@@ -335,14 +332,32 @@ class GiFEE_manopt_ret:
 		Q, _ = np.linalg.qr(X)
 		return Q
 
-	def U_Sig_V_from_XY(self, X, Y):
-		pass
-
 	def observe_and_update(self, X):
 		Q = self.ingest_stiefel_matrix(X)
 		logQ = self.manopt.log(self.U, Q)
 		omega = 1/(self.n_obs + 1)
 		self.U = self.manopt.retraction(self.U, omega*logQ)
+		self.n_obs += 1
+
+class liang_class:
+	"""
+	Class for implementing Oja's rule as given in Liang 2022
+	"""
+	def __init__(self, X_0, gamma=0.1):
+		self.n, self.k = X_0.shape
+		self.U_0 = self.ingest_stiefel_matrix(X_0)
+		self.U = self.U_0.copy()
+		self.n_obs = 1
+
+	def ingest_stiefel_matrix(self, X):
+		Q, _ = np.linalg.qr(X)
+		return Q
+
+	def observe_and_update(self, X):
+		gamma = 1/(self.n_obs + 1)
+		Z = self.U.T @ X
+		U_tilde = self.U + gamma * X @ Z.T
+		self.U, _ = np.linalg.qr(U_tilde)
 		self.n_obs += 1
 
 class PseudoGiFEE_atlas:

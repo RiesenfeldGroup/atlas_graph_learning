@@ -14,7 +14,7 @@ n_ps = len(ps)
 n_pairs = len(nk_pairs)
 n_iters = 1000
 
-labels = ["GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
+labels = ["oPCA", "GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
 
 # Style parameters
 fontsize_col = 24
@@ -72,6 +72,9 @@ def generate_graphics_new():
 	subtypes.append("gifee_ret_log")
 	subtypes.append("gifee_ret_dists")
 	subtypes.append("gifee_ret_cum")
+	subtypes.append("opca_log")
+	subtypes.append("opca_dists")
+	subtypes.append("opca_cum")
 
 	fig_iterations = plt.figure(figsize=(5*n_pairs, 5*n_ps))
 	fig_time = plt.figure(figsize=(5*n_pairs, 5*n_ps))
@@ -100,6 +103,7 @@ def generate_graphics_new():
 				data_dict[subtype] = np.load(prefix_extra+subtype+".npy")
 			# Draw convergence w.r.t iterations
 			ax = fig_iterations.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["opca_dists"], c="purple")
 			ax.plot(data_dict["gifee_dists"], c="b")
 			ax.plot(data_dict["gifee_tru_dists"], c="g")
 			ax.plot(data_dict["gifee_ret_dists"], c="grey")
@@ -127,6 +131,7 @@ def generate_graphics_new():
 
 			# Draw convergence w.r.t. time
 			ax = fig_time.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["opca_cum"], data_dict["opca_dists"], c="purple")
 			ax.plot(data_dict["gifee_cum"], data_dict["gifee_dists"], c="b")
 			ax.plot(data_dict["gifee_tru_cum"], data_dict["gifee_tru_dists"], c="g")
 			ax.plot(data_dict["gifee_ret_cum"], data_dict["gifee_ret_dists"], c="grey")
@@ -157,6 +162,7 @@ def generate_graphics_new():
 
 			# Draw relationship between iterations and time
 			ax = fig_it_time.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["opca_cum"], c="purple")
 			ax.plot(data_dict["gifee_cum"], c="b")
 			ax.plot(data_dict["gifee_tru_cum"], c="g")
 			ax.plot(data_dict["gifee_ret_cum"], c="grey")
@@ -187,7 +193,8 @@ def generate_graphics_new():
 	# Make independent legend
 	fig_leg = plt.figure(figsize=(10, 1))
 	ax = fig_leg.add_subplot()
-	custom_lines = [Line2D([0], [0], color="b", lw=4),
+	custom_lines = [Line2D([0], [0], color="purple", lw=4),
+			Line2D([0], [0], color="b", lw=4),
 			Line2D([0], [0], color="g", lw=4),
 			Line2D([0], [0], color="grey", lw=4),
 			Line2D([0], [0], color="r", lw=4)]
@@ -196,7 +203,7 @@ def generate_graphics_new():
 	ax.set_yticks([])
 	ax.legend(custom_lines, labels,
 			#bbox_to_anchor=(0, 0, 1, 1),
-			ncols=4,
+			ncols=5,
 			loc="center")
 
 	# Make table
@@ -229,6 +236,8 @@ def generate_graphics_newer():
 	subtypes.append("gifee_tru_cum_empirical")
 	subtypes.append("gifee_ret_cum_empirical")
 	subtypes.append("quasi_cum_empirical")
+	subtypes.append("opca_dists_empirical")
+	subtypes.append("opca_cum_empirical")
 
 	fig_iterations = plt.figure(figsize=(5*n_pairs, 5*n_ps))
 	fig_time = plt.figure(figsize=(5*n_pairs, 5*n_ps))
@@ -256,6 +265,7 @@ def generate_graphics_newer():
 				data_dict[subtype] = np.load(prefix_extra+subtype+".npy")
 			# Draw convergence w.r.t iterations
 			ax = fig_iterations.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["opca_dists_empirical"], c="purple")
 			ax.plot(data_dict["gifee_dists_empirical"], c="b")
 			ax.plot(data_dict["gifee_tru_dists_empirical"], c="g")
 			ax.plot(data_dict["gifee_ret_dists_empirical"], c="grey")
@@ -283,6 +293,7 @@ def generate_graphics_newer():
 
 			# Draw convergence w.r.t. time
 			ax = fig_time.add_subplot(n_ps, n_pairs, jj*n_pairs + j + 1)
+			ax.plot(data_dict["opca_cum_empirical"], data_dict["opca_dists_empirical"], c="purple")
 			ax.plot(data_dict["gifee_cum_empirical"], data_dict["gifee_dists_empirical"], c="b")
 			ax.plot(data_dict["gifee_tru_cum_empirical"], data_dict["gifee_tru_dists_empirical"], c="g")
 			ax.plot(data_dict["gifee_ret_cum_empirical"], data_dict["gifee_ret_dists_empirical"], c="grey")
