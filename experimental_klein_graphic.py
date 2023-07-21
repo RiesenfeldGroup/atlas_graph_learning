@@ -94,7 +94,7 @@ def make_experimental_timelapse():
 					phi_pos_list[j],
 					color=rgb)
 
-		if step != 0:
+		if step in (1000, 2000):
 			mappable = ScalarMappable(cmap=rgb_map)
 			mappable.set_array([0, step])
 			mappable.set_clim(vmin=0, vmax=step)
@@ -105,9 +105,9 @@ def make_experimental_timelapse():
 			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=20)
 
 		ax.set_xticks([0, np.pi/2, np.pi])
-		ax.set_xticklabels([r"$0$", r"$\pi/2$", r"$\pi$"])
+		ax.set_xticklabels([r"$0$", r"$\pi/2$", r"$\pi$"], fontsize=20)
 		ax.set_yticks([0, np.pi, 2*np.pi])
-		ax.set_yticklabels([r"$0$", r"$\pi$", r"$2\pi$"])
+		ax.set_yticklabels([r"$0$", r"$\pi$", r"$2\pi$"], fontsize=20)
 		ax.set_xlabel(r"$\theta$", fontsize=24)
 		ax.set_ylabel(r"$\phi$", fontsize=24)
 		ax.set_box_aspect(1)
