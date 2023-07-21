@@ -99,7 +99,10 @@ def make_experimental_timelapse():
 			mappable.set_array([0, step])
 			mappable.set_clim(vmin=0, vmax=step)
 			cb = fig.colorbar(mappable, shrink=0.6)
-			cb.set_label("Iteration", fontsize=16)
+			cb.set_label("Iteration", fontsize=24)
+			ticks = [0, step//2, step]
+			cb.set_ticks(ticks)
+			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=20)
 
 		ax.set_xticks([0, np.pi/2, np.pi])
 		ax.set_xticklabels([r"$0$", r"$\pi/2$", r"$\pi$"])

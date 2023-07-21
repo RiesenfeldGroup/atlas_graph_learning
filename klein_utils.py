@@ -591,7 +591,10 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
 	cb = fig.colorbar(mappable, shrink=0.6)
-	cb.set_label("Iteration", fontsize=16)
+	cb.set_label("Iteration", fontsize=20)
+	ticks = [0, n_iters//2, n_iters]
+	cb.set_ticks(ticks)
+	cb.set_ticklabels([str(item) for item in ticks], fontsize=16)
 	fig.savefig("graphics/klein/pos_path_scatter.png")
 	plt.close(fig)
 	print("Draw negative path")
