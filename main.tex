@@ -163,9 +163,9 @@ We refer to
 $$\overline{\mathcal{A}}=\big(\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}\big)$$
 as an \textit{atlas graph} of $\mathcal{M}$.
 
-\textbf{The atlas graph is only helpful as a computational tool if there exist ways to represent $\mathcal{V}_\alpha$ and $\psi_{\alpha\beta}$ in memory.} If $\mathcal{V}_\alpha$ is a copy of $\mathbb{R}^d$, this is easy enough. Similarly, if $\mathcal{V}_\alpha$ is the interior of a convex set (or, equivalentsly, the level set of a convex function, this is also easy to represent in memory (see, e.g., [\cite{boyd_vandenberghe}]). The functions $\psi_{\alpha\beta}$, as restrictions of functions $f:\mathbb{R}^d\to\mathbb{R}^d$, might not have a closed form representation amenable to computation. However, using Taylor series, each coordinate of $\psi\left(\vec{\tau}\right)$ can be approximated as a quadratic polynomial in $\vec{\tau}$. 
+\textbf{The atlas graph is only helpful as a computational tool if there exist ways to represent $\mathcal{V}_\alpha$ and $\psi_{\alpha\beta}$ in memory.} If $\mathcal{V}_\alpha$ is a copy of $\mathbb{R}^d$, this is easy enough. Similarly, if $\mathcal{V}_\alpha$ is the interior of a convex set (or, equivalentsly, the level set of a convex function, this is also easy to represent in memory (see, e.g., [\cite{boyd_vandenberghe}]). The functions $\psi_{\alpha\beta}$, as restrictions of functions $f:\mathbb{R}^d\to\mathbb{R}^d$, might not have a closed form representation amenable to computation. However, using Taylor series, each coordinate of $\psi(\tv)$ can be approximated as a quadratic polynomial in $\tv$. 
 
-\textbf{We demonstrate in our experiment on the Carlsson manifold that this level of approximation is sufficient for performing first-order Riemannian optimization routines with small step sizes ({\color{red}ADD REFERENCE TO SECTION}).} We also prove accuracy of these approximations up to the second order in Appendices \ref{sec:metric_equivalence} and \ref{sec:transport_equivalence} for $\mathbf{Gr}_{n,k}$. For atlas graphs constructed from point clouds, this is simply a consequence of Taylor's Theorem.
+\textbf{We demonstrate in our experiment on the Carlsson manifold that this level of approximation is sufficient for performing first-order Riemannian optimization routines with small step sizes in Section \ref{sec:rpb}}. We also prove accuracy of these approximations up to the second order in Appendices \ref{sec:metric_equivalence} and \ref{sec:transport_equivalence} for $\mathbf{Gr}_{n,k}$. For atlas graphs constructed from point clouds, this is simply a consequence of Taylor's Theorem.
 
 \subsection{Local quadratic approximation of point clouds}\label{sec:quad_approx_pt_cloud}
 
@@ -187,7 +187,7 @@ We can get an eigendecomposition $V\Lambda V^\top=\Sigma_{\vec{c},r}$ such that 
 \end{equation}
 as in [\cite{sritharan}]. Regression by least squares solves for $\mathbf{h}$ by $\hat{\mathbf{h}}=\left(\mathbf{t}^\top\mathbf{t}\right)^{-1}\mathbf{t}^\top\mathbf{n}$. Instead of storing quadratic coefficients and constant terms in the matrix $\hat{\mathbf{h}}$, we can represent the relationship between tangential coordinate vector $\tv$ and normal coordinate vector $\nv$ as
 \begin{equation}\label{eqn:quad_form_standard}
-    \nv\approx\frac{1}{2}K\left(\tv\otimes\tv\right)+\vec{a}_{\vec{c},r},
+    \nv\approx\frac{1}{2}K_{\vec{c},r}\left(\tv\otimes\tv\right)+\vec{a}_{\vec{c},r},
 \end{equation}
 where $K_{\vec{c},r}$ is a matrix of quadratic coefficients and $\vec{a}_{\vec{c},r}$ is a vector of constants. Accordingly, points $\vec{x}$ in the ambient space obey the relationship
 \begin{equation}\label{eqn:quad_form_general}
@@ -313,9 +313,11 @@ as shown in Claim \ref{clm:Q_A}.
 
 %\subsection{Special Case: Manifolds Smoothly Embedded into Euclidean Space}\label{sec:smoothlyembedded}
 \subsection{Learning atlas graph representations of manifolds embedded into Euclidean space}\label{sec:smoothlyembedded}
-The unique tangent plane $T_p\mathcal{M}$ at a point $p\in\mathcal{M}$ is well defined for all $C^1$ differentiable manifolds $\mathcal{M}$, as is the tangent bundle $T\mathcal{M}$ of $\mathcal{M}$. When $\mathcal{M}$ is a $d$-dimensional smooth manifold\footnote{We use the term ``smooth manifold'' to refer to a $C^\infty$ manifold.} embedded in $\mathbb{R}^n$, it is intuitive to identify $T_p\mathcal{M}$ with a $d$-dimensional hyperplane in $\mathbb{R}^n$ containing $p$. By translation of $\mathbb{R}^n$, we can assume without loss of generality that $p$ is the origin, in which case $T_p\mathcal{M}$ is a $d$-dimensional vector subspace of $\mathbb{R}^n$. Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement, which we refer to as $N_p\mathcal{M}$: the \textit{normal plane} of $\mathcal{M}$ at $p$. Just as we can associate with the collection of all tangent planes $T_p\mathcal{M}$ the $2d$-dimensional manifold $T\mathcal{M}$, we can define the normal bundle $N\mathcal{M}$, a $2(n-d)$-dimensional manifold, using the collection of $N_p\mathcal{M}$ for all $p\in\mathcal{M}$. Tangent and cotangent bundles are well defined outside the context of smooth manifolds embedded in Euclidean space; however, for many manifolds isometrically embedded into $\mathbb{R}^n$, the definition here is sufficient.
+\textbf{Here, we present a method of learning an atlas graph representation from point cloud data}. This method is based off the premise that, for a set of points $\left\{\vec{x}_1,\ldots,\vec{x}_N\right\}\subset\mathbb{R}^D$ sampled from a manifold $\mathcal{M}\subset\mathbb{R}^D$ and perturbed by sub-Gaussian noise, the tangent plane $T_p\mathcal{M}$, interpreted as an affine subspace of $\mathbb{R}^D$, can be learned with statistical significance (see [\cite{little}]). Because $T_p\mathcal{M}$ is linearly isomorphic to $\mathbb{R}^d$ (where $d$ is the dimension of $\mathcal{M}$), coordinate charts $(\mathcal{U},\mathcal{V},\varphi)$ of $\mathcal{M}$ can be learned using $\mathcal{V}\subset T_p\mathcal{M}$. We use $\tv\in\mathcal{V}$ to denote the representative of a point $\vec{x}\in\mathcal{M}$ in $\mathcal{V}$, while $\vec{\tau}\in\mathbb{R}^d$ is used to denote a tangent vector in $T_p\mathcal{M}$
 
-Using the scheme for local quadratic approximation of point clouds outlined in Section \ref{sec:preliminaries}, it is possible to create \textit{approximate coordinate charts} on a manifold. That is, instead of creating the coordinate chart $\left(\mathcal{U}\subset\mathcal{M},\mathcal{V},\varphi\right)$, we create the tuple $\left(\tilde{\mathcal{U}}\subset\mathbb{R}^d,\mathcal{V},\tilde{\varphi}\right)$, where:
+\textbf{The unique tangent plane $T_p\mathcal{M}$ at a point $p\in\mathcal{M}$ is well defined for all $C^1$ differentiable manifolds $\mathcal{M}$, as is the tangent bundle $T\mathcal{M}$ of $\mathcal{M}$.} When $\mathcal{M}$ is a $d$-dimensional smooth manifold\footnote{We use the term ``smooth manifold'' to refer to a $C^\infty$ manifold.} embedded in $\mathbb{R}^n$, it is intuitive to identify $T_p\mathcal{M}$ with a $d$-dimensional hyperplane in $\mathbb{R}^n$ containing $p$. By translation of $\mathbb{R}^n$, we can assume without loss of generality that $p$ is the origin, in which case $T_p\mathcal{M}$ is a $d$-dimensional vector subspace of $\mathbb{R}^n$. Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement, which we refer to as $N_p\mathcal{M}$: the \textit{normal plane} of $\mathcal{M}$ at $p$. Just as we can associate with the collection of all tangent planes $T_p\mathcal{M}$ the $2d$-dimensional manifold $T\mathcal{M}$, we can define the normal bundle $N\mathcal{M}$, a $2(n-d)$-dimensional manifold, using the collection of $N_p\mathcal{M}$ for all $p\in\mathcal{M}$. Tangent and cotangent bundles are well defined outside the context of smooth manifolds embedded in Euclidean space; however, for many manifolds isometrically embedded into $\mathbb{R}^n$, the definition here is sufficient.
+
+\textbf{Using the scheme for local quadratic approximation of point clouds outlined in Section \ref{sec:preliminaries}, it is possible to create \textit{approximate coordinate charts} on a manifold.} That is, instead of creating the coordinate chart $\left(\mathcal{U}\subset\mathcal{M},\mathcal{V},\varphi\right)$, we create the tuple $\left(\tilde{\mathcal{U}}\subset\mathbb{R}^d,\mathcal{V},\tilde{\varphi}\right)$, where:
 \begin{enumerate}
     \item $\tilde{\varphi}:\tilde{\mathcal{U}}\to\mathcal{V}$ is a homeomorphism;
     \item $\tilde{\varphi}^{-1}$ is the restriction of a quadratic polynomial in tangential coordinates from $T_p\mathcal{M}$ to $N_p\mathcal{M}$; and
@@ -331,12 +333,12 @@ Using the scheme for local quadratic approximation of point clouds outlined in S
     \label{fig:three_subplots}
 \end{figure}
 
-In the case of actual coordinate charts, we are able to define transition maps as a restriction of the composition $\varphi_\beta\circ\varphi_\alpha^{-1}$; however, this sort of composition of $\tilde{\varphi}_\beta$ and $\tilde{\varphi}_\alpha^{-1}$ is not generally possible for approximate coordinate charts, as the relationship between $\tilde{U}_\alpha$ and $\tilde{U}_\beta$ is ill defined. For this reason, in order to construct an atlas graph representation from approximate coordinate charts, we must adapt the notion of a transition map to this context. Given approximate coordinate charts with indices $\alpha,\beta$, we define the \textit{transition map from $\mathcal{V}_\beta$ to $\mathcal{V}_\alpha$} as
+In the case of actual coordinate charts, we are able to define transition maps as a restriction of the composition $\varphi_\beta\circ\varphi_\alpha^{-1}$; however, this sort of composition of $\tilde{\varphi}_\beta$ and $\tilde{\varphi}_\alpha^{-1}$ is not generally possible for approximate coordinate charts, as the relationship between $\tilde{U}_\alpha$ and $\tilde{U}_\beta$ is ill defined. For this reason, in order to construct an atlas graph representation from approximate coordinate charts, we must adapt the notion of a transition map to this context. Given approximate coordinate charts with indices $\alpha,\beta$, we define the \textit{transition map from $\mathcal{V}_\alpha$ to $\mathcal{V}_\beta$} as
 \begin{align*}
-    \tilde{\psi}_{\alpha\beta}:\mathcal{V}_\beta&\to\mathcal{V}_\alpha \\
+    \tilde{\psi}_{\alpha\beta}:\mathcal{V}_\alpha&\to\mathcal{V}_\beta \\
     \tv&\mapsto L_\beta^\top\left(\frac{1}{2}M_\alpha K_\alpha\left(\tv\otimes\tv\right)+L_\alpha\tv+\vec{c}_\alpha-\vec{c}_\beta\right).
 \end{align*}
-While these maps do not form a group (i.e., $\tilde{\psi}_{\alpha\beta}\circ\tilde{\psi}_{\beta\alpha}$ is not the identity map), each of these maps is injective according to conditions discussion in Claim \ref{clm:lipschitz}.
+While these maps do not form a group (i.e., $\tilde{\psi}_{\alpha\beta}\circ\tilde{\psi}_{\beta\alpha}$ is not the identity map), each of these maps is injective according to conditions discussed in Claim \ref{clm:lipschitz}.
 
 \subsection{An atlas graph representation of Carlsson's natural image patches}\label{sec:carlsson_example}
 \begin{figure}[H]
@@ -375,7 +377,7 @@ Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K
     \label{fig:carlsson_atlas graph}
 \end{figure}
 
-Using this notion of an approximate atlas graph, we construct an atlas graph representation of the Carlsson manifold according to Algorithm \ref{alg:carlsson_atlas graph}.
+Using this notion of an approximate atlas graph, we construct an atlas graph representation of the Carlsson natural image patches according to Algorithm \ref{alg:carlsson_atlas graph}.
 
 \begin{algorithm}[H]
     \caption{\footnotesize Create atlas graph approximation of Carlsson's natural image patches}\label{alg:carlsson_atlas graph}
@@ -476,13 +478,18 @@ Geodesic paths on Riemannian manifolds are usually specified in one of two ways:
 \end{algorithm}
 
 \subsubsection{Vector transport}\label{sec:vector_transport}
-
-{\color{red}FINISH THIS}
+\textbf{For approximating vector transports, we use two techniques: one for transporting a tangent vector between points within the same coordinate chart, and one for transporting a tangent vector between points that are close but belonging to separate coordinate charts.} We can assume these two cases without loss of generality, as vector transport between distant points can be approximated by iterated vector transports between near points. Though this could lead to significant accumulation of numerical error, most first-order Riemannian optimization techniques do not require vector transports across long distances (see, e.g., [\cite{hosseini_and_sra}]). If points $\vec{x},\vec{x}^\prime$ belong to the same chart $\mathcal{V}$, then a vector transport approximating the parallel transport is given by the simple map $V:\vec{\tau}\to\vec{\tau}$. If point $\vec{x}$ belongs to chart $\mathcal{V}_\alpha$ while $\vec{x}^\prime$ belongs to chart $\mathcal{V}_\beta\neq\mathcal{V}_\alpha$, and $\vec{x},\vec{x}^\prime$ are represented by $\tv\in\mathcal{V}_\alpha,\tv^\prime\in\mathcal{V}_\beta$, respectively, then vector transport of $\vec{\tau}$ from $\tv$ to $\tv^\prime$ is approximated as 
+\begin{equation}\label{eqn:complex_vec_trans}
+    \left(\tilde{L}^\prime\right)^\dag\tilde{L}\vec{\tau},
+\end{equation}
+where $\tilde{L},\tilde{L}^\prime$ are given by
+$$\tilde{L}=M_\alpha K_\alpha\left(\tv\otimes I_d+I_d\otimes\tv\right)+L_\alpha,\hspace{1cm}\tilde{L}^\prime=M_\beta K_\beta\left(\tv\otimes I_d+I_d\otimes\tv\right)+L_\beta$$
+and ``$\dag$'' denotes the Moore-Penrose pseudoinverse.
 
 \subsubsection{Approximate Riemannian Logarithm}\label{sec:riem_log}
-As mentioned in Section \ref{sec:euclidean_retractions}, an atlas graph can approximate first-order, geodesic updates with updates that appear Euclidean within coordinate charts $\mathcal{V}$. However, for the same reason that the atlas graph on its own cannot be used to compute geodesic paths between two points (see Section \ref{sec:shortest_path}), computing the Riemannian logarithm of point $\vec{x}^\prime\in\mathcal{M}$ from $\vec{x}\in\mathcal{M}$ is something which an atlas graph representation cannot do without the help of a dense graph of points from $\mathcal{M}$. Conversely, the atlas graph allows the dense graph to be used to compute Riemannian logarithms, which would not otherwise be possible. For {\color{red}FINISH THIS}
+As mentioned in Section \ref{sec:euclidean_retractions}, an atlas graph can approximate first-order, geodesic updates with updates that appear Euclidean within coordinate charts $\mathcal{V}$. However, for the same reason that the atlas graph on its own cannot be used to compute geodesic paths between two points (see Section \ref{sec:shortest_path}), computing the Riemannian logarithm of point $\vec{x}^\prime\in\mathcal{M}$ from $\vec{x}\in\mathcal{M}$ is something which an atlas graph representation cannot do without the help of a dense graph of points from $\mathcal{M}$. Conversely, the atlas graph allows the dense graph to be used to compute Riemannian logarithms, which would not otherwise be possible.
 
-Having a means of approximating the Riemannian logarithm gives a means of approximating the Fr\'echet mean of two points, which we outline in Algorithm \ref{alg:frechet_two}.
+For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with representative elements $\tv,\tv^\prime$, the Riemannian logarithm at $\vec{x}$ of $\vec{x}^\prime$ is simply approximated as $\tv^\prime-\tv$ within $\mathcal{V}$. For points that are far away, the Riemannian logarithm is computed by vector-transporting such a short-range approximation along the nodes of the dense graph as outlined in Algorithm \ref{alg:riem_log}. Having a means of approximating the Riemannian logarithm gives a means of approximating the Fr\'echet mean of two points, which we outline in Algorithm \ref{alg:frechet_two}.
 
 \begin{algorithm}[H]
     \caption{Approximate Riemannian Logarithm}\label{alg:riem_log}
@@ -567,9 +574,25 @@ Having a means of approximating the Riemannian logarithm gives a means of approx
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.3\columnwidth]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth]{graphics/klein/bou_path_scatter.png}
+    \includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
     \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
     \label{fig:actual_path}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_200.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_400.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_600.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_800.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_1000.png} \\
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_1200.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_1400.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_1600.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_1800.png}
+    \includegraphics[width=0.18\columnwidth, trim={2cm, 2cm, 2cm, 2cm}]{graphics/klein/experimental_graphic_2000.png}
+    \caption{\footnotesize Caption}
+    \label{fig:gradual_path}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
