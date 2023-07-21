@@ -94,12 +94,13 @@ def make_experimental_timelapse():
 					phi_pos_list[j],
 					color=rgb)
 
-		if step in (1000, 2000):
+		if step != 0:
 			mappable = ScalarMappable(cmap=rgb_map)
 			mappable.set_array([0, step])
 			mappable.set_clim(vmin=0, vmax=step)
 			cb = fig.colorbar(mappable, shrink=0.6)
-			cb.set_label("Iteration", fontsize=24)
+			if step in (1000, 2000):
+				cb.set_label("Iteration", fontsize=24)
 			ticks = [0, step//2, step]
 			cb.set_ticks(ticks)
 			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=20)
