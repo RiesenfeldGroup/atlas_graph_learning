@@ -8,19 +8,6 @@ fig_dir = "graphics/grass_tables"
 ps = [2, 3, 5, 7]
 n_ps = len(ps)
 
-"""
-nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10), (300, 5), (300, 10), (1000, 5), (1000, 10),
-		(5000, 5), (5000, 10), (5000, 100)]
-n_pairs = len(nk_pairs)
-pairs_strs = [str(pair) for pair in nk_pairs]
-
-impps = ["quasi", "manopt_tru_ret", "manopt_tru", "gifee", "opca"]
-n_impps = len(impps)
-impps_cap = ["ATLAS", "MANOPT_RET", "MANOPT", "GiFEE", "oPCA"]
-
-time_dict = {}
-"""
-
 def draw_table_low(p):
 	str_p = str(p)
 	nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10), (300, 5), (300, 10), (1000, 5), (1000, 10)]
@@ -110,7 +97,5 @@ def draw_table_high(p):
 	plt.close(handle.figure)
 
 for p in ps:
-	fig = draw_table_low(p)
-
-for p in [2]:
-	fig = draw_table_high(p)
+	draw_table_low(p)
+	draw_table_high(p)
