@@ -171,7 +171,7 @@ as an \textit{atlas graph} of $\mathcal{M}$.
 
 \textbf{Learning local quadratic approximations of point cloud data will be critical for contributions outlined in Section \ref{sec:smoothlyembedded}: namely, learning approximate coordinate charts for point cloud data with approximate manifold structure.} For local quadratic approximation of point clouds, there exists a procedure outlined in Appendix C.1 of [\cite{sritharan}]. We present it here without any modification other than some changes in notation.
 
-Let $X\in\mathbb{R}^{N\times D}$ be a matrix whose rows are observations in $\mathbb{R}^D$. Further, for $\vec{c}\in\mathbb{R}^D$ and $r>0$, let $X_{\vec{c},r}\in\mathbb{R^{N_{\vec{c},r}}\times D}$ be the matrix of rows in $X$ that are within Euclidean distance $r$ of $\vec{c}$, where $N_{\vec{c},r}$ is the number of all such points. Lastly, let $\tilde{X}_{\vec{c},r}\in\mathbb{R^{N_{\vec{c},r}}\times D}$ be the matrix such that, if $\vec{x}_i$ is the $i$th row of $X_{\vec{c},r}$, then the $i$th row of $\tilde{X}_{\vec{c},r}$ is equal to $\vec{x}_i-\vec{c}$\footnote{$c$ should be chosen to be the mean of the rows in $X_{\vec{c},r}$.}. From $\tilde{X}_{\vec{c},r}$, we can construct the local covariance matrix
+Let $X\in\mathbb{R}^{N\times D}$ be a matrix whose rows are observations in $\mathbb{R}^D$. Further, for $\vec{c}\in\mathbb{R}^D$ and $r>0$, let $X_{\vec{c},r}\in\mathbb{R}^{N_{\vec{c},r}\times D}$ be the matrix of rows in $X$ that are within Euclidean distance $r$ of $\vec{c}$, where $N_{\vec{c},r}$ is the number of all such points. Lastly, let $\tilde{X}_{\vec{c},r}\in\mathbb{R}^{N_{\vec{c},r}\times D}$ be the matrix such that, if $\vec{x}_i$ is the $i$th row of $X_{\vec{c},r}$, then the $i$th row of $\tilde{X}_{\vec{c},r}$ is equal to $\vec{x}_i-\vec{c}$\footnote{$\vec{c}$ should be chosen to be the mean of the rows in $X_{\vec{c},r}$.}. From $\tilde{X}_{\vec{c},r}$, we can construct the local covariance matrix
 \begin{equation}\label{eqn:local_cov}
     \Sigma_{\vec{c},r}=\frac{1}{N_{\vec{c},r}}\tilde{X}_{\vec{c},r}^\top\tilde{X}_{\vec{c},r}.
 \end{equation}
@@ -259,7 +259,7 @@ To convince oneself that $\tilde{\varphi}_0^{-1}(A)$ is a projection matrix, it 
         A\left(I+A^\top A\right)^{-1} & A\left(I+A^\top A\right)^{-1}A^\top
     \end{array}\right).
 \end{equation}
-Just as $\varphi_{i_1,\ldots,i_k}$ can be defined with respect to $\varphi_0$, we can define $\tilde{\varphi}_{i_1,\ldots,i_k}$ with with respect to $\tilde{\varphi}_0$.
+Just as $\varphi_{i_1,\ldots,i_k}$ can be defined with respect to $\varphi_0$, we can define $\tilde{\varphi}_{i_1,\ldots,i_k}$ with with respect to $\tilde{\varphi}_0$ to get coordinate charts $\left(\tilde{\mathcal{U}}_{i_1,\ldots,i_k},\mathcal{V}_{i_1,\ldots,i_k},\tilde{\varphi}_{i_1,\ldots,i_k}\right)$.
 
 \begin{figure}[H]
     \centering
@@ -489,8 +489,6 @@ and ``$\dag$'' denotes the Moore-Penrose pseudoinverse.
 \subsubsection{Approximate Riemannian Logarithm}\label{sec:riem_log}
 As mentioned in Section \ref{sec:euclidean_retractions}, an atlas graph can approximate first-order, geodesic updates with updates that appear Euclidean within coordinate charts $\mathcal{V}$. However, for the same reason that the atlas graph on its own cannot be used to compute geodesic paths between two points (see Section \ref{sec:shortest_path}), computing the Riemannian logarithm of point $\vec{x}^\prime\in\mathcal{M}$ from $\vec{x}\in\mathcal{M}$ is something which an atlas graph representation cannot do without the help of a dense graph of points from $\mathcal{M}$. Conversely, the atlas graph allows the dense graph to be used to compute Riemannian logarithms, which would not otherwise be possible.
 
-For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with representative elements $\tv,\tv^\prime$, the Riemannian logarithm at $\vec{x}$ of $\vec{x}^\prime$ is simply approximated as $\tv^\prime-\tv$ within $\mathcal{V}$. For points that are far away, the Riemannian logarithm is computed by vector-transporting such a short-range approximation along the nodes of the dense graph as outlined in Algorithm \ref{alg:riem_log}. Having a means of approximating the Riemannian logarithm gives a means of approximating the Fr\'echet mean of two points, which we outline in Algorithm \ref{alg:frechet_two}.
-
 \begin{algorithm}[H]
     \caption{Approximate Riemannian Logarithm}\label{alg:riem_log}
     \begin{algorithmic}
@@ -525,6 +523,8 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
         \State\Return $\vec{\xi}^\prime$
     \end{algorithmic}
 \end{algorithm}
+
+For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with representative elements $\tv,\tv^\prime$, the Riemannian logarithm at $\vec{x}$ of $\vec{x}^\prime$ is simply approximated as $\tv^\prime-\tv$ within $\mathcal{V}$. For points that are far away, the Riemannian logarithm is computed by vector-transporting such a short-range approximation along the nodes of the dense graph as outlined in Algorithm \ref{alg:riem_log}. Having a means of approximating the Riemannian logarithm gives a means of approximating the Fr\'echet mean of two points, which we outline in Algorithm \ref{alg:frechet_two}.
 
 \begin{algorithm}[H]
     \caption{Approximate Fr\'echet mean of two points}\label{alg:frechet_two}
@@ -572,12 +572,11 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \subsection{Implementing the Riemannian principal boundary algorithm by Yao \textit{et al.} on our atlas graph of Carlsson's natural image patches}\label{sec:rpb}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
-    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
-    \label{fig:actual_path}
-\end{figure}
+\textbf{The goal of this experiment is to demonstrate how atlas graphs learned from point clouds allow for Riemannian optimization and Riemannian machine learning techniques to be implemented on a manifold representation of the point cloud.} We chose the Riemannian principal boundary (RPB) algorithm from [\cite{yao_2020}] because its successful implementation requires the computation of several differential geometric primitives that are difficult to compute for general manifolds. Further, it is comely that the RPB algorithm is a generalization of the support vector machine (SVM) to Riemannian geometry. The generalization of such a technique to the Riemannian domain is desirable in practice due to several attempts in the literature to generalize machine learning techniques to point cloud data in a principled way \hinote{ADD CITATIONS}. We accordingly choose the Carlsson natural image patches as the application space, as 1) its topology is fairly well characterized; 2) it is amenable to visualization; and 3) there is an intuitive candidate for the ideal principal boundary between between convex and concave patches (see Figure \ref{fig:pos_class}).
+
+\textbf{For a manifold $\mathcal{M}$ of dimension two, the RPB algorithm learns a binary classifier by first learning one-dimensional submanifolds $\Gamma,\Gamma^\prime\subset\mathcal{M}$ for each of the two classes and then ``interpolating'' these two boundaries in order to create a one-dimensional separating submanifold.} This is done by characterizing $\Gamma$ and $\Gamma^\prime$ as the \textit{principal flows} defined by from ordinary differential equations (ODEs). At each iteration of integrating the principal flow ODEs, the first derivatives of the ODEs can be vector-transported to some point between $\Gamma$ and $\Gamma^\prime$, inducing a third ODE which can be simultaneously integrated. This third ODE carves out a \textit{principal boundary} that serves as the classifier between the two classes.
+
+\textbf{For our experiment, we use a slight modification of the RPB algorithm, the details of which are given in Appendix \ref{sec:exp_carlsson}.} The principal flow for the convex patches, the principal flow for the concave patches, and the principal boundary ODE are integrated simultaneously by Euler's method over 2000 iterations. The gradual development of $\Gamma$, $\Gamma^\prime$, and the RPB are visualized using polar coordinates in Figure \ref{fig:gradual_path}. Figure \ref{fig:actual_path} shows $\Gamma$, $\Gamma^\prime$, and the RPB using the Karcher visualization.
 
 \begin{figure}[H]
     \centering
@@ -593,6 +592,14 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
     \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_2000.png}
     \caption{\footnotesize Caption}
     \label{fig:gradual_path}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
+    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
+    \label{fig:actual_path}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
@@ -828,7 +835,7 @@ More generally, let $Q$ be an orthogonal matrix such that $f_Q$ from (\ref{fun:g
 \end{equation}
 where $X_U,X_L$ are given by
 \begin{equation*}
-    X_U=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top X,\hspace{2cm}X_L=\left(\mathbf{0}_{n-k,k}\mid I_{n-k}\right)Q\top X.
+    X_U=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top X,\hspace{2cm}X_L=\left(\mathbf{0}_{n-k,k}\mid I_{n-k}\right)Q^\top X.
 \end{equation*}
 
 \subsubsection{Local metric equivalence of coordinate charts}\label{sec:metric_equivalence}
@@ -865,63 +872,85 @@ Lastly, using the Taylor series expansion of $\arctan$, we can complete the proo
     &=t\left\lVert A\right\rVert_2-O(t^2)
 \end{align*}
 
-\subsubsection{Local equivalence of vector and parallel transports}\label{sec:transport_equivalence}
-{\color{red}This sub-subsection is incomplete. The proof is almost done, but things are not agreeing in the linear term up to a factor of $-1$, which I believe is carelessness on my part rather than it actually being wrong.}
+\subsubsection{Local equivalence of vector and parallel transports on the Grassmann manifold}\label{sec:transport_equivalence}
+\textbf{We show the equivalence of our choice of vector transport on atlas graphs of $\mathbf{Gr}_{n,k}$ and parallel transport on $\mathbf{Gr}_{n,k}$.} We first create a series expansion for the actual parallel transport on $\mathbf{Gr}_{n,k}$, using Equation (4) from [\cite{shrivastava_2014}] and notation used therein. We then create a series expansion for the of vector transport outlined in \ref{sec:vector_transport}.
 
-In this subsection, we implicitly use Equation (4) from [\cite{shrivastava_2014}] and notation used therein.
-\begin{align*}
-    \tau\Delta\left(t_a,t_b\right)&=Q_S\exp\left(\begin{array}{cc}
+\textbf{We begin with the computation for parallel transport.} Let $n,k$ be fixed, and let $\left(\tilde{\mathcal{U}}_0,\mathcal{V}_0\tilde{\varphi}_0\right)$ be as in Section \ref{sec:grass_example}. We have that $\tilde{\varphi}_0\left(\mathbf{0}_{n-j,k}\right)=\left(\begin{array}{c|c}
+    I_{k,k} & \mathbf{0}_{k,n-k} \\
+     \hline
+    \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+\end{array}\right)$ and that $C\in\mathcal{V}$ corresponds to the tangent vector $\Delta_C=\left(\begin{array}{c|c}
+    \mathbf{0}_{k,k} & B^\top \\
+     \hline
+    -B & \mathbf{0}_{n-k,n_k}
+\end{array}\right)$. Further, at $\tilde{\varphi}_0\left(\mathbf{0}_{n-k,k}\right)$, it holds that $Q_S=I_n$. For scalar $t_b$, we denote the parallel transport of $t_b\Delta$ from $\tilde{\varphi}_0\left(\mathbf{0}_{n-k,k}\right)$ along $\Psi_{t_aA}$ by
+\begin{equation}\label{eqn:first_tau}
+    \tau\Delta\left(t_a,t_b\right)=Q_S\exp\left(\begin{array}{c|c}
         \mathbf{0}_{k,k} & t_aA^\top \\
+        \hline
         -t_aA & \mathbf{0}_{n-k,n-k}
-    \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right)
-\end{align*}
-Substituting $I_n$ for $Q_S$,
+    \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right).
+\end{equation}
+Substituting $I_n$ for $Q_S$, we get the following series of deductions.
 \begin{align*}
-    \tau\Delta\left(t_a,t_b\right)&=t_b\exp\left[t_a\left(\begin{array}{cc}
+    \tau\Delta\left(t_a,t_b\right)&=t_b\exp\left[t_a\left(\begin{array}{c|c}
         \mathbf{0}_{k,k} & A^\top \\
+        \hline
         -A & \mathbf{0}_{n-k,n-k}
     \end{array}\right)\right]\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
-    &=t_b\left(I_n+t_a\Bigg(\begin{array}{cc}
+    &=t_b\left(I_n+t_a\Bigg(\begin{array}{c|c}
         \mathbf{0}_{k,k} & A^\top \\
+        \hline
         -A & \mathbf{0}_{n-k,n-k}
-    \end{array}\right)+\frac{1}{2}t_a^2\left(\begin{array}{cc}
+    \end{array}\right)+\frac{1}{2}t_a^2\left(\begin{array}{c|c}
         -A^\top A & \mathbf{0}_{k,n-k} \\
+        \hline
         \mathbf{0}_{n-k,k} & -AA^\top
     \end{array}\right) \\
-    &\hspace{1cm}+\sum_{j=2}^\infty\frac{1}{j!}\left(\begin{array}{cc}
+    &\hspace{1cm}+\sum_{j=2}^\infty\frac{1}{j!}\left(\begin{array}{c|c}
         \mathbf{0}_{k,k} & A^\top \\
+        \hline
         -A & \mathbf{0}_{n-k,n-k}
     \end{array}\right)^j\Bigg)\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
-    &=t_b\left(\left(\frac{\mathbf{0}_{k,k}}{B}\right)+t_a\left(\frac{A^\top B}{\mathbf{0}_{n-k,k}}\right)-\frac{1}{2}t_a^2\left(\frac{\mathbf{0}_{k,k}}{AA^\top B}\right)\right)+O(t_a^2t_b)
+    &=t_b\left(\left(\frac{\mathbf{0}_{k,k}}{B}\right)+t_a\left(\frac{A^\top B}{\mathbf{0}_{n-k,k}}\right)-\frac{1}{2}t_a^2\left(\frac{\mathbf{0}_{k,k}}{AA^\top B}\right)\right)+O(t_a^3t_b)
 \end{align*}
 
-Now the other thing!
-\begin{equation}
-    S=\left(\frac{\sqrt{\left(I_k+A^\top A\right)^{-1}}}{A\sqrt{\left(I_k+A^\top A\right)^{-1}}}\right),\hspace{2cm}S_\perp=\left(\frac{-A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}{\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}\right)
-\end{equation}
+\textbf{We now show that the vector transport outlined in Section \ref{sec:vector_transport}} of the tangent vector $t_bB\in\mathcal{V}$ along the path
 \begin{align*}
-    \tau\Delta\left(t_a,t_b\right)&=Q_S\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right) \\
+    \gamma:[0,1]&\to\mathcal{V} \\
+    t_a&\mapsto t_aA
+\end{align*}
+agrees with the parallel transport up to terms of order $O(t_a^3t_b)$.  We begin by observing that, at $\tilde{\varphi}_0\left(t_aA\right)$, the matrices $S$ and $S_\perp$ are given by
+\begin{equation}\label{eqn:esses}
+    S=\left(\frac{\sqrt{\left(I_k+A^\top A\right)^{-1}}}{A\sqrt{\left(I_k+A^\top A\right)^{-1}}}\right),\hspace{2cm}S_\perp=\left(\frac{-A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}{\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}\right).
+\end{equation}
+The vector transport of $t_bB$ along $\gamma$ encodes the tangent vector $\tilde{\tau}\Delta\left(t_a,t_b\right)$ given by
+\begin{align*}
+    \tilde{\tau}\Delta\left(t_a,t_b\right)&=Q_S\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right) \\
     &=t_b\left(\begin{array}{c|c}
-        \sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & -t_aA^\top\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}} \\
+        \sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & t_aA^\top\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}} \\
         \hline
-        t_aA\sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}
-    \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right) \\
-    &=\left(\frac{-t_aA^\top}{I_{n-k}}\right)\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}B
+        -t_aA\sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}
+    \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
+    &=t_b\left(\frac{t_aA^\top}{I_{n-k}}\right)\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}B.
 \end{align*}
 We recall the series
 \begin{equation}
     \frac{1}{\sqrt{1-z}}=\sum_{j=0}^\infty (-1)^j\binom{-1/2}{j}z^j.
 \end{equation}
+For matrices $X$ of sufficiently small Frobenius norm, this gives us the series expansion
 \begin{equation}
-    X^{-1/2}=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I-X\right)^j
+    X^{-1/2}=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I-X\right)^j.
 \end{equation}
+It therefore holds that
 \begin{align*}
     \left(I_{n-k}+t_a^2AA^\top\right)^{-1/2}&=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I_{n-k}-I_{n-k}-t_a^2AA^\top\right)^j \\
-    &=\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j
+    &=\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j.
 \end{align*}
+Plugging this into our expression for $\tilde{tau}\Delta\left(t_a,t_b\right)$ above, we get the following series of deductions that completes the proof.
 \begin{align*}
-    \tau\Delta\left(t_a,t_b\right)&=t_b\left(\frac{-t_aA^\top}{I_{n-k}}\right)\left(\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j\right)B \\
-    &=
+    \tilde{\tau}\Delta\left(t_a,t_b\right)&=t_b\left(\frac{t_aA^\top}{I_{n-k}}\right)\left(\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j\right)B \\
+    &=t_b\left(\left(\frac{\mathbf{0}_{k,k}}{B}\right)+t_a\left(\frac{A^\top B}{\mathbf{0}_{n-k,k}}\right)-\frac{1}{2}t_a^2\left(\frac{\mathbf{0}_{k,k}}{AA^\top B}\right)\right)+O(t_a^3t_b)
 \end{align*}
 
 \subsection{Miscellaneous Grassmann computations}
