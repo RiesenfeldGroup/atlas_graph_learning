@@ -1,3 +1,5 @@
+from time import time
+
 import warnings
 import itertools as it
 import numpy as np
@@ -59,12 +61,18 @@ class BlockwiseIndicesDict:
 
 
 def QA_from_A(A):
+	"""
 	ATA = A.T @ A
 	AAT = A @ A.T
 	Lam_ATA, V_ATA = np.linalg.eigh(ATA)
 	Lam_AAT, V_AAT = np.linalg.eigh(AAT)
 	rt_inv_I_ATA = V_ATA @ np.diag((1+Lam_ATA)**(-1/2)) @ V_ATA.T
 	rt_inv_I_AAT = V_AAT @ np.diag((1+Lam_AAT)**(-1/2)) @ V_AAT.T
+	"""
+	V_AAT, rt_Lam, V_ATA = np.linalg.svd(A, full_matrices=False)
+	Lam = rt_Lam**2
+	rt_inv_I_ATA = V_ATA @ np.diag((1+Lam)**(-1/2)) @ V_ATA.T
+	rt_inv_I_AAT = V_AAT @ np.diag((1+Lam)**(-1/2)) @ V_AAT.T
 	return np.block([[rt_inv_I_ATA, -A.T @ rt_inv_I_AAT],
 				[A @ rt_inv_I_ATA, rt_inv_I_AAT]])
 
@@ -382,53 +390,13 @@ class PseudoGiFEE_atlas:
 		self.trans = trans
 		self.Qa = np.eye(self.n)
 		self.QaT_u = self.Qa.T[self.chart, :]
+		self.QaT_u_inv = self.QaT_u.T.copy()
 		conj = self.atlas_graph.conjugate_tuples[self.chart]
 		self.QaT_l = self.Qa.T[conj, :]
 		self.beacon = True
 
+	#@profile
 	def observe_and_update(self, X):
-		# Get block corresponding to indices in current chart
-		Xu = X[self.chart, :]
-		# Get block corresponding to chart coordinates post
-		# Gaussian elimination
-		conj = self.atlas_graph.conjugate_tuples[self.chart]
-		Xl = X[conj, :]
-		# Get coordinates of observed point
-		Xu_inv = np.linalg.inv(Xu)
-		Xl_adj = Xl @ Xu_inv
-		# Get chart-distance between observed point and current
-		#dist = np.linalg.norm(self.U - Xl_adj)
-		# Update coordinate of current point
-		### Compute omega
-		omega = 1/(self.n_obs + 1)
-		### update with Euclidean retraction
-		self.U += omega*(Xl_adj - self.U)
-		"""
-		diff = Xl_adj - self.U
-		if np.any(np.abs(diff) >= 2):
-			self.U += omega*np.tan(Xl_adj - self.U)
-		else:
-			self.U += omega*diff
-		"""
-		### change chart if necessary
-		if np.any(np.abs(self.U) >= 1):
-			#if np.any(np.abs(self.U) >= 2):
-			spanner = self.atlas_graph.chart_coords_to_spanning_matrix(self.U, self.chart)
-			cand_U, cand_chart = self.atlas_graph.ingest_spanning_matrix(spanner)
-			if cand_chart != self.chart:
-				red_herring()
-			self.U = cand_U
-			self.chart = cand_chart
-		# Increment number of observations
-		self.n_obs += 1
-
-	def observe_and_update_temp(self, X):
-		"""
-		X_prime = self.Qa.T @ X
-
-		Xu = X_prime[self.chart, :]
-		conj = self.atlas_graph.conjugate_tuples[self.chart]
-		Xl = X_prime[conj, :]
 		"""
 		Xu = self.QaT_u @ X
 		Xl = self.QaT_l @ X
@@ -436,10 +404,32 @@ class PseudoGiFEE_atlas:
 		Xu_inv = np.linalg.inv(Xu)
 		Xl_adj = Xl @ Xu_inv
 
+		#start = time()
+		Q_X, _ = np.linalg.qr(X)
+		#print(str(time() - start))
+
+		#start = time()
+		Xl_adj_mid = Q_X @ Q_X.T
+		#print(str(time() - start))
+
+		#start = time()
+		Xl_adj_left = self.QaT_l @ Xl_adj_mid
+		#print(str(time() - start))
+
+		#start = time()
+		Xl_adj = Xl_adj_left @ self.QaT_u_inv
+		#print(str(time() - start))
+		"""
+		Q_X, _ = np.linalg.qr(X)
+		Xl_adj_left = self.QaT_l @ Q_X
+		Xl_adj_right = Q_X.T @ self.QaT_u_inv
+		Xl_adj = Xl_adj_left @ Xl_adj_right
+
 		omega = 1/(self.n_obs + 1)
 
 		self.U += omega*(Xl_adj - self.U)
 
+		#print("\n")
 		### change chart if necessary
 		if np.any(np.abs(self.U) >= 1):
 			spanner_pre = self.atlas_graph.chart_coords_to_spanning_matrix(self.U, self.chart)
@@ -451,6 +441,7 @@ class PseudoGiFEE_atlas:
 			self.U = np.zeros((self.n - self.k, self.k))
 			self.chart = cand_chart
 			self.QaT_u = self.Qa.T[self.chart, :]
+			self.QaT_u_inv = np.linalg.pinv(self.QaT_u)
 			conj = self.atlas_graph.conjugate_tuples[self.chart]
 			self.QaT_l = self.Qa.T[conj, :]
 			self.beacon = True
