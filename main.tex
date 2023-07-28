@@ -293,39 +293,39 @@ as shown in Claim \ref{clm:Q_A}.
 %What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? If $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
 
 \subsection{Accelerated online subspace learning on the Grassmann manifold}\label{sec:grass_experiment}
-\textbf{In this section, we compare run-time performance of an adapted version of the Grassmann inductive Fr\'echet expectation estimator (GIFEE) algorithm from [\cite{chakraborty_gifme}] on our atlas graph representation of $\mathbf{Gr}_{n,k}$ to state-of-the-art online subspace learning techniques on $\mathbf{Gr}_{n,k}$.} 
+\textbf{In this section, we compare run-time performance of an adapted version of the Grassmann inductive Fr\'echet expectation estimator (GiFEE) algorithm from [\cite{chakraborty_gifme}] on our atlas graph representation of $\mathbf{Gr}_{n,k}$ to state-of-the-art online subspace learning techniques on $\mathbf{Gr}_{n,k}$.} Specifically, we sample points from the distribution $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ (see Appendix \ref{sec:geodesic_power_distribution}) and compare accuracy and run-time across implementations estimating 1) the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and 2) the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 0cm}]{graphics/grass_tables/1000-10-2-opca.png}
-    \caption{\footnotesize Caption}
-    \label{fig:atable_small_nk}
+    \caption{\footnotesize Comparing run-times of different variants of online subspace learning of the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ for $n\leq1000$, $k\leq10$ and $p=2$.}
+    \label{fig:table_small_nk}
 \end{figure}
+
+\textbf{The purpose of this experiment is to compare the run-time of first-order updates on an atlas graph representation of $\mathbf{Gr}_{n,k}$ against first-order updates of other Grassmann representation frameworks.} Specifics of the atlas graph construction (ATLAS) of $\mathbf{Gr}_{n,k}$ pertinent to our experiments are described in Appendix \ref{sec:frechet_mean_estimation_methods}. The Grassmann representation frameworks we compare against are 1) that outlined for the GiFEE algorithm in [\cite{chakraborty_gifme}]; 2) the Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the exponential map implementation for first-order updates (MANOPT); and 3) The Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the built-in retraction implementation. Alongside these, we compare an implementation of online PCA (oPCA) outlined in [\cite{liang_2022}] based on Oja's rule. oPCA is not built on a Grassmann representation framework, and is therefore not relevant to the general notion of accelerated first-order methods on the Grassmann manifold; however, we include it for the sake of completeness. Run-times are showed in Figures \ref{fig:table_small_nk} and \ref{fig:table_high_nk}, with Figure \ref{fig:table_small_nk} depicting run-times for smaller values of $n$ and $k$ and \ref{fig:table_high_nk} depicting run=times for larger values. Accuracies of population and empirical Fr\'echet mean estimates are depicted in Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error}, respectively.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 0cm}]{graphics/grass_tables/5000-300-2-opca.png}
-    \caption{\footnotesize Caption}
+    \caption{\footnotesize Comparing run-times of different variants of online subspace learning of the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for $n=5000$ and $p=2$, with emphasis on run-time as a function of $k$. MANOPT and GiFEE are excluded due to their run-times being prohibitively long.}
     \label{fig:table_high_nk}
 \end{figure}
 
-\iffalse
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\columnwidth, trim={9cm, 3cm, 9cm, 3cm}]{grassmann_graphics_nuevo/time.png} \\
-    \includegraphics[width=\columnwidth, trim={0, 1.5cm, 0, 1.5cm}]{grassmann_graphics_nuevo/legend.png}
-    \caption{\footnotesize Distances from online Fr\'echet mean approximates to the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ as a function of time \hinote{(SPECIFY $\mathcal{X}$)}. Values of $\delta$ and $t$ for each combination of $n,k,p$ are given in Figures \ref{fig:delta_table} and \ref{fig:time_table}, respectively.}
-    \label{fig:grass_time}
+    \includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations.png} \\
+    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
+    \caption{\footnotesize Accuracies (measured in Grassmann distance; see [\cite{neretin}]) of estimates of the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ for various online subspace learning implementations, as a function of number of samples. Values of $\delta$ are given in Figure \ref{fig:delta_table}.}
+    \label{fig:population_frechet_error}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\columnwidth, trim={9cm, 3cm, 9cm, 3cm}]{grassmann_graphics_nuevo/it_time.png} \\
-    \includegraphics[width=0.95\columnwidth, trim={0, 1.5cm, 0, 1.5cm}]{grassmann_graphics_nuevo/legend.png}
-    \caption{\footnotesize Distances from online Fr\'echet mean approximates to the empirical Fr\'echet mean of online samples from $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ as a function of time \hinote{(SPECIFY $\mathcal{X}$)}. Values of $\delta$ and $t$ for each combination of $n,k,p$ are given in Figures \ref{fig:delta_table_empirical} and \ref{fig:time_table_empirical}, respectively.}
-    \label{fig:grass_it_time}
+    \includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations_empirical.png} \\
+    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
+    \caption{\footnotesize Accuracies (measured in Grassmann distance; see [\cite{neretin}]) of estimates of the empirical Fr\'echet means of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for various online subspace learning implementations, as a function of number of samples. Values of $\delta$ are given in Figure \ref{fig:delta_table_empirical}.}
+    \label{fig:empirical_frechet_error}
 \end{figure}
-\fi
 
 %\subsection{Special Case: Manifolds Smoothly Embedded into Euclidean Space}\label{sec:smoothlyembedded}
 \subsection{Learning atlas graph representations of manifolds embedded into Euclidean space}\label{sec:smoothlyembedded}
@@ -439,7 +439,7 @@ $$\tv_t=(1-t)\tv_0+t\tv_1,\hspace{2cm}\dot{\tv}=\tv_1-\tv_0.$$
 A closed form for this is given in Appendix \ref{app:naive_app_dist}.
 
 \subsubsection{Learning transition boundaries from ambient SVM}\label{sec:chart_boundaries}
-For each chart $\mathcal{V}$, we can use a soft-margin SVM (with kernel as described in Section \ref{sec:kernel_trick}) to separate points ``belonging'' to $\mathcal{V}$ from those belonging to other charts (to say that a point $\vec{x}_i$ ``belongs'' to $\mathcal{V}$, we mean that the the probability of $\vec{x}_i$ being generated by $\mathcal{V}$ is greater than the probability of it being generated by any other coordinate chart). The separating hyperplane in the SVM's feature space will reduce to the zero-locus of a quadric in the original, ambient space. By Lemma \ref{lem:quad_linear_vanish}, we can assume\footnote{This assumption requires us to translate ambient coordinates; however, this translation can be absorbed into the constant $\vec{c}$ in Equation (\ref{eqn:local_quadratic_approx}).} that this quadric takes the form $\vec{x}^\top A\vec{x}+c$ for some symmetric matrix $A$ and constant $c$. Per Equation (\ref{eqn:quad_form_general}): within the coordinate chart $\mathcal{V}$, the relationship between tangential coordinates $\tv$ and ambient coordinates $\vec{x}$ is approximated by the equation
+For each chart $\mathcal{V}$, we can use a soft-margin SVM (with kernel as described in Section \ref{sec:kernel_trick}) to separate points ``belonging'' to $\mathcal{V}$ from those belonging to other charts (to say that a point $\vec{x}_i$ ``belongs'' to $\mathcal{V}$, we mean that the the probability of $\vec{x}_i$ being generated by $\mathcal{V}$ is greater than the probability of it being generated by any other coordinate chart). The separating hyperplane in the SVM's feature space will reduce to the zero-locus of a quadric in the original, ambient space. By Lemma \ref{lem:quad_linear_vanish}, we can assume\footnote{This assumption requires us to translate ambient coordinates; however, this translation can be absorbed into the constant $\vec{c}$ in Equation (\ref{eqn:local_quadratic_approx}).} that this quadric takes the form $\vec{x}^\top A\vec{x}+c$ for some symmetric matrix $A$ and constant $c$. Per Equation (\ref{eqn:quad_form_general}): within the coordinate chart $\mathcal{V}$, the relationship between tangential coordinates $\tv$ and ambient coordinates $\vec{x}$ is approximated by the equation \hinote{(check that this agrees with the quadratic coefficient in main sections)}
 \begin{equation}\label{eqn:local_quadratic_approx}
     \vec{x}=M\left[H\left(\tv\otimes\tv\right)+\vec{h}\right]+L\tv+\vec{c}.
 \end{equation}
@@ -606,26 +606,29 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
     \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1600.png}
     \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1800.png}
     \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_2000.png}
-    \caption{\footnotesize Caption}
+    \caption{\footnotesize The paths on the Carlsson manifold traversed by simultaneously integrating 1) our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of convex patches; 2) the same ODE for the class of concave patches; and 3) the Riemannian principal boundary ODE, shown in polar coordinates.}
     \label{fig:gradual_path}
 \end{figure}
 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
-    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of positive patches. Middle: the path similarly traversed for the class of negative patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
+    \includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
+    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of convex patches. Middle: the path similarly traversed for the class of concave patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
     \label{fig:actual_path}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
 %    1. How do these results relate to the objectives outlined in the Introduction?
-The objective outlined in the introduction is to create a universal manifold representation scheme that allows for a) the acceleration of first-order methods in comparison to exponential map implementations, and b) the application of Riemannian optimization/learning techniques to manifolds heretofore untouched. We demonstrate a) in our accelerated performance on the Grassmann manifolds in comparison to both MANOPT and GiFEE. We demonstrate b) in that we are able to perform the RPB (which requires both exponential map and parallel transport primitives) on a manifold which does not have a numerical representation for Riemannian optimization (like MANOPT); further, we constructed the representation in a way that is generalizable in principle to any manifold observed as point cloud samples.
+\textbf{The objective outlined in the introduction is to create a universal manifold representation scheme that allows for a) the acceleration of first-order methods in comparison to exponential map implementations, and b) the application of Riemannian optimization/learning techniques to manifolds heretofore untouched.} We demonstrate a) in our accelerated performance on the Grassmann manifolds in comparison to MANOPT, MANOPT-RET and GiFEE. We demonstrate b) in that we are able to perform the RPB (which requires both exponential map and parallel transport primitives) on Carlsson's space of natural image pages, which does not have known, closed-form representations for Riemannian optimization (like MANOPT). Further, we constructed this representation of the natural image patches in a way that is generalizable to any manifold observed as point cloud samples.
 
 %    2. Do the data support your hypothesis?
-%        ◦ See previous
+
+
 %    3. Are your results consistent with what other investigators have reported?
-We have the opportunity here to give credit where credit is due to both MANOPT and GiFEE. The reasons for our outspeeding make sense; GiFEE requires the most advanced matrix operations per iteration, MANOPT-vanilla requires slightly less, MANOPT-ret even fewer (these all need to be qualified explicitly, together with per-iteration complexities). This can be compared, of course, to the (small) matrix inversion, followed by matrix multiplication, in the case of atlas graph updates.
+\hinote{We have the opportunity here to give credit where credit is due to both MANOPT and GiFEE. The reasons for our outspeeding make sense; GiFEE requires the most advanced matrix operations per iteration, MANOPT-vanilla requires slightly less, MANOPT-ret even fewer (these all need to be qualified explicitly, together with per-iteration complexities). This can be compared, of course, to the (small) matrix inversion, followed by matrix multiplication, in the case of atlas graph updates.}
+
+
 
 %    4. Discuss weaknesses and discrepancies.
 The “amortized” discrepancies are covered by that mentioned in the previous. With respect to “O(1)” discrepancy: it is clear that, in the initial iterations, the atlas graph approach takes obnoxiously longer that the other implementations due to the amount of time needed to change coordinate charts. For our atlas graph representation of the Grassmann manifold, these coordinate chart changes are grossly expensive, requiring matrix inversions, matrix square-roots, and the like. Yet, due to the fact that both population and empirical Frechet means converge with respect to iterations, and due to the fact that the Grassmann manifolds are all compact, we have that the number of coordinate chart changes is always few (in our cases, just once).
@@ -670,13 +673,13 @@ First application of RPB (and therefore, any Riemannian optimization/learning ro
 
 One of the motivating features of atlas graph representations is that their construction immediately provides an easy-to-compute retraction on the manifold being represented. In the case of Riemannian manifolds wherein geodesics are difficult to compute, approximating the exponential map with a retraction that looks like affine updates within coordinate charts is advantageous from a runtime perspective, assuming the retraction approximates the exponential map sufficiently well\footnote{The degree and kind of ``closeness'' necessary between the exponential map and retractions is discussed at length for many stochastic Riemannian optimization algorithms in \cite{hosseini_and_sra}}. To belabor this point: In this subsection, we demonstrate accelerated convergence of an online Riemannian optimization algorithm on $\mathbf{Gr}_{n,k}$ via atlas graph representation as compared to Pymanopt representation. In \cite{chakraborty_gifme}, the Grassmann inductive Fre\'echet expectation estimator (GiFEE) algorithm is presented as a means of online subspace learning on the Grassmann manifold.
 
-\subsection{Online Fr\'echet mean estimation on the Grassmann manifold}
+\subsection{Online Fr\'echet mean estimation on the Grassmann manifold}\label{sec:frechet_mean_estimation_methods}
 {\color{red}WRITE THIS.}
 
 \subsubsection{atlas graph representation of the (n,k)-Grassmann manifold}
 For a given chart, the charts adjacent are determined by the coordinate permutations described in Section \ref{sec:grass_example}, one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (see Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\frac{\pi}{4}$, the transition map is invoked. Transition maps are as given in Expression (\ref{eqn:grass_trans_map}).
 
-\subsubsection{Non-uniform sampling of the Grassmann manifold by geodesic power scaling}\label{geodesic_power_distribution}
+\subsubsection{Non-uniform sampling of the Grassmann manifold by geodesic power scaling}\label{sec:geodesic_power_distribution}
 For the Grassmann experiments, points for online sampling were generated by sampling randomly from the Grassmann manifold. Given the purpose of the online implementations is to maintain an online estimator of the Fr\'echet mean, it is necessary to generate points from a distribution with well defined Fr\'echet mean, such as the uniform measure on balls of a fixed radius on the Grassmannian. However, the authors found sampling from Grassmann balls to be difficult in practice and instead generated random samplings using a method they call \textit{geodesic power scaling}, described below. \\
 
 Fix $p>1$ and $\mathcal{X}\in\mathbf{Gr}_{n,k}$. Points are sampled from the \textit{geodesic power distribution} $\mathbf{GPD}(\mathcal{X}, p)$ as follows:
@@ -711,29 +714,15 @@ To the authors' knowledge, there is no known algorithm for computing the Fr\'ech
 \begin{figure}[H]
     \centering
     \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/delta_table.png}
-    \caption{\footnotesize Caption}
+    \caption{\footnotesize Values of $\delta$ used as extents of $y$-axes in Figure \ref{fig:population_frechet_error}.}
     \label{fig:delta_table}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/time_table.png}
-    \caption{\footnotesize Caption}
-    \label{fig:time_table}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
     \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/delta_table_empirical.png}
-    \caption{\footnotesize Caption}
+    \caption{\footnotesize Values of $\delta$ used as extents of $y$-axes in Figure \ref{fig:empirical_frechet_error}.}
     \label{fig:delta_table_empirical}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/time_table_empirical.png}
-    \caption{\footnotesize Caption}
-    \label{fig:time_table_empirical}
 \end{figure}
 
 \subsection{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
