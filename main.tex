@@ -108,7 +108,7 @@ Often, these routines are intuitive adaptations of Euclidean routines based on f
 
 \textbf{What is lacking in applied Riemannian geometry is a scheme for implementing/approximating differential-geometric primitives for general manifolds, including those with closed forms as the locus of some equation (e.g., $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$) as well as those learned from point clouds without definitive algebraic structure.} In this paper, we present the ``atlas graph'' representation scheme. By construction, it is effectively universal in the breadth of Riemannian geometries it can encode. Further, while being able to approximate any Riemannian geometry up to arbitrary precision, it is constructed such that differential-geometric primitives can be easily, quickly, and closely approximated for first-order methods.
 
-\textbf{In this paper,} we present a formal mathematical construction of atlas graphs in Section \ref{sec:preliminaries}. In Section ({\color{red}ADD SECTION HANDLE}), we derive approximants of differential-geometric primitives in terms of the atlas graph for the purpose of general, black-box implementation for computing differential-geometric primitives. We demonstrate the ability of the atlas graph approach to match (in terms of accuracy) and exceed (in terms of runtime) state-of-the-art methods for online Grassmann learning on $\mathbf{Gr}_{n,k}$ in Section ({\color{red}ADD SECTION HANDLE}), while in Section ({\color{red}ADD SECTION HANDLE}) we show how the atlas graph approach makes the Riemannian principal boundary (RPB) algorithm from [\cite{yao_2020}] implementable for a piecewise-quadratic approximation of the Carlsson manifold, implicating the accessibility of a vast many Riemannian algorithms to atlas graphs constructed from point clouds.
+\textbf{In addition to the atlas graph construction, the goals of this paper are as follows: 1) to demonstrate run-time advantage for first-order Riemannian optimization techniques against state-of-the-art manifold learning representation schemes; 2) to demonstrate the ability of atlas graphs to correctly recover the Riemannian geometry of manifolds observed as point clouds; and 3) to implement Riemannian optimization an machine learning tasks on a manifold without closed forms for differential-geometric primitives.} To contextualize the significance of these contributions, we discuss related work in Riemannian optimization, numerical differential geometry, manifold learning, and dimensionality reduction in Section \ref{sec:related_work}. We then give mathematical background necessary to construct an atlas graph before defining the atlas graph in Section \ref{sec:preliminaries}. We then present the main contributions of our research in Section \ref{sec:results}, whose relevance in light of preceding work and important problems is discussed in Section \ref{sec:discussion}.
 
 \section{Related Work}\label{sec:related_work}
 \textbf{This task of generalizing machine learning routines from Euclidean space to Riemannian manifolds is easier for some manifolds than for others.} Some manifolds, like $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$, have a well defined structure as the topological quotient of some matrix group by the orbit of a group action (see, e.g., \cite{artin,munkres,absil}). In such manifolds, Riemannian primitives like geodesic computation can be expressed entirely in terms of matrix operations (see, e.g., [\cite{weber,chakraborty_gifme}]). Otherwise, there exist constructions like vertical and horizontal bundles (see, e.g., [\cite{absil}]) or problem-specific reparametrizations (see, e.g., [\cite{boumal_2016,em_alt}]) which allow for accelerated computation of first-order updates.
@@ -189,13 +189,13 @@ as in [\cite{sritharan}]. Regression by least squares solves for $\mathbf{h}$ by
 \begin{equation}\label{eqn:quad_form_standard}
     \nv\approx\frac{1}{2}K_{\vec{c},r}\left(\tv\otimes\tv\right)+\vec{a}_{\vec{c},r},
 \end{equation}
-where $K_{\vec{c},r}$ is a matrix of quadratic coefficients and $\vec{a}_{\vec{c},r}$ is a vector of constants. Accordingly, points $\vec{x}$ in the ambient space obey the relationship
+where $K_{\vec{c},r}$ is a matrix of quadratic coefficients, $\vec{a}_{\vec{c},r}$ is a vector of constants, and ``$\otimes$'' is the Kronecker product. Accordingly, points $\vec{x}$ in the ambient space obey the relationship
 \begin{equation}\label{eqn:quad_form_general}
     \vec{x}\approx\frac{1}{2}M_{\vec{c},r}K_{\vec{c},r}\left(\tv\otimes\tv\right)+L_{\vec{c},r}\tv+\vec{x}_{\vec{c},r},
 \end{equation}
 where $\vec{x}_{\vec{c},r}=\vec{c}+\vec{a}_{\vec{c},r}$.
 
-\section{Results}
+\section{Results}\label{sec:results}
 \textbf{In this section, we share the mathematical, computational, and experimental contributions of our work.} This section is structured such that a mathematical or computational contribution immediately precedes the experimental result which it made possible. In Section \ref{sec:grass_example}, we present an atlas graph representation of the $(n,k)$-Grassmann manifold, which we use to outspeed state-of-the-art manifold learning representations of the Grassmann manifold for online subspace learning as shown in in Section \ref{sec:grass_experiment}. Similarly, in Section \ref{sec:smoothlyembedded}, we present a means of constructing an atlas graph representation of point cloud data using what we call ``approximate coordinate charts,'' which is used in Section \ref{sec:carlsson_example} to construct an atlas graph representation of Carlsson's space of natural image patches. Lastly, Section \ref{sec:primitives} shows how to approximate several differential-geometry primitives using the atlas graph construction. These primitives are used in Section \ref{sec:rpb} to create a separating boundary between convex and concave patches in the Carlsson natural image patches using the Riemannian principal boundary algorithm from [\cite{yao_2020}].
 
 \subsection{An atlas graph representation of the (n,k)-Grassmannian}\label{sec:grass_example}
@@ -293,7 +293,7 @@ as shown in Claim \ref{clm:Q_A}.
 %What does the map (\ref{fun:group_action}) look like when we think of $\mathbf{Gr}_{n,k}$ as the set of $k$-dimensional subspaces? If $\mathcal{Y}\in\mathbf{Gr}_{n,k}$ is the columnspan of $Y\in\mathbb{R}^{n\times k}$, then $f_Q(\mathcal{Y})$ is the columnspan of $Y^\prime:=QY$, which we refer to as $\mathcal{Y}^\prime$. If we decompose $Y^\prime$ as the block matrix $Y^\prime=\left(\frac{Y^\prime_1}{Y^\prime_2}\right)$, where $Y^\prime_1$ is in $\mathbb{R}^{k\times k}$, and $Y^\prime_1$ is invertible, then $\mathcal{Y}^\prime$ is in the image of $\varphi_0$, as the columnspan of $Y^\prime$ equals the columnspan of $Y^\prime\left(Y^\prime_1\right)^{-1}$.
 
 \subsection{Accelerated online subspace learning on the Grassmann manifold}\label{sec:grass_experiment}
-\textbf{In this section, we compare run-time performance of an adapted version of the Grassmann inductive Fr\'echet expectation estimator (GiFEE) algorithm from [\cite{chakraborty_gifme}] on our atlas graph representation of $\mathbf{Gr}_{n,k}$ to state-of-the-art online subspace learning techniques on $\mathbf{Gr}_{n,k}$.} Specifically, we sample points from the distribution $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ (see Appendix \ref{sec:geodesic_power_distribution}) and compare accuracy and run-time across implementations estimating 1) the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and 2) the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$.
+\textbf{In this section, we compare run-time performance of an adapted version of the Grassmann inductive Fr\'echet expectation estimator (GiFEE) algorithm from [\cite{chakraborty_gifme}] on our atlas graph representation of $\mathbf{Gr}_{n,k}$ to state-of-the-art online subspace learning techniques on $\mathbf{Gr}_{n,k}$.} Specifically, we sample points from the distribution $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ (see Appendix \ref{sec:geodesic_power_distribution}) and compare accuracy and run-time across implementations estimating 1) the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and 2) the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$\footnote{We do not specify $\mathcal{X}\in\mathbf{Gr}_{n,k}$, as our experimental results were virtually identical for all choices of $\mathcal{X}$. Value for $\mathcal{X}$ used in experiments can be deduced from the random seeds used in the repository for the project.}.
 
 \begin{figure}[H]
     \centering
@@ -302,7 +302,7 @@ as shown in Claim \ref{clm:Q_A}.
     \label{fig:table_small_nk}
 \end{figure}
 
-\textbf{The purpose of this experiment is to compare the run-time of first-order updates on an atlas graph representation of $\mathbf{Gr}_{n,k}$ against first-order updates of other Grassmann representation frameworks.} Specifics of the atlas graph construction (ATLAS) of $\mathbf{Gr}_{n,k}$ pertinent to our experiments are described in Appendix \ref{sec:frechet_mean_estimation_methods}. The Grassmann representation frameworks we compare against are 1) that outlined for the GiFEE algorithm in [\cite{chakraborty_gifme}]; 2) the Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the exponential map implementation for first-order updates (MANOPT); and 3) The Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the built-in retraction implementation. Alongside these, we compare an implementation of online PCA (oPCA) outlined in [\cite{liang_2022}] based on Oja's rule. oPCA is not built on a Grassmann representation framework, and is therefore not relevant to the general notion of accelerated first-order methods on the Grassmann manifold; however, we include it for the sake of completeness. Run-times are showed in Figures \ref{fig:table_small_nk} and \ref{fig:table_high_nk}, with Figure \ref{fig:table_small_nk} depicting run-times for smaller values of $n$ and $k$ and \ref{fig:table_high_nk} depicting run=times for larger values. Accuracies of population and empirical Fr\'echet mean estimates are depicted in Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error}, respectively.
+\textbf{The purpose of this experiment is to compare the run-time of first-order updates on an atlas graph representation of $\mathbf{Gr}_{n,k}$ against first-order updates of other Grassmann representation frameworks.} Specifics of the atlas graph construction (ATLAS) of $\mathbf{Gr}_{n,k}$ pertinent to our experiments are described in Appendix \ref{sec:frechet_mean_estimation_methods}. The Grassmann representation frameworks we compare against are 1) that outlined for the GiFEE algorithm in [\cite{chakraborty_gifme}]; 2) the Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the exponential map implementation for first-order updates (MANOPT); and 3) The Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the built-in retraction implementation. Alongside these, we compare an implementation of online PCA (oPCA) outlined in [\cite{liang_2022}] based on Oja's rule. oPCA is not built on a Grassmann representation framework, and is therefore not relevant to the general notion of accelerated first-order methods on the Grassmann manifold; however, we include it for the sake of completeness. Run-times are showed in Figures \ref{fig:table_small_nk} and \ref{fig:table_high_nk}, with Figure \ref{fig:table_small_nk} depicting run-times for smaller values of $n$ and $k$ and \ref{fig:table_high_nk} depicting run-times for larger values. Accuracies of population and empirical Fr\'echet mean estimates are depicted in Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error}, respectively.
 
 \begin{figure}[H]
     \centering
@@ -345,7 +345,7 @@ as shown in Claim \ref{clm:Q_A}.
     \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_0.png}$\xrightarrow[\text{as}]{\text{observed}}$
     \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_1.png}$\xrightarrow[\text{by}]{\text{approximated}}$
     \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_2.png}
-    \caption{\footnotesize Caption}
+    \caption{\footnotesize A schematic for learning manifold structure from point cloud data using atlas graphs. The Riemannian geometry of a manifold might not be able to be observed directly; however, its geometry can be learned from point clouds sampled from the manifold. An atlas graph can then be learned from this point cloud to recover the geometry of the underlying manifold. Because the manifold exists, any dimensionality reduction technique used on data generated from the manifold should respect the manifold's geometry without artificially inducing or removing features.}
     \label{fig:three_subplots}
 \end{figure}
 
@@ -393,7 +393,7 @@ Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K
     \label{fig:carlsson_atlas graph}
 \end{figure}
 
-Using this notion of an approximate atlas graph, we construct an atlas graph representation of the Carlsson natural image patches according to Algorithm \ref{alg:carlsson_atlas graph}.
+Using this notion of an approximate atlas graph, we construct an atlas graph representation of the Carlsson natural image patches according to Algorithm \ref{alg:carlsson_atlas graph}. This atlas graph approximation is used in Section \ref{sec:rpb} to implement a Riemannian generalization of SVM to Carlsson's natural image patches. Further, we are able to use this atlas graph to recover the homology of the natural image patches computed by Carlsson (see Appendix \ref{sec:persistent_homology}) [\cite{carlsson}].
 
 \begin{algorithm}[H]
     \caption{\footnotesize Create atlas graph approximation of Carlsson's natural image patches}\label{alg:carlsson_atlas graph}
@@ -439,17 +439,17 @@ $$\tv_t=(1-t)\tv_0+t\tv_1,\hspace{2cm}\dot{\tv}=\tv_1-\tv_0.$$
 A closed form for this is given in Appendix \ref{app:naive_app_dist}.
 
 \subsubsection{Learning transition boundaries from ambient SVM}\label{sec:chart_boundaries}
-For each chart $\mathcal{V}$, we can use a soft-margin SVM (with kernel as described in Section \ref{sec:kernel_trick}) to separate points ``belonging'' to $\mathcal{V}$ from those belonging to other charts (to say that a point $\vec{x}_i$ ``belongs'' to $\mathcal{V}$, we mean that the the probability of $\vec{x}_i$ being generated by $\mathcal{V}$ is greater than the probability of it being generated by any other coordinate chart). The separating hyperplane in the SVM's feature space will reduce to the zero-locus of a quadric in the original, ambient space. By Lemma \ref{lem:quad_linear_vanish}, we can assume\footnote{This assumption requires us to translate ambient coordinates; however, this translation can be absorbed into the constant $\vec{c}$ in Equation (\ref{eqn:local_quadratic_approx}).} that this quadric takes the form $\vec{x}^\top A\vec{x}+c$ for some symmetric matrix $A$ and constant $c$. Per Equation (\ref{eqn:quad_form_general}): within the coordinate chart $\mathcal{V}$, the relationship between tangential coordinates $\tv$ and ambient coordinates $\vec{x}$ is approximated by the equation \hinote{(check that this agrees with the quadratic coefficient in main sections)}
+For each chart $\mathcal{V}$, we can use a soft-margin SVM (with kernel as described in Section \ref{sec:kernel_trick}) to separate points ``belonging'' to $\mathcal{V}$ from those belonging to other charts (to say that a point $\vec{x}_i$ ``belongs'' to $\mathcal{V}$, we mean that the the probability of $\vec{x}_i$ being generated by $\mathcal{V}$ is greater than the probability of it being generated by any other coordinate chart). The separating hyperplane in the SVM's feature space will reduce to the zero-locus of a quadric in the original, ambient space. By Lemma \ref{lem:quad_linear_vanish}, we can assume\footnote{This assumption requires us to translate ambient coordinates; however, this translation can be absorbed into the constant $\vec{c}$ in Equation (\ref{eqn:local_quadratic_approx}).} that this quadric takes the form $\vec{x}^\top A\vec{x}+c$ for some symmetric matrix $A$ and constant $c$. Per Equation (\ref{eqn:quad_form_general}): within the coordinate chart $\mathcal{V}$, the relationship between tangential coordinates $\tv$ and ambient coordinates $\vec{x}$ is approximated by the equation
 \begin{equation}\label{eqn:local_quadratic_approx}
-    \vec{x}=M\left[H\left(\tv\otimes\tv\right)+\vec{h}\right]+L\tv+\vec{c}.
+    \vec{x}=\frac{1}{2}M\left[H\left(\tv\otimes\tv\right)+\vec{h}\right]+L\tv+\vec{c}.
 \end{equation}
 Substituting Equation (\ref{eqn:local_quadratic_approx}) into the quadric $\vec{x}^\top A\vec{x}+c$ gives a quartic polynomial in tangential coordinates. This quartic is quite ugly, and it is desirable to precompute terms in order to make its numerical evaluation as speedy as possible, as this quartic will be used to determine when to invoke a transition map from $\mathcal{V}$ to some other coordinate chart. If we precompute the terms
 \begin{align*}
-    a&=c+\vec{h}^\top M^\top AM\vec{h}+2\vec{h}^\top M^\top A\vec{c}+\vec{c}^\top A\vec{c}, \\
-    A_1&=2\left(\vec{h}^\top MAL+\vec{c}^\top AL\right), \\
-    A_{2a}&=2\left(\vec{h}^\top M^\top AMH+\vec{c}^\top AMH\right), \\    A_{2b}&=L^\top AL, \\
-    A_3&=2L^\top AMH, \\
-    A_4&=H^\top M^\top AMH,
+    a&=c+\frac{1}{4}\vec{h}^\top M^\top AM\vec{h}+\vec{h}^\top M^\top A\vec{c}+\vec{c}^\top A\vec{c}, \\
+    A_1&=\vec{h}^\top MAL+2\vec{c}^\top AL, \\
+    A_{2a}&=\frac{1}{2}\vec{h}^\top M^\top AMH+\vec{c}^\top AMH, \\    A_{2b}&=L^\top AL, \\
+    A_3&=L^\top AMH, \\
+    A_4&=\frac{1}{4}H^\top M^\top AMH,
 \end{align*}
 this quartic takes the form
 \begin{equation}\label{eqn:simplified_quartic}
@@ -614,10 +614,20 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
-    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of convex patches. Middle: the path similarly traversed for the class of concave patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the positive and negative classes.}
+    \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of convex patches. Middle: the path similarly traversed for the class of concave patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the convex and concave classes.}
     \label{fig:actual_path}
 \end{figure}
 
+\section{Discussion}\label{sec:discussion}
+%    1. How do these results relate to the objectives outlined in the Introduction?
+%    2. Do the data support your hypothesis?
+%    3. Are your results consistent with what other investigators have reported?
+%    4. Discuss weaknesses and discrepancies.
+%    5. Is there another way to interpret your results?
+%    6. What further research is needed to answer questions raised by your results?
+%    7. What is new? Don’t exaggerate
+
+\iffalse
 \section{Discussion}\label{sec:discussion}
 %    1. How do these results relate to the objectives outlined in the Introduction?
 \textbf{The objective outlined in the introduction is to create a universal manifold representation scheme that allows for a) the acceleration of first-order methods in comparison to exponential map implementations, and b) the application of Riemannian optimization/learning techniques to manifolds heretofore untouched.} We demonstrate a) in our accelerated performance on the Grassmann manifolds in comparison to MANOPT, MANOPT-RET and GiFEE. We demonstrate b) in that we are able to perform the RPB (which requires both exponential map and parallel transport primitives) on Carlsson's space of natural image pages, which does not have known, closed-form representations for Riemannian optimization (like MANOPT). Further, we constructed this representation of the natural image patches in a way that is generalizable to any manifold observed as point cloud samples.
@@ -644,6 +654,7 @@ With respect to general manifolds, it is salient to find a way to programmatical
 %    7. What is new? Don’t exaggerate
 Outspeeding MANOPT on Grassmann experiments.
 First application of RPB (and therefore, any Riemannian optimization/learning routine) to a manifold representation learned from a point cloud.
+\fi
 
 \section{Conclusion}\label{sec:conclusion}
 \begin{itemize}
@@ -725,6 +736,38 @@ To the authors' knowledge, there is no known algorithm for computing the Fr\'ech
     \label{fig:delta_table_empirical}
 \end{figure}
 
+\subsection{Computations for atlas graph representation of Carlsson's natural image patches}\label{sec:carlsson_computations}
+\subsubsection{Persistent homology computations}\label{sec:persistent_homology}
+\textbf{Point clouds generated from the atlas graph representation of Carlsson's natural image patches recover the homology computed in Carlsson's paper [\cite{carlsson}]}. We show this with persistent homology computations on point clouds sampled from both our atlas graph construction and Sritharan \textit{et al.}'s parametrization of the Klein bottle used to learn the atlas graph construction.
+
+\textbf{Point samples for the persistent homology computations were gathered as follows.} For each of the 64 charts $\left(\tilde{\mathcal{U}},\mathcal{V},\tilde{\varphi}\right)$ in our atlas graph representation (see Section \ref{sec:primitives}), points were sampled as follows:
+\begin{itemize}
+    \item Points $\tv$ are sampled uniformly from the ball of radius $r$ in $\mathcal{V}$, where $r$ is the radius of the chart.
+    \item Points are rejected unless they belong to the coordinate chart according to Equation (\ref{eqn:simplified_quartic}).
+    \item Accepted points $\tv$ are mapped into $\mathbb{R}^9$ as $\tilde{\varphi}\left(\tv\right)$.
+\end{itemize}
+For the Sritharan parametrization of the Klein bottle, coordinates $(\theta,\phi)$ are sampled from the uniform measure on $[0,\pi]\times [0,2\pi]$ and then mapped into $\mathbb{R}^{3\times 3}$ by the map $K_0$ and then reshaped as elements of $\mathbb{R}^9$. For the H1 persistent homology computations, 50 points were sampled per chart from the atlas graph, while $64\times50$ points were sampled from Sritharan's parametrization of the Klein bottle. For the H2 computations, 10 points were sampled per chart from the atlas graph, while $64\times10$ points were sampled from Sritharan's parametrization.
+
+\begin{figure}[H]
+    \centering
+    Atlas graph sample\hspace{1.8in}Klein sample
+    
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h1_atlas.png}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h1_actual.png}
+    \caption{\footnotesize Persistence diagrams computed from points sampled from the atlas graph representation of Carlsson's natural image patches (left) and from Sritharan's parametrization of the Klein bottle (right).}
+    \label{fig:h1_homology}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    Atlas graph sample\hspace{1.8in}Klein sample
+
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h2_atlas.png}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h2_actual.png}
+    \caption{\footnotesize Persistence diagrams computed from points sampled from our atlas graph representation of Carlsson's natural image patches (left) and from Sritharan's parametrization of the Klein bottle (right).}
+    \label{fig:h2_homology}
+\end{figure}
+
 \subsection{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
 
 \subsubsection{Choices of parameter and modifications}\label{sec:params_and_mods}
@@ -783,7 +826,7 @@ where $L_i,M_i,K_i$ are as in Section \ref{sec:primitives}.
             \mathbf{0}_{n-1,1} & I_{n-1} \\
              \hline
             1 & \mathbf{0}_{1,n-1}
-        \end{array}\right)$ and $P=Q^\top$. We have that $L\in\mathcal{U}_{1,\ldots,k+1}$ if and only if $\left(\frac{I_k}{A}\right)$ can be reduced to $Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$ by elementary column operations. Using formula (5) from \cite{neretin}, this is equivalent to saying that $U^{-1}WV^{-1}W^\top$ is invertible, where:
+        \end{array}\right)$ and $P=Q^\top$. We have that $L\in\mathcal{U}_{1,\ldots,k+1}$ if and only if $\left(\frac{I_k}{A}\right)$ can be reduced to $Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$ by elementary column operations. Using formula (5) from [\cite{neretin}], this is equivalent to saying that $U^{-1}WV^{-1}W^\top$ is invertible, where:
         \begin{itemize}
             \item $U=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$;
             \item $V=\left(I_k\mid A^\top\right)\left(\frac{I_k}{A}\right)$; and
@@ -1099,7 +1142,7 @@ Plugging this into our expression for $\tilde{tau}\Delta\left(t_a,t_b\right)$ ab
     \end{proof}
 \end{lemma}
 
-\section*{Injectivity of Na\"ive Transition Maps}
+\section{Injectivity of Na\"ive Transition Maps}
 Say we have a manifold $\mathcal{M}$ of dimension $d$ embedded in $\mathbb{R}^n$. Say further we have two coordinate charts $\varphi,\varphi^\prime$ that are homeomorphisms from neighborhoods in $\mathcal{M}$ to the unit ball in $\mathbb{R}^d$. We use the notation
 $$\varphi:\mathcal{U}\to\mathcal{B},$$
 $$\varphi^\prime:\mathcal{U}^\prime\to\mathcal{B},$$
