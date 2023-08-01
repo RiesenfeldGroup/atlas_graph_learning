@@ -7,12 +7,13 @@ from matplotlib.lines import Line2D
 plt.rcParams.update({"text.usetex": True})
 
 ps = [2, 3, 5, 7]
+#ps = [2]
 nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10),
 		(300, 5), (300, 10), (1000, 5), (1000, 10)]
+#nk_pairs = [(10, 2), (30, 5)]
 
 n_ps = len(ps)
 n_pairs = len(nk_pairs)
-n_iters = 1000
 
 labels = ["oPCA", "GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
 
@@ -45,6 +46,7 @@ def draw_table(data, row_labels, col_labels, label_str):
 	return handle.figure
 
 def generate_graphics_new():
+	n_iters = 1000
 	data_dir = "grassmann_data_new"
 	fig_dir = "grassmann_graphics_nuevo"
 
@@ -217,6 +219,7 @@ def generate_graphics_new():
 	fig_leg.savefig(fig_dir+"/legend.png", transparent=True)
 
 def generate_graphics_newer():
+	n_iters = 100
 	data_dir = "grassmann_data_newer"
 	fig_dir = "grassmann_graphics_nuevo"
 

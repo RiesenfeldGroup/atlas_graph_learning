@@ -13,7 +13,8 @@ for data_dir in data_dirs:
 
 #ps = [1, 5, 10, 30, 70, 100]
 #ps = [5, 10, 30]
-ps = [2, 3, 5, 7, 10]
+#ps = [2]
+ps = [2, 3, 5, 7]
 n_ps = len(ps)
 
 def cum_sum_list(lizt):
@@ -126,7 +127,7 @@ def GiFEE_experiment_new(n, k, p, n_iters=1000,
         gifee_ret_times.append(time() - start)
 
         start = time()
-        quasi.observe_and_update_temp(X)
+        quasi.observe_and_update(X)
         quasi_times.append(time() - start)
 
         # Log updates
@@ -267,7 +268,7 @@ def GiFEE_experiment_newer(n, k, p, n_iters=100,
         gifee_ret_times.append(time() - start)
 
         start = time()
-        quasi.observe_and_update_temp(X)
+        quasi.observe_and_update(X)
         quasi_times.append(time() - start)
 
         # Compute Frechet mean
@@ -396,6 +397,7 @@ generate_data_newer(300, 5, ps)
 generate_data_newer(300, 10, ps)
 generate_data_newer(1000, 5, ps)
 generate_data_newer(1000, 10, ps)
+
 """
 generate_data_pairwise(10, 2, ps)
 generate_data_pairwise(30, 5, ps)

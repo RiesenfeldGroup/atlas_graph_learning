@@ -60,7 +60,7 @@ class BlockwiseIndicesDict:
 			return inds_blockwise
 
 
-def QA_from_A(A):
+def QA_from_A(A, I_nmk):
 	"""
 	ATA = A.T @ A
 	AAT = A @ A.T
@@ -71,8 +71,9 @@ def QA_from_A(A):
 	"""
 	V_AAT, rt_Lam, V_ATA = np.linalg.svd(A, full_matrices=False)
 	Lam = rt_Lam**2
-	rt_inv_I_ATA = V_ATA @ np.diag((1+Lam)**(-1/2)) @ V_ATA.T
-	rt_inv_I_AAT = V_AAT @ np.diag((1+Lam)**(-1/2)) @ V_AAT.T
+	rt_inv_I_ATA = V_ATA.T @ np.diag((1+Lam)**(-1/2)) @ V_ATA
+	V_AAT_orth = I_nmk - (V_AAT @ V_AAT.T)
+	rt_inv_I_AAT = V_AAT @ np.diag((1+Lam)**(-1/2)) @ V_AAT.T + V_AAT_orth
 	return np.block([[rt_inv_I_ATA, -A.T @ rt_inv_I_AAT],
 				[A @ rt_inv_I_ATA, rt_inv_I_AAT]])
 
@@ -109,6 +110,7 @@ class GrassmannAtlasGraph:
 		self.n = n
 		self.k = k
 		self.I_k = np.eye(k)
+		self.I_nmk = np.eye(n - k)
 
 		base_inds = list(range(n))
 		"""
@@ -403,41 +405,24 @@ class PseudoGiFEE_atlas:
 
 		Xu_inv = np.linalg.inv(Xu)
 		Xl_adj = Xl @ Xu_inv
-
-		#start = time()
-		Q_X, _ = np.linalg.qr(X)
-		#print(str(time() - start))
-
-		#start = time()
-		Xl_adj_mid = Q_X @ Q_X.T
-		#print(str(time() - start))
-
-		#start = time()
-		Xl_adj_left = self.QaT_l @ Xl_adj_mid
-		#print(str(time() - start))
-
-		#start = time()
-		Xl_adj = Xl_adj_left @ self.QaT_u_inv
-		#print(str(time() - start))
 		"""
 		Q_X, _ = np.linalg.qr(X)
 		Xl_adj_left = self.QaT_l @ Q_X
-		Xl_adj_right = Q_X.T @ self.QaT_u_inv
+		Xl_adj_right_pre = self.QaT_u @ Q_X
+		Xl_adj_right = np.linalg.inv(Xl_adj_right_pre)
 		Xl_adj = Xl_adj_left @ Xl_adj_right
 
 		omega = 1/(self.n_obs + 1)
 
 		self.U += omega*(Xl_adj - self.U)
 
-		#print("\n")
 		### change chart if necessary
 		if np.any(np.abs(self.U) >= 1):
 			spanner_pre = self.atlas_graph.chart_coords_to_spanning_matrix(self.U, self.chart)
 			spanner = self.Qa @ spanner_pre
 			cand_U, cand_chart = self.atlas_graph.ingest_spanning_matrix(spanner)
 			perm_mat = self.atlas_graph.ind_tuple_to_perm_mat(cand_chart)
-			#self.Qa = perm_mat @ QA_from_A(cand_U) @ perm_mat
-			self.Qa = perm_mat @ QA_from_A(cand_U) @ perm_mat.T
+			self.Qa = perm_mat @ QA_from_A(cand_U, self.atlas_graph.I_nmk) @ perm_mat.T
 			self.U = np.zeros((self.n - self.k, self.k))
 			self.chart = cand_chart
 			self.QaT_u = self.Qa.T[self.chart, :]
