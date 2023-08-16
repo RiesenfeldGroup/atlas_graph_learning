@@ -7,10 +7,8 @@ from matplotlib.lines import Line2D
 plt.rcParams.update({"text.usetex": True})
 
 ps = [2, 3, 5, 7]
-#ps = [2]
 nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10),
 		(300, 5), (300, 10), (1000, 5), (1000, 10)]
-#nk_pairs = [(10, 2), (30, 5)]
 
 n_ps = len(ps)
 n_pairs = len(nk_pairs)

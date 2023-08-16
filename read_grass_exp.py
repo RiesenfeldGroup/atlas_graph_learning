@@ -54,7 +54,8 @@ def draw_table_low(p):
 
 def draw_table_high(p):
 	str_p = str(p)
-	nk_pairs = [(5000, 5), (5000, 10), (5000, 100), (5000, 200), (5000, 300)]
+	nk_pairs = [(1000, 100), (1000, 200), (1000, 300), (1000, 400), (1000, 500),
+			(2000, 200), (2000, 400), (2000, 600), (2000, 800), (2000, 1000)]
 	n_pairs = len(nk_pairs)
 	pairs_str = [str(pair) for pair in nk_pairs]
 	impps = ["quasi", "manopt_tru_ret", "opca"]
@@ -96,6 +97,63 @@ def draw_table_high(p):
 	#plt.show()
 	plt.close(handle.figure)
 
+def draw_time_curves(p):
+	str_p = str(p)
+
+	nk_pairs_1000 = [(1000, 100), (1000, 200), (1000, 300), (1000, 400), (1000, 500)]
+	nk_pairs_2000 = [(2000, 200), (2000, 400), (2000, 600), (2000, 800), (2000, 1000)]
+	nk_pairz = [nk_pairs_1000, nk_pairs_2000]
+	n_pairs = len(nk_pairs_1000)
+
+	k_vals_1000 = [100, 200, 300, 400, 500]
+	k_vals_2000 = [200, 400, 600, 800, 1000]
+	k_valz = [k_vals_1000, k_vals_2000]
+
+	#pairs_str = [str(pair) for pair in nk_pairs]
+	impps = ["quasi", "manopt_tru_ret", "opca"]
+	n_impps = len(impps)
+	impps_cap = ["ATLAS", "MANOPT-RET", "oPCA"]
+
+	cols = ["r", "grey", "purple"]
+	fig_1000 = plt.figure(figsize=(10, 10))
+	fig_2000 = plt.figure(figsize=(10, 10))
+	figs = [fig_1000, fig_2000]
+
+	for fig, nk_pairs, k_vals in zip(figs, nk_pairz, k_valz):
+		time_val_dict = {}
+		for j, impp in enumerate(impps):
+			time_vals = []
+			for k, pair in enumerate(nk_pairs):
+				n, k = pair
+				str_n = str(n)
+				str_k = str(k)
+				key = (n, k, impp)
+				file_str_pre = "-".join([str_n, str_k, str_p, impp])
+				file_str = file_str_pre + ".prof"
+				my_stats = Stats(data_dir+"/"+file_str)
+				time_vals.append(my_stats.stats[('', 0, 'exec')][3])
+			time_val_dict[impp] = time_vals
+
+		ax = fig.add_subplot()
+		for impp, col in zip(impps, cols):
+			time_vals = time_val_dict[impp]
+			ax.plot(k_vals, time_vals, color=col)
+		ax.set_xticks(k_vals)
+		ax.set_xticklabels([str(k_val) for k_val in k_vals])
+		ax.set_ylabel("Time to perform 1000 iterations (in seconds)", fontsize=12)
+		ax.set_xlabel("k", fontsize=12)
+		ax.legend(impps_cap, fontsize=16)
+
+	ax_1000 = fig_1000.axes[0]
+	ax_2000 = fig_2000.axes[0]
+	ax_1000.set_title(r"$\mathbf{Gr}_{1000,k},p="+str_p+"$", fontsize=16)
+	ax_2000.set_title(r"$\mathbf{Gr}_{2000,k},p="+str_p+"$", fontsize=16)
+	fig_1000.savefig(fig_dir+"/curves_1000_"+str_p+".png")
+	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".png")
+	plt.close(fig_1000)
+	plt.close(fig_2000)
+
 for p in ps:
 	draw_table_low(p)
 	draw_table_high(p)
+	draw_time_curves(p)

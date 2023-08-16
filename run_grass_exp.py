@@ -51,7 +51,7 @@ n = int(str_n)
 k = int(str_k)
 p = int(str_p)
 
-if n > 1000:
+if k > 10:
 	if impp in ["quasi", "manopt_tru_ret", "opca"]:
 		Imp, Xs = GiFEE_experiment_pre(n, k, p, impp)
 		profile.run("GiFEE_experiment(Imp, Xs)", filename=data_dir+"/"+"-".join([str_n, str_k, str_p, impp])+".prof")
