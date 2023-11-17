@@ -74,7 +74,7 @@ theta_pos_list, phi_pos_list = make_theta_phi_lists(x_pos_list)
 rgb_map = colormaps["viridis"]
 
 def make_experimental_timelapse():
-	steps = list(np.arange(0, 2000, 200, dtype=int))
+	steps = list(np.arange(0, 2000, 250, dtype=int))
 	steps.append(2000)
 
 	for step in tqdm(steps):
@@ -100,17 +100,17 @@ def make_experimental_timelapse():
 			mappable.set_clim(vmin=0, vmax=step)
 			cb = fig.colorbar(mappable, shrink=0.6)
 			if step in (1000, 2000):
-				cb.set_label("Iteration", fontsize=24)
+				cb.set_label("Iteration", fontsize=32)
 			ticks = [0, step//2, step]
 			cb.set_ticks(ticks)
-			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=20)
+			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=32)
 
-		ax.set_xticks([0, np.pi/2, np.pi])
-		ax.set_xticklabels([r"$0$", r"$\pi/2$", r"$\pi$"], fontsize=20)
-		ax.set_yticks([0, np.pi, 2*np.pi])
-		ax.set_yticklabels([r"$0$", r"$\pi$", r"$2\pi$"], fontsize=20)
-		ax.set_xlabel(r"$\theta$", fontsize=24)
-		ax.set_ylabel(r"$\phi$", fontsize=24)
+		ax.set_xticks([0, np.pi])
+		ax.set_xticklabels([r"$0$", r"$\pi$"], fontsize=20)
+		ax.set_yticks([0, 2*np.pi])
+		ax.set_yticklabels([r"$0$", r"$2\pi$"], fontsize=20)
+		ax.set_xlabel(r"$\theta$", fontsize=32)
+		ax.set_ylabel(r"$\phi$", fontsize=32)
 		ax.set_box_aspect(1)
 
 		fig.savefig("graphics/klein/experimental_graphic_"+str(step)+".png")

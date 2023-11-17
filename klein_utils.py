@@ -88,19 +88,26 @@ def theta_phi_to_patch(theta, phi):
 	patch = vec.reshape(3, 3)
 	return patch
 
+"""
 polar_xticks = np.linspace(0, np.pi, 5)
 polar_yticks = np.linspace(0, 2*np.pi, 5)
 polar_xlabels = [r"0", r"$\pi/4$", r"$\pi/2$", r"$3\pi/4$", r"$\pi$"]
 polar_ylabels = [r"0", r"$\pi/2$", r"$\pi$", r"$3\pi/2$", r"$2\pi$"]
+"""
+polar_xticks = [0, np.pi]
+polar_yticks = [0, 2*np.pi]
+polar_xlabels = [r"0", r"$\pi$"]
+polar_ylabels = [r"0", r"$2\pi$"]
+
 def format_polar_axes(ax):
 	ax.set_xlim(0, np.pi)
 	ax.set_ylim(0, 2*np.pi)
 	ax.set_xticks(polar_xticks)
 	ax.set_yticks(polar_yticks)
-	ax.set_xticklabels(polar_xlabels)
-	ax.set_yticklabels(polar_ylabels)
-	ax.set_xlabel(r"$\theta$", fontsize=16)
-	ax.set_ylabel(r"$\phi$", fontsize=16, rotation=0)
+	ax.set_xticklabels(polar_xlabels, fontsize=20)
+	ax.set_yticklabels(polar_ylabels, fontsize=20)
+	ax.set_xlabel(r"$\theta$", fontsize=24, labelpad=-7)
+	ax.set_ylabel(r"$\phi$", fontsize=24, rotation=0)
 
 def make_zig_zag_gif(png_dir="graphics/klein/klein_path", filename="klein_path.gif"):
 	# Bleach PNG directory
@@ -454,6 +461,10 @@ def draw_pos_and_neg_path_scatters():
 				color=rgb)
 	"""
 	ax2.scatter(x_pos_list, y_pos_list, z_pos_list, color="r")
+	letters = ["x", "y", "z"]
+	for let in letters:
+		ticks = getattr(ax2, "get_"+let+"ticks")()
+		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
 	fig.savefig("graphics/klein/pos_path_scatter_ideal.png")
 	plt.close(fig)
 	print("Draw negative path")
@@ -472,6 +483,10 @@ def draw_pos_and_neg_path_scatters():
 				color=rgb)
 	"""
 	ax2.scatter(x_neg_list, y_neg_list, z_neg_list, color="k")
+	letters = ["x", "y", "z"]
+	for let in letters:
+		ticks = getattr(ax2, "get_"+let+"ticks")()
+		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
 	fig.savefig("graphics/klein/neg_path_scatter_ideal.png")
 	plt.close(fig)
 
@@ -591,10 +606,14 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
 	cb = fig.colorbar(mappable, shrink=0.6)
-	cb.set_label("Iteration", fontsize=20)
-	ticks = [0, n_iters//2, n_iters]
+	cb.set_label("Iteration", fontsize=32)
+	ticks = [0, n_iters//2, n_iters-1]
 	cb.set_ticks(ticks)
-	cb.set_ticklabels([str(item) for item in ticks], fontsize=16)
+	cb.set_ticklabels([str(item) for item in ticks], fontsize=32)
+	letters = ["x", "y", "z"]
+	for let in letters:
+		ticks = getattr(ax2, "get_"+let+"ticks")()
+		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
 	fig.savefig("graphics/klein/pos_path_scatter.png")
 	plt.close(fig)
 	print("Draw negative path")
@@ -614,10 +633,14 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
 	cb = fig.colorbar(mappable, shrink=0.6)
-	cb.set_label("Iteration", fontsize=20)
-	ticks = [0, n_iters//2, n_iters]
+	cb.set_label("Iteration", fontsize=32)
+	ticks = [0, n_iters//2, n_iters-1]
 	cb.set_ticks(ticks)
-	cb.set_ticklabels([str(item) for item in ticks], fontsize=16)
+	cb.set_ticklabels([str(item) for item in ticks], fontsize=32)
+	letters = ["x", "y", "z"]
+	for let in letters:
+		ticks = getattr(ax2, "get_"+let+"ticks")()
+		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
 	fig.savefig("graphics/klein/neg_path_scatter.png")
 	plt.close(fig)
 	print("Draw boundary")
@@ -637,9 +660,13 @@ def draw_pos_and_neg_path_stored_scatters():
 	mappable.set_array([0, n_iters])
 	mappable.set_clim(vmin=0, vmax=n_iters)
 	cb = fig.colorbar(mappable, shrink=0.6)
-	cb.set_label("Iteration", fontsize=20)
-	ticks = [0, n_iters//2, n_iters]
+	cb.set_label("Iteration", fontsize=32)
+	ticks = [0, n_iters//2, n_iters-1]
 	cb.set_ticks(ticks)
-	cb.set_ticklabels([str(item) for item in ticks], fontsize=16)
+	cb.set_ticklabels([str(item) for item in ticks], fontsize=32)
+	letters = ["x", "y", "z"]
+	for let in letters:
+		ticks = getattr(ax2, "get_"+let+"ticks")()
+		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
 	fig.savefig("graphics/klein/bou_path_scatter.png")
 	plt.close(fig)

@@ -95,7 +95,7 @@ for j_theta, theta in enumerate(theta_flags):
 			y_out.append(y)
 			z_out.append(z)
 
-		ax_faux = fig.add_subplot(8, 8, 56-8*j_theta+j_phi+1)
+		ax_faux = fig.add_subplot(9, 9, 63-9*j_theta+j_phi+2)
 		for side in sides:
 			ax_faux.spines[side].set_color("white")
 		ax_faux.set_xticks([])
@@ -104,13 +104,14 @@ for j_theta, theta in enumerate(theta_flags):
 		if j_theta == 0:
 			label_str = format_str_from_ratio(j_phi, 4)
 			ax_faux.set_xlabel(r"$\theta="+label_str+"$", rotation=90,
-						fontsize=16)
+						fontsize=32)
 		if j_phi == 0:
 			label_str = format_str_from_ratio(j_theta, 8)
 			ax_faux.set_ylabel(r"$\phi="+label_str+"$", rotation=0,
-						fontsize=16, labelpad=35)
+						fontsize=32, labelpad=10,
+						ha="right", va="center")
 
-		ax = fig.add_subplot(8, 8, 56-8*j_theta+j_phi+1,
+		ax = fig.add_subplot(9, 9, 63-9*j_theta+j_phi+2,
 					projection="3d")
 		draw_klein_bottle(ax)
 		ax.scatter(x_in, y_in, z_in, c="b", marker="o")
@@ -132,7 +133,7 @@ for j_theta, theta in enumerate(theta_flags):
 		phi_in = phis[bool_vec]
 		phi_out = phis[~bool_vec]
 
-		ax = fig.add_subplot(8, 8, 56-8*j_theta+j_phi+1)
+		ax = fig.add_subplot(9, 9, 63-9*j_theta+j_phi+2)
 		ax.scatter(theta_in, phi_in, c="b", marker="o", zorder=10)
 		ax.scatter(theta_out, phi_out, c="r", marker="o", zorder=0)
 		ax.set_xticks([])
@@ -141,11 +142,12 @@ for j_theta, theta in enumerate(theta_flags):
 		if j_theta == 0:
 			label_str = format_str_from_ratio(j_phi, 4)
 			ax.set_xlabel(r"$\theta="+label_str+"$", rotation=90,
-					fontsize=16)
+					fontsize=32)
 		if j_phi == 0:
 			label_str = format_str_from_ratio(j_theta, 8)
 			ax.set_ylabel(r"$\phi="+label_str+"$", rotation=0,
-					fontsize=16, labelpad=35)
+					fontsize=32, labelpad=10,
+					ha="right", va="center")
 
 #plt.show()
 fig.savefig(fig_dir+"/polar_panes.png")
@@ -156,17 +158,19 @@ fig = plt.figure(figsize=(10, 10))
 for j_theta, theta in enumerate(theta_flags):
 	for j_phi, phi in enumerate(phi_flags):
 		patch = theta_phi_to_patch(theta, phi)
-		ax = fig.add_subplot(8, 8, 56-8*j_theta+j_phi+1)
+		#ax = fig.add_subplot(8, 8, 56-8*j_theta+j_phi+1)
+		ax = fig.add_subplot(9, 9, 63-9*j_theta+j_phi+2)
 		draw_image_patch(patch, ax)
 
 		if j_theta == 0:
 			label_str = format_str_from_ratio(j_phi, 4)
 			ax.set_xlabel(r"$\theta="+label_str+"$", rotation=90,
-					fontsize=16)
+					fontsize=32)
 		if j_phi == 0:
 			label_str = format_str_from_ratio(j_theta, 8)
 			ax.set_ylabel(r"$\phi="+label_str+"$", rotation=0,
-					fontsize=16, labelpad=35)
+					fontsize=32, labelpad=10,
+					ha="right", va="center")
 
 #plt.show()
 fig.savefig(fig_dir+"/patch_panes.png")
