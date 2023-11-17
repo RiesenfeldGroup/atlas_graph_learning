@@ -21,8 +21,8 @@ n_pairs_cropped = len(nk_pairs_cropped)
 labels = ["oPCA", "GiFEE", "MANOPT", "MANOPT-RET", "ATLAS"]
 
 # Style parameters
-fontsize_col = 24
-fontsize_row = 24
+fontsize_col = 32
+fontsize_row = 32
 fs_yt = 24
 
 def draw_table(data, row_labels, col_labels, label_str):
