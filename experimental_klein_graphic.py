@@ -106,9 +106,9 @@ def make_experimental_timelapse():
 			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=32)
 
 		ax.set_xticks([0, np.pi])
-		ax.set_xticklabels([r"$0$", r"$\pi$"], fontsize=20)
+		ax.set_xticklabels([r"$0$", r"$\pi$"], fontsize=32)
 		ax.set_yticks([0, 2*np.pi])
-		ax.set_yticklabels([r"$0$", r"$2\pi$"], fontsize=20)
+		ax.set_yticklabels([r"$0$", r"$2\pi$"], fontsize=32)
 		ax.set_xlabel(r"$\theta$", fontsize=32)
 		ax.set_ylabel(r"$\phi$", fontsize=32)
 		ax.set_box_aspect(1)

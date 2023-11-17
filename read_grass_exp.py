@@ -115,8 +115,8 @@ def draw_time_curves(p):
 	impps_cap = ["ATLAS", "MANOPT-RET", "oPCA"]
 
 	cols = ["r", "grey", "purple"]
-	fig_1000 = plt.figure(figsize=(10, 10))
-	fig_2000 = plt.figure(figsize=(10, 10))
+	fig_1000 = plt.figure(figsize=(12, 10))
+	fig_2000 = plt.figure(figsize=(12, 10))
 	figs = [fig_1000, fig_2000]
 
 	for fig, nk_pairs, k_vals in zip(figs, nk_pairz, k_valz):
@@ -139,15 +139,17 @@ def draw_time_curves(p):
 			time_vals = time_val_dict[impp]
 			ax.plot(k_vals, time_vals, color=col)
 		ax.set_xticks(k_vals)
-		ax.set_xticklabels([str(k_val) for k_val in k_vals])
-		ax.set_ylabel("Time to perform 1000 iterations (in seconds)", fontsize=12)
-		ax.set_xlabel("k", fontsize=12)
-		ax.legend(impps_cap, fontsize=16)
+		ax.set_xticklabels([str(k_val) for k_val in k_vals], fontsize=24)
+		yticks = ax.get_yticks()
+		ax.set_yticklabels([str(int(tick)) for tick in yticks], fontsize=24)
+		ax.set_ylabel("Time to perform 1000 iterations (in seconds)", fontsize=24)
+		ax.set_xlabel("k", fontsize=32)
+		ax.legend(impps_cap, fontsize=24)
 
 	ax_1000 = fig_1000.axes[0]
 	ax_2000 = fig_2000.axes[0]
-	ax_1000.set_title(r"$\mathbf{Gr}_{1000,k},p="+str_p+"$", fontsize=16)
-	ax_2000.set_title(r"$\mathbf{Gr}_{2000,k},p="+str_p+"$", fontsize=16)
+	ax_1000.set_title("n=1000, p="+str_p, fontsize=32)
+	ax_2000.set_title("n=2000, p="+str_p, fontsize=32)
 	fig_1000.savefig(fig_dir+"/curves_1000_"+str_p+".png")
 	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".png")
 	plt.close(fig_1000)
