@@ -277,15 +277,6 @@ Claim \ref{clm:Q_A} allows us to always change coordinate charts so that quasi-E
 %We formalize quasi-Euclidean first-order updates on the atlas graph as follows: Given coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$, together with a coordinate $\vec{\xi}\in\mathcal{V}$ and tangent vector $\vec{\tau}\in\mathcal{V}$, the quasi-Euclidean update of $\vec{\xi}$ by $\vec{\tau}$ is simply $\vec{\xi}+\vec{\tau}$.
 %To show that quasi-Euclidean updates approximate the exponential map with respect to the Riemannian metric up to first order for coordinates near $\mathbf{0}_{n-k,k}$, it suffices to show that the Riemannian metric at $\mathbf{0}_{n-k,k}$ is a scalar multiple of the identity matrix\footnote{The reciprocal of this scalar multiple can then be applied to the tangent vector $\vec{\tau}$ before acting on $\vec{\xi}$.}. There exists a closed form for the Riemannian metric on the Grassmann manifold in terms of its structure as a quotient manifold of the Stiefel matrices~\citep{bendokat_2011}; however, a closed form with respect to coordinates of the Ehresmann atlas is not known. In Claim \ref{clm:grass_met}, while we do not give this closed form, we prove that the Riemannian metric is approximately equal to a scalar multiple of the identity in small neighborhoods of $\mathbf{0}_{n-k,k}$. This is sufficient by the continuity of the Riemannian metric to demonstrate first-order accuracy near the origin. Creating new charts using conjugation by $Q_A$ given above, this numerical accuracy can always be maintained. In tandem, the atlas graph and updates allow for the computational speedup observed in Section~\ref{sec:grass_experiment}.
 
-\iffalse
-\begin{claim}\label{clm:grass_met}
-    Let $\mathfrak{g}$ be the Riemannian metric on $\mathbf{Gr}_{n,k}$, and let $\overline{\mathfrak{g}}$ assign to each $\vec{\xi}\in\mathcal{V}_0$ the inner product $\mathfrak{g}_{\tilde{\varphi}_0^{-1}\left(\vec{\xi}\right)}$. Then $\overline{\mathfrak{g}}$ assigns $\mathbf{0}_{n-k,k}$ to a scalar multiple of the identity matrix.
-    \begin{proof}
-        See Appendix \ref{app:grass_met}.
-    \end{proof}
-\end{claim}
-\fi
-
 \subsection{Accelerated online subspace learning on the Grassmann manifold}\label{sec:grass_experiment}
 \textbf{The purpose of experiments in this section is to compare the run-time of first-order updates on an atlas graph representation of $\mathbf{Gr}_{n,k}$ against first-order updates of other Grassmann representation frameworks.} We compare the run-time performance of an adapted\footnote{The adaptation to the algorithm is simply replacing invocations of the exponential map with invocations of quasi-Euclidean updates on the atlas graph.} version of the Grassmann inductive Fr\'echet expectation estimator (GiFEE) algorithm from \citet{chakraborty_gifme} on our atlas graph representation of $\mathbf{Gr}_{n,k}$ to state-of-the-art online subspace learning techniques on $\mathbf{Gr}_{n,k}$. Specifically, we sample points from the distribution $\mathbf{GPD}(\mathcal{X},p)$ on $\mathbf{Gr}_{n,k}$ (see Appendix \ref{sec:geodesic_power_distribution}) and compare accuracy and run-time across implementations, estimating 1) the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and 2) the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$\footnote{We do not specify $\mathcal{X}\in\mathbf{Gr}_{n,k}$, as our experimental results were virtually identical for all choices of $\mathcal{X}$. Values for $\mathcal{X}$ used in experiments can be deduced from the random seeds used in the repository for the project.}. \textbf{We demonstrate that the error in population and empirical Fr\'echet mean are both negligible for smaller values of $k$ and all $n$. We further demonstrate runtime advantage for almost all values of $n$ and $k$, as well as asymptotic runtime advantage for large values of $k$ for fixed $n$.}
 %Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error} demonstrate that the error in population and empirical Fr\'echet mean are both negligible for smaller values of $k$ and all $n$. Figure \ref{fig:table_small_nk} demonstrates runtime advantage for almost all values of $n$ and $k$, and Figure \ref{fig:table_high_nk} demonstrates asymptotic runtime advantage for large values of $k$ for fixed $n$.
@@ -397,18 +388,12 @@ Specifics of the atlas graph construction (ATLAS; Algorithm \ref{alg:grass_quasi
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations.png} \\
+    %\includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations_cropped.png} \\
+    \includegraphics[width=0.48\columnwidth]{grassmann_graphics_nuevo/iterations_cropped.png}
+    \includegraphics[width=0.48\columnwidth]{grassmann_graphics_nuevo/iterations_empirical_cropped.png} \\
     \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
-    \caption{\footnotesize Accuracies (measured in Grassmann distance; see \citet{neretin} for estimates of the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ for various online subspace learning implementations, as a function of number of samples. Values of $\delta$ are given in Figure \ref{fig:delta_table}.}
+    %\caption{\footnotesize Accuracies (measured in Grassmann distance; see \citet{neretin} for estimates of the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ for various online subspace learning implementations, as a function of number of samples. Values of $\delta$ are given in Figure \ref{fig:delta_table}.}
     \label{fig:population_frechet_error}
-\end{figure}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations_empirical.png} \\
-    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
-    \caption{\footnotesize Accuracies (measured in Grassmann distance; see \citet{neretin} of estimates of the empirical Fr\'echet means of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for various online subspace learning implementations, as a function of number of samples. Values of $\delta$ are given in Figure \ref{fig:delta_table_empirical}.}
-    \label{fig:empirical_frechet_error}
 \end{figure}
 
 %\subsection{Special Case: Manifolds Smoothly Embedded into Euclidean Space}\label{sec:smoothlyembedded}
@@ -454,15 +439,6 @@ While these maps do not form a group (i.e., $\tilde{\psi}_{\alpha\beta}\circ\til
     \caption{\footnotesize Top left: an example of a convex patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Top right: A sample of convex patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right). Bottom left: an example of a concave patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom right: A sample of concave patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
     \label{fig:pos_class}
 \end{figure}
-
-\iffalse
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=0.9\columnwidth]{graphics/klein/nonquadratic_example.png}
-    \caption{\footnotesize An example of a nonquadratic patch in the Carlsson manifold (right), together with its representation in polar coordinates (left).}
-    \label{fig:nonquadratic}
-\end{figure}
-\fi
 
 In their supplementary material, \citet{sritharan} parametrize the Klein bottle as the set of polynomials
 \begin{align*}
@@ -684,16 +660,14 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_200.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_400.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_600.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_800.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1000.png} \\
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1200.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1400.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1600.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_1800.png}
-    \includegraphics[width=0.18\columnwidth, trim={1.8cm, 1.8cm, 1.8cm, 1.8cm}]{graphics/klein/experimental_graphic_2000.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_250.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_500.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_750.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1000.png} \\
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1250.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1500.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1750.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_2000.png}
     \caption{\footnotesize The paths on the Carlsson manifold traversed by simultaneously integrating 1) our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of convex patches; 2) the same ODE for the class of concave patches; and 3) the Riemannian principal boundary ODE, shown in polar coordinates.}
     \label{fig:gradual_path}
 \end{figure}
@@ -701,7 +675,7 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={1.6cm, 1.8cm, 1.6cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
+    \includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
     \caption{\footnotesize Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (see Equation (\ref{eqn:modified_yao})) for the class of convex patches. Middle: the path similarly traversed for the class of concave patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the convex and concave classes.}
     \label{fig:actual_path}
 \end{figure}
@@ -917,20 +891,6 @@ To the authors' knowledge, there is no known algorithm for computing the Fr\'ech
 \end{algorithm}
 
 \subsubsection{Supplementary graphics}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/delta_table.png}
-    \caption{\footnotesize Values of $\delta$ used as extents of $y$-axes in Figure \ref{fig:population_frechet_error}.}
-    \label{fig:delta_table}
-\end{figure}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth, trim={2cm, 2cm, 2cm, 0.5cm}]{grassmann_graphics_nuevo/delta_table_empirical.png}
-    \caption{\footnotesize Values of $\delta$ used as extents of $y$-axes in Figure \ref{fig:empirical_frechet_error}.}
-    \label{fig:delta_table_empirical}
-\end{figure}
 
 \subsection{Computations for atlas graph representation of Carlsson's natural image patches}\label{sec:carlsson_computations}
 \subsubsection{Persistent homology computations}\label{sec:persistent_homology}
