@@ -115,8 +115,8 @@ def draw_time_curves(p):
 	impps_cap = ["ATLAS", "MANOPT-RET", "oPCA"]
 
 	cols = ["r", "grey", "purple"]
-	fig_1000 = plt.figure(figsize=(12, 10))
-	fig_2000 = plt.figure(figsize=(12, 10))
+	fig_1000 = plt.figure(figsize=(14, 10))
+	fig_2000 = plt.figure(figsize=(14, 10))
 	figs = [fig_1000, fig_2000]
 
 	for fig, nk_pairs, k_vals in zip(figs, nk_pairz, k_valz):
