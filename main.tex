@@ -282,7 +282,7 @@ Claim \ref{clm:Q_A} allows us to always change coordinate charts so that quasi-E
 %Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error} demonstrate that the error in population and empirical Fr\'echet mean are both negligible for smaller values of $k$ and all $n$. Figure \ref{fig:table_small_nk} demonstrates runtime advantage for almost all values of $n$ and $k$, and Figure \ref{fig:table_high_nk} demonstrates asymptotic runtime advantage for large values of $k$ for fixed $n$.
 
 Specifics of the atlas graph construction (ATLAS; Algorithm \ref{alg:grass_quasi_euclidean}) of $\mathbf{Gr}_{n,k}$ pertinent to our experiments are described in Appendix \ref{sec:frechet_mean_estimation_methods}. The Grassmann representation frameworks we compare against are 1) that outlined for the GiFEE algorithm \citep[Algorithm \ref{alg:gifee}]{chakraborty_gifme}; 2) the Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the exponential map implementation for first-order updates (MANOPT; Algorithm \ref{alg:manopt}); and 3) the Pymanopt representation of $\mathbf{Gr}_{n,k}$, using the built-in retraction implementation (MANOPT-RET; Algorithm \ref{alg:manopt_ret}). Alongside these, we compare an implementation of online PCA (oPCA) 
-\citep{liang_2022} based on Oja's rule. oPCA is not built on a Grassmann representation framework, and is therefore not relevant to the general notion of accelerated first-order methods on the Grassmann manifold; however, we include it for the sake of completeness.
+\citep{liang_2022} based on Oja's rule. oPCA is not built on a Grassmann representation framework, and is therefore not relevant to the general notion of accelerated first-order methods on the Grassmann manifold; however, we include it because it not only serves as state-of-the-art for the task of online subspace learning, but also has been shown to be theoretically optimal for online subspace learning~\cite{liang_2022}.
 %Run-times are shown in Figures \ref{fig:table_small_nk} and \ref{fig:table_high_nk}, with Figure \ref{fig:table_small_nk} depicting run-times for smaller values of $n$ and $k$ and \ref{fig:table_high_nk} depicting run-times for larger values. Accuracies of population and empirical Fr\'echet mean estimates are depicted in Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error}, respectively.
 
 \begin{algorithm}[t]
@@ -380,8 +380,9 @@ Specifics of the atlas graph construction (ATLAS; Algorithm \ref{alg:grass_quasi
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.45\columnwidth, trim={0cm, 2cm, 0cm, 0cm}]{graphics/grass_tables/curves_1000_2.png}
-    \includegraphics[width=0.45\columnwidth, trim={0cm, 2cm, 0cm, 0cm}]{graphics/grass_tables/curves_2000_2.png}
+    \includegraphics[width=0.54\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{grassmann_graphics_nuevo/time_cropped.png}
+    \includegraphics[width=0.42\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{graphics/grass_tables/curves_2000_2.png} \\
+    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
     \caption{\footnotesize Comparing run-times of different variants of online subspace learning of the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for $n=5000$ and $p=2$, with emphasis on run-time as a function of $k$. MANOPT and GiFEE are excluded due to their run-times being prohibitively long. Note that, for even $n$, the dimension of $\mathbf{Gr}_{n,k}$ is maximal when $k=n/2$.}
     \label{fig:table_high_nk}
 \end{figure}
@@ -423,8 +424,9 @@ Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement
 In the case of actual coordinate charts, we are able to define transition maps as a restriction of the composition $\varphi_\beta\circ\varphi_\alpha^{-1}$; however, this sort of composition of $\tilde{\varphi}_\beta$ and $\tilde{\varphi}_\alpha^{-1}$ is not generally possible for approximate coordinate charts, as the relationship between $\tilde{U}_\alpha$ and $\tilde{U}_\beta$ is ill defined. For this reason, in order to construct an atlas graph representation from approximate coordinate charts, we must adapt the notion of a transition map to this context. Given approximate coordinate charts with indices $\alpha,\beta$, we define the \textit{transition map from $\mathcal{V}_\alpha$ to $\mathcal{V}_\beta$} as
 \begin{align*}
     \tilde{\psi}_{\alpha\beta}:\mathcal{V}_\alpha&\to\mathcal{V}_\beta \\
-    \tv&\mapsto L_\beta^\top\left(\frac{1}{2}M_\alpha K_\alpha\left(\tv\otimes\tv\right)+L_\alpha\tv+\vec{c}_\alpha-\vec{c}_\beta\right).
+    \tv&\mapsto L_\beta^\top\left(\frac{1}{2}M_\alpha K_\alpha\left(\tv\otimes\tv\right)+L_\alpha\tv+\vec{c}_\alpha-\vec{c}_\beta\right),
 \end{align*}
+where $L_\alpha,L_\beta,M_\alpha,M_\beta,K_\alpha,\vec{c}_\alpha$, and $\vec{c}_\beta$ are as in Equation \ref{eqn:quad_form_general}.
 While these maps do not form a group (i.e., $\tilde{\psi}_{\alpha\beta}\circ\tilde{\psi}_{\beta\alpha}$ is not the identity map), each of these maps is injective according to conditions discussed in Claim \ref{clm:lipschitz}.
 
 
