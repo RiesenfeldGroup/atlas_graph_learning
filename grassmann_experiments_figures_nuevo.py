@@ -445,7 +445,7 @@ def generate_graphics_new_cropped():
 			#ax.set_xticklabels([r"$0$", r"$t_{n, k, p}$"],
 			#	fontsize=fs_yt)
 			#ax.set_xticklabels([r"$0$", r"$t$"],
-			ax.set_xticklabels(["0", str(x_hi)],
+			ax.set_xticklabels(["0", "%.2f" % x_hi],
 				fontsize=fs_yt)
 			_, y_hi = ax.get_ylim()
 			ax.set_yticks([0, y_hi])
