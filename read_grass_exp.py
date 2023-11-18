@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
 from pstats import Stats
 
 data_dir = "data/grass_data"
@@ -51,6 +52,48 @@ def draw_table_low(p):
 	handle.figure.savefig(fig_dir+"/"+file_str_pre+".png")
 	#plt.show()
 	plt.close(handle.figure)
+
+def draw_bars_low(p):
+	str_p = str(p)
+	nk_pairs = [(10, 2), (30, 5), (100, 5), (100, 10), (300, 5), (300, 10), (1000, 5), (1000, 10)]
+	n_pairs = len(nk_pairs)
+	pairs_str = [str(pair) for pair in nk_pairs]
+	impps = ["quasi", "manopt_tru_ret", "manopt_tru", "gifee", "opca"]
+	n_impps = len(impps)
+	impps_cap = ["ATLAS", "MANOPT-RET", "MANOPT", "GiFEE", "oPCA"]
+	colors = ["r", "grey", "g", "b", "purple"]
+
+	fig = plt.figure(figsize=(2*n_pairs, 3))
+	gs = GridSpec(1, 4*n_pairs)
+	axs = []
+
+	for j, pair in enumerate(nk_pairs):
+		#ax = fig.add_subplot(1, n_pairs, j+1)
+		ax = fig.add_subplot(gs[(4*j+1):(4*j+4)])
+		axs.append(ax)
+		n, k = pair
+		str_n = str(n)
+		str_k = str(k)
+		heights = []
+		for k, impp in enumerate(impps):
+			key = (n, k, impp)
+			file_str_pre = "-".join([str_n, str_k, str_p, impp])
+			file_str = file_str_pre + ".prof"
+			my_stats = Stats(data_dir+"/"+file_str)
+			time_val = my_stats.stats[('', 0, 'exec')][3]
+			heights.append(time_val)
+		ax.bar(list(range(n_impps)), heights, color=colors)
+	for ax, pair in zip(axs, nk_pairs):
+		ax.set_xticks([])
+		n, k = pair
+		str_n = str(n)
+		str_k = str(k)
+		ax.set_title("n="+str_n+", k="+str_k, fontsize=12)
+	axs[0].set_ylabel("Time to perform 1000 iterations\n(in seconds)",
+			fontsize=12)
+	fig.savefig(fig_dir+"/"+file_str_pre+"_bars.png")
+	#plt.show()
+	plt.close(fig)
 
 def draw_table_high(p):
 	str_p = str(p)
@@ -159,3 +202,4 @@ for p in ps:
 	draw_table_low(p)
 	draw_table_high(p)
 	draw_time_curves(p)
+	draw_bars_low(p)
