@@ -461,7 +461,7 @@ def generate_graphics_new_cropped():
 				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj == (n_ps_cropped - 1):
-				ax.set_xlabel("Time", fontsize=fontsize_col)
+				ax.set_xlabel("Time (seconds)", fontsize=fontsize_col)
 			#ax.set_title("p = "+str(p))
 			#ax.set_xlabel("Time (s)")
 
