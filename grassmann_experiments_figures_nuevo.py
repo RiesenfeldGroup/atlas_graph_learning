@@ -195,7 +195,7 @@ def generate_graphics_new():
 	figs = [fig_iterations, fig_time, fig_it_time]
 	fig_labels = ["iterations", "time", "it_time"]
 	for fig, fig_label in zip(figs, fig_labels):
-		fig.savefig(fig_dir+"/"+fig_label+".png")
+		fig.savefig(fig_dir+"/"+fig_label+".jpg")
 
 	# Make independent legend
 	fig_leg = plt.figure(figsize=(10, 1))
@@ -218,10 +218,10 @@ def generate_graphics_new():
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for population Fr\'echet experiments")
 	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (in seconds)")
-	fig_tab_d.savefig(fig_dir+"/delta_table.png")
-	fig_tab_t.savefig(fig_dir+"/time_table.png")
+	fig_tab_d.savefig(fig_dir+"/delta_table.jpg")
+	fig_tab_t.savefig(fig_dir+"/time_table.jpg")
 
-	fig_leg.savefig(fig_dir+"/legend.png", transparent=True)
+	fig_leg.savefig(fig_dir+"/legend.jpg", transparent=True)
 
 def generate_graphics_newer():
 	n_iters = 100
@@ -336,14 +336,14 @@ def generate_graphics_newer():
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for empirical Fr\'echet experiments")
 	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (in seconds)")
-	fig_tab_d.savefig(fig_dir+"/delta_table_empirical.png")
-	fig_tab_t.savefig(fig_dir+"/time_table_empirical.png")
+	fig_tab_d.savefig(fig_dir+"/delta_table_empirical.jpg")
+	fig_tab_t.savefig(fig_dir+"/time_table_empirical.jpg")
 
 
 	figs = [fig_iterations, fig_time]
 	fig_labels = ["iterations", "time"]
 	for fig, fig_label in zip(figs, fig_labels):
-		fig.savefig(fig_dir+"/"+fig_label+"_empirical.png")
+		fig.savefig(fig_dir+"/"+fig_label+"_empirical.jpg")
 
 def generate_graphics_new_cropped():
 	n_iters = 1000
@@ -493,7 +493,7 @@ def generate_graphics_new_cropped():
 	figs = [fig_iterations, fig_time, fig_it_time]
 	fig_labels = ["iterations", "time", "it_time"]
 	for fig, fig_label in zip(figs, fig_labels):
-		fig.savefig(fig_dir+"/"+fig_label+"_cropped.png")
+		fig.savefig(fig_dir+"/"+fig_label+"_cropped.jpg")
 
 	# Make independent legend
 	fig_leg = plt.figure(figsize=(10, 1))
@@ -516,10 +516,10 @@ def generate_graphics_new_cropped():
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs_cropped]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for population Fr\'echet experiments")
 	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (in seconds)")
-	fig_tab_d.savefig(fig_dir+"/delta_table_cropped.png")
-	fig_tab_t.savefig(fig_dir+"/time_table_cropped.png")
+	fig_tab_d.savefig(fig_dir+"/delta_table_cropped.jpg")
+	fig_tab_t.savefig(fig_dir+"/time_table_cropped.jpg")
 
-	fig_leg.savefig(fig_dir+"/legend.png", transparent=True)
+	fig_leg.savefig(fig_dir+"/legend.jpg", transparent=True)
 
 def generate_graphics_newer_cropped():
 	n_iters = 100
@@ -634,14 +634,14 @@ def generate_graphics_newer_cropped():
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs_cropped]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for empirical Fr\'echet experiments")
 	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (in seconds)")
-	fig_tab_d.savefig(fig_dir+"/delta_table_empirical_cropped.png")
-	fig_tab_t.savefig(fig_dir+"/time_table_empirical_cropped.png")
+	fig_tab_d.savefig(fig_dir+"/delta_table_empirical_cropped.jpg")
+	fig_tab_t.savefig(fig_dir+"/time_table_empirical_cropped.jpg")
 
 
 	figs = [fig_iterations, fig_time]
 	fig_labels = ["iterations", "time"]
 	for fig, fig_label in zip(figs, fig_labels):
-		fig.savefig(fig_dir+"/"+fig_label+"_empirical_cropped.png")
+		fig.savefig(fig_dir+"/"+fig_label+"_empirical_cropped.jpg")
 
 #generate_graphics_new()
 #generate_graphics_newer()

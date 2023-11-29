@@ -120,7 +120,7 @@ for j_theta, theta in enumerate(theta_flags):
 		ax.set_zticks([])
 
 #plt.show()
-fig.savefig(fig_dir+"/klein_panes.png")
+fig.savefig(fig_dir+"/klein_panes.jpg")
 plt.close(fig)
 
 ### Polar panes
@@ -150,7 +150,7 @@ for j_theta, theta in enumerate(theta_flags):
 					ha="right", va="center")
 
 #plt.show()
-fig.savefig(fig_dir+"/polar_panes.png")
+fig.savefig(fig_dir+"/polar_panes.jpg")
 plt.close(fig)
 
 ### Patch panes
@@ -173,5 +173,5 @@ for j_theta, theta in enumerate(theta_flags):
 					ha="right", va="center")
 
 #plt.show()
-fig.savefig(fig_dir+"/patch_panes.png")
+fig.savefig(fig_dir+"/patch_panes.jpg")
 plt.close(fig)

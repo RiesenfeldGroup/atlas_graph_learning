@@ -49,7 +49,7 @@ def draw_table_low(p):
 	handle.axes.text(0.5, 0.85, "(n, k)", ha="center",
 				fontsize=10)
 
-	handle.figure.savefig(fig_dir+"/"+file_str_pre+".png")
+	handle.figure.savefig(fig_dir+"/"+file_str_pre+".jpg")
 	#plt.show()
 	plt.close(handle.figure)
 
@@ -91,7 +91,7 @@ def draw_bars_low(p):
 		ax.set_title("n="+str_n+", k="+str_k, fontsize=12)
 	axs[0].set_ylabel("Time to perform 1000 iterations\n(in seconds)",
 			fontsize=12)
-	fig.savefig(fig_dir+"/"+file_str_pre+"_bars.png")
+	fig.savefig(fig_dir+"/"+file_str_pre+"_bars.jpg")
 	#plt.show()
 	plt.close(fig)
 
@@ -136,7 +136,7 @@ def draw_table_high(p):
 	handle.axes.text(0.5, 0.85, "(n, k)", ha="center",
 				fontsize=10)
 
-	handle.figure.savefig(fig_dir+"/"+file_str_pre+".png")
+	handle.figure.savefig(fig_dir+"/"+file_str_pre+".jpg")
 	#plt.show()
 	plt.close(handle.figure)
 
@@ -193,8 +193,8 @@ def draw_time_curves(p):
 	ax_2000 = fig_2000.axes[0]
 	ax_1000.set_title("n=1000, p="+str_p, fontsize=32)
 	ax_2000.set_title("n=2000, p="+str_p, fontsize=32)
-	fig_1000.savefig(fig_dir+"/curves_1000_"+str_p+".png")
-	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".png")
+	fig_1000.savefig(fig_dir+"/curves_1000_"+str_p+".jpg")
+	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".jpg")
 	plt.close(fig_1000)
 	plt.close(fig_2000)
 

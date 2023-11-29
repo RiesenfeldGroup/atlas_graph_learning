@@ -114,7 +114,7 @@ def make_zig_zag_gif(png_dir="graphics/klein/klein_path", filename="klein_path.g
 	cwd = os.getcwd()
 	true_dir = "/".join([cwd, png_dir])
 	for file in os.listdir(true_dir):
-		if ".png" in file:
+		if ".jpg" in file:
 			os.remove("/".join([true_dir, file]))
 	# Counter of number of images made
 	ind = 0
@@ -130,7 +130,7 @@ def make_zig_zag_gif(png_dir="graphics/klein/klein_path", filename="klein_path.g
 		format_polar_axes(ax1)
 		patch = theta_phi_to_patch(theta, phi)
 		draw_image_patch(patch, ax2)
-		fig.savefig(true_dir+"/"+str(j)+".png")
+		fig.savefig(true_dir+"/"+str(j)+".jpg")
 		plt.close(fig)
 		ind += 1
 	# Make horizontal movement
@@ -152,13 +152,13 @@ def make_zig_zag_gif(png_dir="graphics/klein/klein_path", filename="klein_path.g
 		format_polar_axes(ax1)
 		patch = theta_phi_to_patch(theta_eff, phi_eff)
 		draw_image_patch(patch, ax2)
-		fig.savefig(true_dir+"/"+str(j+n_phis)+".png")
+		fig.savefig(true_dir+"/"+str(j+n_phis)+".jpg")
 		plt.close(fig)
 		ind += 1
 	# Make GIF
 	with im.get_writer(true_dir+"/"+filename, mode="I") as writer:
 		for j in tqdm(range(ind)):
-			image = im.imread(true_dir+"/"+str(j)+".png")
+			image = im.imread(true_dir+"/"+str(j)+".jpg")
 			writer.append_data(image)
 
 def make_pos_gif(png_dir="graphics/klein/pos_path", filename="pos_path.gif"):
@@ -166,7 +166,7 @@ def make_pos_gif(png_dir="graphics/klein/pos_path", filename="pos_path.gif"):
 	cwd = os.getcwd()
 	true_dir = "/".join([cwd, png_dir])
 	for file in os.listdir(true_dir):
-		if ".png" in file:
+		if ".jpg" in file:
 			os.remove("/".join([true_dir, file]))
 	# Counter of number of images made
 	ind = 0
@@ -193,13 +193,13 @@ def make_pos_gif(png_dir="graphics/klein/pos_path", filename="pos_path.gif"):
 		ax1.add_patch(rect_lower)
 		patch = theta_phi_to_patch(theta, phi_lower)
 		draw_image_patch(patch, ax2)
-		fig.savefig(true_dir+"/"+str(j)+".png")
+		fig.savefig(true_dir+"/"+str(j)+".jpg")
 		plt.close(fig)
 		ind += 1
 	# Make GIF
 	with im.get_writer(true_dir+"/"+filename, mode="I") as writer:
 		for j in tqdm(range(ind)):
-			image = im.imread(true_dir+"/"+str(j)+".png")
+			image = im.imread(true_dir+"/"+str(j)+".jpg")
 			writer.append_data(image)
 
 def make_neg_gif(png_dir="graphics/klein/neg_path", filename="neg_path.gif"):
@@ -207,7 +207,7 @@ def make_neg_gif(png_dir="graphics/klein/neg_path", filename="neg_path.gif"):
 	cwd = os.getcwd()
 	true_dir = "/".join([cwd, png_dir])
 	for file in os.listdir(true_dir):
-		if ".png" in file:
+		if ".jpg" in file:
 			os.remove("/".join([true_dir, file]))
 	# Counter of number of images made
 	ind = 0
@@ -231,13 +231,13 @@ def make_neg_gif(png_dir="graphics/klein/neg_path", filename="neg_path.gif"):
 		ax1.add_patch(rect)
 		patch = theta_phi_to_patch(theta, phi)
 		draw_image_patch(patch, ax2)
-		fig.savefig(true_dir+"/"+str(j)+".png")
+		fig.savefig(true_dir+"/"+str(j)+".jpg")
 		plt.close(fig)
 		ind += 1
 	# Make GIF
 	with im.get_writer(true_dir+"/"+filename, mode="I") as writer:
 		for j in tqdm(range(ind)):
-			image = im.imread(true_dir+"/"+str(j)+".png")
+			image = im.imread(true_dir+"/"+str(j)+".jpg")
 			writer.append_data(image)
 def u_v_to_xyz(u, v):
 	sinu = np.sin(u)
@@ -301,7 +301,7 @@ def draw_pos_and_neg_paths():
 	format_polar_axes(ax1)
 	draw_klein_bottle(ax2)
 	ax2.plot(xs_pos, ys_pos, zs_pos, color="g")
-	fig.savefig("graphics/klein/pos_path.png")
+	fig.savefig("graphics/klein/pos_path.jpg")
 	plt.close(fig)
 	print("Draw negative path")
 	fig = plt.figure(figsize=(10, 5))
@@ -311,7 +311,7 @@ def draw_pos_and_neg_paths():
 	format_polar_axes(ax1)
 	draw_klein_bottle(ax2)
 	ax2.plot(xs_neg, ys_neg, zs_neg, color="b")
-	fig.savefig("graphics/klein/neg_path.png")
+	fig.savefig("graphics/klein/neg_path.jpg")
 	plt.close(fig)
 
 def single_point_and_patch(theta, phi, filename):
@@ -352,13 +352,13 @@ def rotating_klein_bottle():
 			labels = [""]*len(ticks)
 			getattr(ax, "set_"+let+"ticklabels")(labels)
 		# Save graphic
-		fig.savefig(png_dir+str(j)+".png")
+		fig.savefig(png_dir+str(j)+".jpg")
 		plt.close(fig)
 		ind += 1
 	# Save GIF
 	with im.get_writer(png_dir+"rotating_bottle.gif", mode="I") as writer:
 		for j in tqdm(range(ind)):
-			image = im.imread(png_dir+str(j)+".png")
+			image = im.imread(png_dir+str(j)+".jpg")
 			writer.append_data(image)
 
 def draw_pos_and_neg_path_scatters():
@@ -465,7 +465,7 @@ def draw_pos_and_neg_path_scatters():
 	for let in letters:
 		ticks = getattr(ax2, "get_"+let+"ticks")()
 		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
-	fig.savefig("graphics/klein/pos_path_scatter_ideal.png")
+	fig.savefig("graphics/klein/pos_path_scatter_ideal.jpg")
 	plt.close(fig)
 	print("Draw negative path")
 	fig = plt.figure(figsize=(10, 5))
@@ -487,7 +487,7 @@ def draw_pos_and_neg_path_scatters():
 	for let in letters:
 		ticks = getattr(ax2, "get_"+let+"ticks")()
 		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
-	fig.savefig("graphics/klein/neg_path_scatter_ideal.png")
+	fig.savefig("graphics/klein/neg_path_scatter_ideal.jpg")
 	plt.close(fig)
 
 def draw_pos_and_neg_path_stored_scatters():
@@ -614,7 +614,7 @@ def draw_pos_and_neg_path_stored_scatters():
 	for let in letters:
 		ticks = getattr(ax2, "get_"+let+"ticks")()
 		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
-	fig.savefig("graphics/klein/pos_path_scatter.png")
+	fig.savefig("graphics/klein/pos_path_scatter.jpg")
 	plt.close(fig)
 	print("Draw negative path")
 	fig = plt.figure(figsize=(10, 10))
@@ -641,7 +641,7 @@ def draw_pos_and_neg_path_stored_scatters():
 	for let in letters:
 		ticks = getattr(ax2, "get_"+let+"ticks")()
 		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
-	fig.savefig("graphics/klein/neg_path_scatter.png")
+	fig.savefig("graphics/klein/neg_path_scatter.jpg")
 	plt.close(fig)
 	print("Draw boundary")
 	fir = plt.figure(figsize=(10, 10))
@@ -668,5 +668,5 @@ def draw_pos_and_neg_path_stored_scatters():
 	for let in letters:
 		ticks = getattr(ax2, "get_"+let+"ticks")()
 		getattr(ax2, "set_"+let+"ticklabels")(["" for item in ticks])
-	fig.savefig("graphics/klein/bou_path_scatter.png")
+	fig.savefig("graphics/klein/bou_path_scatter.jpg")
 	plt.close(fig)

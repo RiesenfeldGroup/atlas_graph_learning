@@ -477,10 +477,10 @@ def atlas_graph_diagram():
 			draw_sphere(ax)
 			format_ax_3d(ax)
 
-	#fig.savefig("graphics/sphere_ag.png")
-	fig_nx.savefig("graphics/sphere_ag_nx.png", transparent=True,
+	#fig.savefig("graphics/sphere_ag.jpg")
+	fig_nx.savefig("graphics/sphere_ag_nx.jpg", transparent=True,
 			dpi=600)
-	fig_charts.savefig("graphics/sphere_ag_charts.png", transparent=True)
+	fig_charts.savefig("graphics/sphere_ag_charts.jpg", transparent=True)
 	plt.close(fig_nx)
 	plt.close(fig_charts)
 	#plt.show()
@@ -582,7 +582,7 @@ def transition_map_example_pre():
 		ax_j.plot(xxx, yyy, zzz, linestyle="dashed",
 			color="r")
 
-	fig.savefig("graphics/sphere_transition_ex.png")
+	fig.savefig("graphics/sphere_transition_ex.jpg")
 	plt.close(fig)
 	#plt.show()
 
@@ -669,5 +669,5 @@ def make_three_subplots():
 	#plt.show()
 	figs = [fig_0, fig_1, fig_2]
 	for j, fig in enumerate(figs):
-		fig.savefig("graphics/three_subplots_"+str(j)+".png")
+		fig.savefig("graphics/three_subplots_"+str(j)+".jpg")
 		plt.close(fig)

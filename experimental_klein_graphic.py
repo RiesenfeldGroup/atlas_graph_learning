@@ -113,7 +113,7 @@ def make_experimental_timelapse():
 		ax.set_ylabel(r"$\phi$", fontsize=32)
 		ax.set_box_aspect(1)
 
-		fig.savefig("graphics/klein/experimental_graphic_"+str(step)+".png")
+		fig.savefig("graphics/klein/experimental_graphic_"+str(step)+".jpg")
 		plt.close(fig)
 
 make_experimental_timelapse()
