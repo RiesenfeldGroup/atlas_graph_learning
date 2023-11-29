@@ -290,9 +290,9 @@ $\mathbf{GPD}(\mathcal X , p)$ (Appendix \ref{sec:geodesic_power_distribution}).
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.54\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{grassmann_graphics_nuevo/time_cropped.png}
-    \includegraphics[width=0.42\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{graphics/grass_tables/curves_2000_2.png}\vspace{0.5cm} \\
-    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
+    \includegraphics[width=0.54\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{grassmann_graphics_nuevo/time_cropped.jpg}
+    \includegraphics[width=0.42\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{graphics/grass_tables/curves_2000_2.jpg}\vspace{0.5cm} \\
+    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}
     \caption{\footnotesize \textbf{On the Grassmannian, quasi-Euclidean updates on the atlas graph representation converge to the population Fr\'echet mean faster than other first-order update schemes.} 
     \textbf{a.} Plots show the Grassmann distance (y axis) between the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and the estimate at each time point (x axis) from each first-order update scheme (color), for varying values of $p$ (rows) and of $n$ and $k$ (columns). \textbf{b.} The run time for 1000 iterations (y axis) is shown as a function of different variants of online subspace learning of the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for $n=5000$ and $p=2$, with emphasis on run-time as a function of $k$. MANOPT and GiFEE are excluded due to their run-times being prohibitively long. Note that, for even $n$, the dimension of $\mathbf{Gr}_{n,k}$ is maximal when $k=n/2$.}
     \label{fig:table_high_nk}
@@ -411,9 +411,9 @@ Under the Euclidean inner product, $T_p\mathcal{M}$ has a unique orthocomplement
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_0.png}$\xrightarrow[\text{as}]{\text{observed}}$
-    \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_1.png}$\xrightarrow[\text{by}]{\text{approximated}}$
-    \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_2.png}
+    \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_0.jpg}$\xrightarrow[\text{as}]{\text{observed}}$
+    \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_1.jpg}$\xrightarrow[\text{by}]{\text{approximated}}$
+    \includegraphics[width=0.25\columnwidth, align=c]{graphics/three_subplots_2.jpg}
     \caption{\footnotesize \textbf{A schematic for learning manifold structure from point cloud data using atlas graphs.} The Riemannian geometry of a manifold might not be able to be observed directly; however, its geometry can be learned from point clouds sampled from the manifold. An atlas graph can then be learned from this point cloud to recover the geometry of the underlying manifold. Because the manifold exists, any dimensionality reduction technique used on data generated from the manifold should respect the manifold's geometry without artificially inducing or removing features.}
     \label{fig:three_subplots}
 \end{figure}
@@ -431,10 +431,10 @@ While these maps do not form a group (i.e., $\tilde{\psi}_{\alpha\beta}\circ\til
 \subsection{An atlas graph representation of Carlsson's natural image patches}\label{sec:carlsson_example}
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/positive_example.png}
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/pos_path_scatter_ideal.png} \\
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/negative_example.png}
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/neg_path_scatter_ideal.png}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/positive_example.jpg}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/pos_path_scatter_ideal.jpg} \\
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/negative_example.jpg}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/neg_path_scatter_ideal.jpg}
     \caption{\footnotesize \textbf{Convex and concave patches are disjoint classes on the Carlsson manifold for which there exists an intuitive separating boundary.} Top left: an example of a convex patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Top right: A sample of convex patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right). Bottom left: an example of a concave patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom right: A sample of concave patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
     \label{fig:pos_class}
 \end{figure}
@@ -450,8 +450,8 @@ Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.png}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.png} \\
-    \includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.png}
+    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.jpg}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.jpg} \\
+    \includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.jpg}
     \caption{\footnotesize \textbf{The coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph}, in three different representations.} Top left: coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Top right: the same coordinate charts depicted on the Karcher representation of the Klein bottle. Bottom: the centers of these coordinate charts, depicted as high-contrast, $3\times3$ patches.}
     \label{fig:carlsson_atlas graph}
 \end{figure}
@@ -635,15 +635,15 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \begin{figure}[t]
     \centering
-    \includegraphics[height=0.6\columnwidth, trim={3cm 0cm 3cm 3cm}]{graphics/sphere_ag_charts.png} \\
-    \includegraphics[height=0.6\columnwidth, trim={3cm 3cm 3cm 3cm}]{graphics/sphere_ag_nx.png}
+    \includegraphics[height=0.6\columnwidth, trim={3cm 0cm 3cm 3cm}]{graphics/sphere_ag_charts.jpg} \\
+    \includegraphics[height=0.6\columnwidth, trim={3cm 3cm 3cm 3cm}]{graphics/sphere_ag_nx.jpg}
     \caption{\footnotesize Caption}
     \label{fig:sphere_ag}
 \end{figure}
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.95\columnwidth]{graphics/sphere_transition_ex.png}
+    \includegraphics[width=0.95\columnwidth]{graphics/sphere_transition_ex.jpg}
     \caption{\footnotesize Caption}
     \label{fig:sphere_transition}
 \end{figure}
@@ -659,14 +659,14 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_250.png}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_500.png}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_750.png}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1000.png} \\
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1250.png}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1500.png}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1750.png}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_2000.png}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_250.jpg}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_500.jpg}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_750.jpg}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1000.jpg} \\
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1250.jpg}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1500.jpg}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1750.jpg}
+    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_2000.jpg}
     \caption{\footnotesize \textbf{Our implementation of the RPB algorithm on this atlas graph of the Carlsson manifold learns an boundary separating convex and concave patches.} The paths on the Carlsson manifold traversed by simultaneously integrating 1) our modified version of the Yao principal flow ODE (Equation (\ref{eqn:modified_yao})) for the class of convex patches; 2) the same ODE for the class of concave patches; and 3) the Riemannian principal boundary ODE, shown in polar coordinates.}
     \label{fig:gradual_path}
 \end{figure}
@@ -674,7 +674,7 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.png}\includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.png}
+    \includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/pos_path_scatter.jpg}\includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/neg_path_scatter.jpg}\includegraphics[width=0.3\columnwidth, trim={0.8cm, 1.8cm, 0.8cm, 1.8cm}]{graphics/klein/bou_path_scatter.jpg}
     \caption{\footnotesize \textbf{In addition to learning a discriminating boundary, the RPB algorithm on this atlas graph of the Carlsson manifold recreates representations of the convex and concave patches.} Left: the path on the Carlsson manifold traversed by integrating our modified version of the Yao principal flow ODE (Equation (\ref{eqn:modified_yao})) for the class of convex patches. Middle: the path similarly traversed for the class of concave patches. Right: The path traversed on the Carlsson manifold using the Riemannian principal boundary algorithm, made by interpolating between the ODE solutions for the convex and concave classes.}
     \label{fig:actual_path}
 \end{figure}
@@ -778,10 +778,10 @@ First application of RPB (and therefore, any Riemannian optimization/learning ro
 
 \begin{figure}[t]
     \centering
-    %\includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations_cropped.png} \\
-    \includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.png}
-    \includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.png} \\
-    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.png}
+    %\includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations_cropped.jpg} \\
+    \includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}
+    \includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg} \\
+    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}
     \caption{\footnotesize \textbf{The accuracy loss from using quasi-Euclidean updates is negligible in comparison to other first-order update schemes on the Grassmann manifold.} Left: The Grassmann distance between each iterate and the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. Right: The Grassmann distance between each iterate and the empirical Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. The observations constituting the empirical distribution are drawn from $\mathbf{GPD}(\mathcal{X},p)$ as in Appendix \ref{sec:geodesic_power_distribution}.}
     \label{fig:population_frechet_error}
 \end{figure}
@@ -921,8 +921,8 @@ For the Sritharan parametrization of the Klein bottle, coordinates $(\theta,\phi
     \centering
     Atlas graph sample\hspace{1.8in}Klein sample
     
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h1_atlas.png}
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h1_actual.png}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h1_atlas.jpg}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h1_actual.jpg}
     \caption{\footnotesize \textbf{This atlas graph representation of the Carlsson manifold preserves the H1 homology group of Carlsson's space of natural image patches.} Persistence diagrams computed from points sampled from the atlas graph representation of Carlsson's natural image patches (left) and from Sritharan's parametrization of the Klein bottle (right).}
     \label{fig:h1_homology}
 \end{figure}
@@ -931,8 +931,8 @@ For the Sritharan parametrization of the Klein bottle, coordinates $(\theta,\phi
     \centering
     Atlas graph sample\hspace{1.8in}Klein sample
 
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h2_atlas.png}
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h2_actual.png}
+    \includegraphics[width=0.45\columnwidth, trim={3cm 2cm 0.25cm 2cm}]{graphics/klein/homology/h2_atlas.jpg}
+    \includegraphics[width=0.45\columnwidth, trim={3cm 2cm 0.25cm 2cm}]{graphics/klein/homology/h2_actual.jpg}
     \caption{\footnotesize \textbf{This atlas graph representation of the Carlsson manifold preserves the H2 homology group of Carlsson's space of natural image patches.} Persistence diagrams computed from points sampled from our atlas graph representation of Carlsson's natural image patches (left) and from Sritharan's parametrization of the Klein bottle (right).}
     \label{fig:h2_homology}
 \end{figure}
