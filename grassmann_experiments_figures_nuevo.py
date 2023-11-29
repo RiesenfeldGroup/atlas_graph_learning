@@ -122,10 +122,10 @@ def generate_graphics_new():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj != (n_ps - 1):
 				ax.set_xticks([])
@@ -157,10 +157,10 @@ def generate_graphics_new():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj == (n_ps - 1):
 				ax.set_xlabel("Time", fontsize=fontsize_col)
@@ -181,10 +181,10 @@ def generate_graphics_new():
 			ax.set_yticks([0, y_hi])
 			ax.set_yticklabels([r"$0$", r"$t$"], fontsize=fs_yt)
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nTime",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nTime",
 					fontsize=fontsize_row)
 			if jj == (n_ps - 1):
 				ax.set_xlabel("Iteration", fontsize=fontsize_col)
@@ -287,10 +287,10 @@ def generate_graphics_newer():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj != (n_ps - 1):
 				ax.set_xticks([])
@@ -322,10 +322,10 @@ def generate_graphics_newer():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj == (n_ps - 1):
 				ax.set_xlabel("Time", fontsize=fontsize_col)
@@ -419,10 +419,10 @@ def generate_graphics_new_cropped():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj != (n_ps_cropped - 1):
 				ax.set_xticks([])
@@ -455,10 +455,10 @@ def generate_graphics_new_cropped():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj == (n_ps_cropped - 1):
 				ax.set_xlabel("Time (seconds)", fontsize=fontsize_col)
@@ -479,10 +479,10 @@ def generate_graphics_new_cropped():
 			ax.set_yticks([0, y_hi])
 			ax.set_yticklabels([r"$0$", r"$t$"], fontsize=fs_yt)
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nTime",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nTime",
 					fontsize=fontsize_row)
 			if jj == (n_ps_cropped - 1):
 				ax.set_xlabel("Iteration", fontsize=fontsize_col)
@@ -585,10 +585,10 @@ def generate_graphics_newer_cropped():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj != (n_ps_cropped - 1):
 				ax.set_xticks([])
@@ -620,10 +620,10 @@ def generate_graphics_newer_cropped():
 				fontsize=fs_yt)
 			ax.set_yscale("log")
 			if jj == 0:
-				ax.set_title("n = "+str(n)+", k = "+str(k),
+				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel("p = "+str(p)+"\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
 					fontsize=fontsize_row)
 			if jj == (n_ps_cropped - 1):
 				ax.set_xlabel("Time", fontsize=fontsize_col)

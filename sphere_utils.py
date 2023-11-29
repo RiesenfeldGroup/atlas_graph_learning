@@ -6,6 +6,10 @@ from matplotlib.gridspec import GridSpec
 import networkx as nx
 from tqdm import tqdm
 
+# Use LaTeX
+plt.rcParams.update({"text.usetex": True,
+			"text.latex.preamble": r"\usepackage{amsfonts}"})
+
 twopi = 2*np.pi
 rt2 = np.sqrt(2)
 NoneType = type(None)
@@ -308,7 +312,7 @@ def format_ax_3d(ax, setlim=True, fontsize=20):
 	for let in letters:
 		if setlim:
 			getattr(ax, "set_"+let+"lim")(-lim_val, lim_val)
-		getattr(ax, "set_"+let+"label")(let, labelpad=-10,
+		getattr(ax, "set_"+let+"label")(r"$"+let+"$", labelpad=-10,
 			fontsize=fontsize)
 		ticks = getattr(ax, "get_"+let+"ticks")()
 		getattr(ax, "set_"+let+"ticklabels")([""]*len(ticks))

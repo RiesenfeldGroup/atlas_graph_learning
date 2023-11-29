@@ -11,6 +11,9 @@ from tqdm import tqdm
 
 from yao_utils import klein_atlas, find_closest_theta_phi_brute
 
+plt.rcParams.update({"text.usetex": True,
+                        "text.latex.preamble": r"\usepackage{amsfonts}"})
+
 # Klein bottle constants
 a = 3.0
 b = 4.0

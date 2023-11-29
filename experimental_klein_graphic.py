@@ -6,6 +6,9 @@ from tqdm import tqdm
 
 from klein_utils import *
 
+plt.rcParams.update({"text.usetex": True,
+                        "text.latex.preamble": r"\usepackage{amsfonts}"})
+
 # Get classification data
 class_data_dir = "data/klein_synthetic"
 thetas_neg = np.load(class_data_dir+"/thetas_neg_razor_big.npy")
@@ -103,7 +106,7 @@ def make_experimental_timelapse():
 				cb.set_label("Iteration", fontsize=32)
 			ticks = [0, step//2, step]
 			cb.set_ticks(ticks)
-			cb.set_ticklabels([str(tick) for tick in ticks], fontsize=32)
+			cb.set_ticklabels([(r"$"+str(tick)+"$") for tick in ticks], fontsize=32)
 
 		ax.set_xticks([0, np.pi])
 		ax.set_xticklabels([r"$0$", r"$\pi$"], fontsize=32)
