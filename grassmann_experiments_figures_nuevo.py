@@ -125,7 +125,7 @@ def generate_graphics_new():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj != (n_ps - 1):
 				ax.set_xticks([])
@@ -160,7 +160,7 @@ def generate_graphics_new():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj == (n_ps - 1):
 				ax.set_xlabel("Time", fontsize=fontsize_col)
@@ -217,7 +217,7 @@ def generate_graphics_new():
 	row_labels = [("p = "+str(p)) for p in ps]
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for population Fr\'echet experiments")
-	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (in seconds)")
+	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (sec.)")
 	fig_tab_d.savefig(fig_dir+"/delta_table.jpg")
 	fig_tab_t.savefig(fig_dir+"/time_table.jpg")
 
@@ -290,7 +290,7 @@ def generate_graphics_newer():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj != (n_ps - 1):
 				ax.set_xticks([])
@@ -325,7 +325,7 @@ def generate_graphics_newer():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj == (n_ps - 1):
 				ax.set_xlabel("Time", fontsize=fontsize_col)
@@ -335,7 +335,7 @@ def generate_graphics_newer():
 	row_labels = [("p = "+str(p)) for p in ps]
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for empirical Fr\'echet experiments")
-	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (in seconds)")
+	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (sec.)")
 	fig_tab_d.savefig(fig_dir+"/delta_table_empirical.jpg")
 	fig_tab_t.savefig(fig_dir+"/time_table_empirical.jpg")
 
@@ -422,7 +422,7 @@ def generate_graphics_new_cropped():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj != (n_ps_cropped - 1):
 				ax.set_xticks([])
@@ -458,10 +458,10 @@ def generate_graphics_new_cropped():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj == (n_ps_cropped - 1):
-				ax.set_xlabel("Time (seconds)", fontsize=fontsize_col)
+				ax.set_xlabel("Time (sec.)", fontsize=fontsize_col)
 			#ax.set_title("p = "+str(p))
 			#ax.set_xlabel("Time (s)")
 
@@ -515,7 +515,7 @@ def generate_graphics_new_cropped():
 	row_labels = [("p = "+str(p)) for p in ps_cropped]
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs_cropped]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for population Fr\'echet experiments")
-	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (in seconds)")
+	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for population Fr\'echet experiments (sec.)")
 	fig_tab_d.savefig(fig_dir+"/delta_table_cropped.jpg")
 	fig_tab_t.savefig(fig_dir+"/time_table_cropped.jpg")
 
@@ -588,7 +588,7 @@ def generate_graphics_newer_cropped():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj != (n_ps_cropped - 1):
 				ax.set_xticks([])
@@ -623,7 +623,7 @@ def generate_graphics_newer_cropped():
 				ax.set_title(r"$n = "+str(n)+"$, $k = "+str(k)+"$",
 					fontsize=fontsize_col)
 			if j == 0:
-				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann Distance",
+				ax.set_ylabel(r"$p = "+str(p)+"$\nGrassmann dist.",
 					fontsize=fontsize_row)
 			if jj == (n_ps_cropped - 1):
 				ax.set_xlabel("Time", fontsize=fontsize_col)
@@ -633,7 +633,7 @@ def generate_graphics_newer_cropped():
 	row_labels = [("p = "+str(p)) for p in ps_cropped]
 	col_labels = [("(n, k) = "+str(pair)) for pair in nk_pairs_cropped]
 	fig_tab_d = draw_table(data_d, row_labels, col_labels, r"$\delta$ for empirical Fr\'echet experiments")
-	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (in seconds)")
+	fig_tab_t = draw_table(data_t, row_labels, col_labels, r"$t$ for empirical Fr\'echet experiments (sec.)")
 	fig_tab_d.savefig(fig_dir+"/delta_table_empirical_cropped.jpg")
 	fig_tab_t.savefig(fig_dir+"/time_table_empirical_cropped.jpg")
 

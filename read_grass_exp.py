@@ -43,9 +43,9 @@ def draw_table_low(p):
 	handle.axes.spines[:].set_visible(False)
 	handle.axes.set_xticks([])
 	handle.axes.set_yticks([])
-	label_str = "Time to perform 1000 iterations (in seconds), p = "+str(p)
+	label_str = "Time to perform 1000 iterations (sec.), p = "+str(p)
 	handle.axes.text(0.5, 1.0, label_str, ha="center",
-				fontsize=12)
+				fontsize=14)
 	handle.axes.text(0.5, 0.85, "(n, k)", ha="center",
 				fontsize=10)
 
@@ -89,8 +89,8 @@ def draw_bars_low(p):
 		str_n = str(n)
 		str_k = str(k)
 		ax.set_title("n="+str_n+", k="+str_k, fontsize=12)
-	axs[0].set_ylabel("Time to perform 1000 iterations\n(in seconds)",
-			fontsize=12)
+	axs[0].set_ylabel("Time to perform 1000 iterations\n(sec.)",
+			fontsize=14)
 	fig.savefig(fig_dir+"/"+file_str_pre+"_bars.jpg")
 	#plt.show()
 	plt.close(fig)
@@ -130,9 +130,9 @@ def draw_table_high(p):
 	handle.axes.spines[:].set_visible(False)
 	handle.axes.set_xticks([])
 	handle.axes.set_yticks([])
-	label_str = "Time to perform 1000 iterations (in seconds), p = "+str(p)
+	label_str = "Time to perform 1000 iterations (sec.), p = "+str(p)
 	handle.axes.text(0.5, 1.0, label_str, ha="center",
-				fontsize=12)
+				fontsize=14)
 	handle.axes.text(0.5, 0.85, "(n, k)", ha="center",
 				fontsize=10)
 
@@ -185,14 +185,14 @@ def draw_time_curves(p):
 		ax.set_xticklabels([str(k_val) for k_val in k_vals], fontsize=24)
 		yticks = ax.get_yticks()
 		ax.set_yticklabels([str(int(tick)) for tick in yticks], fontsize=24)
-		ax.set_ylabel("Time to perform 1000 iterations (in seconds)", fontsize=24)
-		ax.set_xlabel("k", fontsize=32)
+		ax.set_ylabel("Time to perform 1000 iterations (sec.)", fontsize=24)
+		ax.set_xlabel(r"$k$", fontsize=32)
 		ax.legend(impps_cap, fontsize=24)
 
 	ax_1000 = fig_1000.axes[0]
 	ax_2000 = fig_2000.axes[0]
-	ax_1000.set_title("n=1000, p="+str_p, fontsize=32)
-	ax_2000.set_title("n=2000, p="+str_p, fontsize=32)
+	ax_1000.set_title(r"$n=1000$, $p="+str_p+"$", fontsize=32)
+	ax_2000.set_title(r"$n=2000$, $p="+str_p+"$", fontsize=32)
 	fig_1000.savefig(fig_dir+"/curves_1000_"+str_p+".jpg")
 	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".jpg")
 	plt.close(fig_1000)

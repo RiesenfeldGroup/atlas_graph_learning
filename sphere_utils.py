@@ -308,7 +308,7 @@ def draw_plane(ax, let, sign=1, alpha=0.3, color="grey",
 			x_neg, y_neg, z_neg = neg_pt
 			ax.plot([x, x_neg], [y, y_neg], [z, z_neg], color="k")
 
-def format_ax_3d(ax, setlim=True, fontsize=20):
+def format_ax_3d(ax, setlim=True, fontsize=40):
 	for let in letters:
 		if setlim:
 			getattr(ax, "set_"+let+"lim")(-lim_val, lim_val)
@@ -662,8 +662,8 @@ def make_three_subplots():
 	ax_2.plot_surface(X_xy, Y_xy, Z_xy, color="b", alpha=0.3)
 	ax_2.plot_surface(X_xz, Y_xz, Z_xz, color="r", alpha=0.3)
 
-	fs_axes = 30
-	fs_title = 40
+	fs_axes = 60
+	fs_title = 60
 	for ax in axs:
 		format_ax_3d(ax, fontsize=fs_axes)
 	ax_0.set_title(r"Manifold embedded"+"\n"+"into $\mathbb{R}^n$", fontsize=fs_title)
