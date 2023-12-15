@@ -187,7 +187,7 @@ def draw_time_curves(p):
 		ax.set_yticklabels([str(int(tick)) for tick in yticks], fontsize=24)
 		ax.set_ylabel("Time to perform 1000 iterations (sec.)", fontsize=24)
 		ax.set_xlabel(r"$k$", fontsize=32)
-		ax.legend(impps_cap, fontsize=24)
+		#ax.legend(impps_cap, fontsize=24)
 
 	ax_1000 = fig_1000.axes[0]
 	ax_2000 = fig_2000.axes[0]
