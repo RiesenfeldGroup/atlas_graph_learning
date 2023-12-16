@@ -302,8 +302,10 @@ To compute first-order updates on the atlas graph representation (ATLAS\_update,
     \label{fig:table_high_nk}
 \end{figure}
 
- The Grassmann representation frameworks we compare against are 1) the original GiFEE algorithm (pseudocode in Algorithm~{\ref{alg:gifee}); 2) Pymanopt, using exponential maps for first-order updates (MANOPT; pseudocode in Algorithm~\ref{alg:manopt}); and 3)  Pymanopt, using retractions for first-order updates (MANOPT-RET; pseudocode in Algorithm~\ref{alg:manopt_ret}). As a baseline, we also include an implementation of online PCA (oPCA) 
- based on Oja's rule, though it does not apply to manifolds beyond the Grassmanian, because oPCA is theoretically optimal for online subspace learning in the case of sub-Gaussian data~\citep{liang_2022}.
+The Grassmann representation frameworks we compare against are 1) the original GiFEE algorithm (pseudocode in Algorithm~{\ref{alg:gifee}); 2) Pymanopt, using exponential maps for first-order updates (MANOPT; pseudocode in Algorithm~\ref{alg:manopt}); and 3)  Pymanopt, using retractions for first-order updates (MANOPT-RET; pseudocode in Algorithm~\ref{alg:manopt_ret}). As a baseline, we also include an implementation of online PCA (oPCA) based on Oja's rule, though it does not apply to manifolds beyond the Grassmanian, because oPCA is theoretically optimal for online subspace learning in the case of sub-Gaussian data~\citep{liang_2022}.
+
+All of the first-order update schemes used in the experiment are of the form
+
 
 \textbf{We find that first-order updates on the atlas graph representation have a run-time advantage for almost all values of $n$ and $k$ (Fig.~\ref{fig:table_high_nk}a). The advantage grows as $k$ increases, for fixed $n$ (Fig.~\ref{fig:table_high_nk}b).} All methods have similar and high accuracy as a function of the number of iterations (Fig.~\ref{fig:population_frechet_error}).
 
@@ -461,7 +463,7 @@ Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.jpg}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.jpg}
+    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes_small.jpg}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes_small.jpg}
     %\includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.jpg}
     \vspace{-1cm}
     \caption{\textbf{The approximate coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph} cover the entire manifold.} Left: coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Right: the same coordinate charts depicted on the Karcher representation of the Klein bottle.}
@@ -684,14 +686,14 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_250.jpg}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_500.jpg}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_750.jpg}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1000.jpg} \\
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1250.jpg}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1500.jpg}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_1750.jpg}
-    \includegraphics[width=0.23\columnwidth]{graphics/klein/experimental_graphic_2000.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_250.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_500.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_750.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_1000.jpg} \\
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_1250.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_1500.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_1750.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 2cm, 2.5cm}]{graphics/klein/experimental_graphic_2000.jpg}
     \caption{\textbf{Our implementation of the RPB algorithm on this atlas graph of the Carlsson manifold learns an boundary separating convex and concave patches.} The paths on the Carlsson manifold traversed by simultaneously integrating 1) our modified version of the Yao principal flow ODE (Equation (\ref{eqn:modified_yao})) for the class of convex patches; 2) the same ODE for the class of concave patches; and 3) the Riemannian principal boundary ODE, shown in polar coordinates.}
     \label{fig:gradual_path}
 \end{figure}
