@@ -2,8 +2,6 @@
 
 \usepackage{blindtext}
 
-\usepackage{jmlr2e}
-
 
 
 %\documentclass[a4paper]{article}
@@ -20,7 +18,9 @@
 \usepackage{enumitem}
 \usepackage{graphbox}
 %\usepackage{sidecap}
-%\usepackage{subcaption}
+\usepackage{subcaption}
+
+\usepackage{jmlr2e}
 
 % Math operator for tangent vectors
 %\DeclareMathOperator{\tv}{\vec\xi}
@@ -295,8 +295,8 @@ To compute first-order updates on the atlas graph representation (ATLAS\_update,
 \begin{figure}[t]
     \centering
     \includegraphics[width=0.54\columnwidth, trim={0cm, 0cm, 0cm, 0cm}, align=c]{grassmann_graphics_nuevo/time_cropped.jpg}
-    \includegraphics[width=0.42\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{graphics/grass_tables/curves_2000_2.jpg}\vspace{0.5cm} \\
-    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}
+    \includegraphics[width=0.42\columnwidth, trim={0cm, 2cm, 0cm, 0cm}, align=c]{graphics/grass_tables/curves_2000_2.jpg}\vspace{1.5cm} \\
+    \includegraphics[width=\columnwidth, trim={0cm, 1cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}
     \caption{\textbf{On the Grassmannian, quasi-Euclidean updates on the atlas graph representation converge to the population Fr\'echet mean faster than other first-order update schemes.} 
     \textbf{a.} Plots show the Grassmann distance (y axis) between the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and the estimate at each time point (x axis) from each first-order update scheme (color), for varying values of $p$ (rows) and of $n$ and $k$ (columns). \textbf{b.} The run-time for 1000 iterations (y axis) is shown as a function of $k$ for different first-order update schemes (color), for computing the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for $n=5000$ and $p=2$. MANOPT and GiFEE were excluded due to prohibitively long run-times. The analysis focuses on values of $k$ for $k\leq 1000$ because $\mathbf{Gr}_{n,k}$ is homeomorphic to $\mathbf{Gr}_{n,n-k}$.}
     \label{fig:table_high_nk}
@@ -444,10 +444,17 @@ In this section, we briefly review aspects of Carlsson's high-contrast patches, 
 \subsubsection{Carlsson's high-contrast patches}\label{sec:high_contrast}
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/positive_example.jpg}
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/pos_path_scatter_ideal.jpg} \\
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/negative_example.jpg}
-    \includegraphics[width=0.45\columnwidth]{graphics/klein/neg_path_scatter_ideal.jpg}
+    \begin{subfigure}{0.5\columnwidth}
+        \includegraphics[width=\columnwidth]{carlsson_panes/patch_panes_small.jpg}
+    \end{subfigure}
+    \begin{subfigure}{0.45\columnwidth}
+        \includegraphics[width=\columnwidth]{graphics/klein/pos_path_scatter_ideal.jpg} \\
+        \includegraphics[width=\columnwidth]{graphics/klein/neg_path_scatter_ideal.jpg}
+    \end{subfigure}
+    %\includegraphics[width=0.45\columnwidth]{graphics/klein/positive_example.jpg}
+    %\includegraphics[width=0.45\columnwidth]{graphics/klein/pos_path_scatter_ideal.jpg} \\
+    %\includegraphics[width=0.45\columnwidth]{graphics/klein/negative_example.jpg}
+    %\includegraphics[width=0.45\columnwidth]{graphics/klein/neg_path_scatter_ideal.jpg}
     \caption{\textbf{Convex and concave patches are disjoint classes on the Carlsson manifold for which there exists an intuitive separating boundary.} Top left: an example of a convex patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Top right: A sample of convex patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right). Bottom left: an example of a concave patch  (right), together with its representation on the Carlsson manifold in polar coordinates (left). Bottom right: A sample of concave patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
     \label{fig:pos_class}
 \end{figure}
@@ -463,11 +470,10 @@ Restricting these polynomials to $\{-1,0,1\}\times\{-1,0,1\}$, we get the map $K
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes_small.jpg}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes_small.jpg}
-    %\includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.jpg}
-    \vspace{-1cm}
-    \caption{\textbf{The approximate coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph} cover the entire manifold.} Left: coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Right: the same coordinate charts depicted on the Karcher representation of the Klein bottle.}
-    \label{fig:carlsson_atlas graph}
+    \includegraphics[width=0.45\columnwidth]{carlsson_panes/polar_panes_small.jpg}
+    \includegraphics[width=0.45\columnwidth]{carlsson_panes/klein_panes_small.jpg}
+    \caption{\textbf{Some of the approximate coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph}, the whole of which cover the manifold. } Left: coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Right: the same coordinate charts depicted on the Karcher representation of the Klein bottle. All of the approximate coordinate charts are visualized in Figure~\ref{fig:carlsson_atlas graph}.}
+    \label{fig:carlsson_atlas_partial}
 \end{figure}
 
 \subsubsection{Constructing an approximate atlas graph of the Carlsson manifold}\label{sec:atlas_graph_for_carlsson}
@@ -477,10 +483,9 @@ This atlas graph approximation is used in Section \ref{sec:rpb} to implement a R
 
 \begin{figure}[t]
     \centering
-    Atlas graph sample\hspace{1.8in}Klein sample
-    \includegraphics[width=0.45\columnwidth, trim={3cm 2cm 0.25cm 2cm}]{graphics/klein/homology/h2_atlas.jpg}
-    \includegraphics[width=0.45\columnwidth, trim={3cm 2cm 0.25cm 2cm}]{graphics/klein/homology/h2_actual.jpg}
-    \vspace{1cm}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h2_atlas.jpg}
+    \includegraphics[width=0.45\columnwidth]{graphics/klein/homology/h2_actual.jpg}
+    %\vspace{1cm}
     \caption{\textbf{Our atlas graph representation of the Carlsson manifold preserves the H1 and H2 homology group of Carlsson's space of natural image patches.} Persistence diagrams computed from points sampled from our atlas graph representation of Carlsson's natural image patches (left) and from Sritharan's parametrization of the Klein bottle (right).}
     \label{fig:h2_homology}
 \end{figure}
@@ -799,6 +804,15 @@ First application of RPB (and therefore, any Riemannian optimization/learning ro
 \section*{Appendix}
 
 \section{Supplementary Figures}\label{sec:app_figures}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.jpg}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.jpg}
+    %\includegraphics[width=0.5\columnwidth]{carlsson_panes/patch_panes.jpg}
+    \vspace{-1cm}
+    \caption{\textbf{The approximate coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph} cover the entire manifold.} Left: coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. Right: the same coordinate charts depicted on the Karcher representation of the Klein bottle.}
+    \label{fig:carlsson_atlas graph}
+\end{figure}
 
 \setcounter{figure}{0} %\renewcommand{\figurename}{Fig.}
 \renewcommand{\thefigure}{S\arabic{figure}}
