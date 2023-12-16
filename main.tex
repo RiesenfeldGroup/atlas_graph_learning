@@ -44,7 +44,7 @@
 \usepackage{lastpage}
 %%% Ryan's insertion
 \usepackage{algorithm}
-\usepackage{algpseudocode}
+\usepackage[noend]{algpseudocode}
 \DeclareMathOperator*{\arccot}{arccot}
 %%% End insertion
 \jmlrheading{23}{2022}{1-\pageref{LastPage}}{1/21; Revised 5/22}{9/22}{21-0000}{Robinett, Orecchia, and Riesenfeld}
@@ -304,8 +304,14 @@ To compute first-order updates on the atlas graph representation (ATLAS\_update,
 
 The Grassmann representation frameworks we compare against are 1) the original GiFEE algorithm (pseudocode in Algorithm~{\ref{alg:gifee}); 2) Pymanopt, using exponential maps for first-order updates (MANOPT; pseudocode in Algorithm~\ref{alg:manopt}); and 3)  Pymanopt, using retractions for first-order updates (MANOPT-RET; pseudocode in Algorithm~\ref{alg:manopt_ret}). As a baseline, we also include an implementation of online PCA (oPCA) based on Oja's rule, though it does not apply to manifolds beyond the Grassmanian, because oPCA is theoretically optimal for online subspace learning in the case of sub-Gaussian data~\citep{liang_2022}.
 
-All of the first-order update schemes used in the experiment are of the form
-
+Borrowing notation from \citet{chakraborty_gifme}, all of the non-ATLAS first-order update schemes used in the experiment are of the following form.
+\begin{equation}\label{eqn:log_update}
+    \vec{v}_{i+1}\gets\mathbf{Log}_{M_i}\left(\mathcal{X}_i\right)
+\end{equation}
+\begin{equation}\label{eqn:ret_update}
+    M_{i+1}\gets\textbf{Ret}_{M_i}\left(\frac{1}{i+1}\vec{v}_{i+1}\right)
+\end{equation}
+In Updates \ref{eqn:log_update} and \ref{eqn:ret_update}, $M_i\in\mathbf{Gr}_{n,k}$ denotes the online Fr\'echet mean approximant at iteration $i$, $\mathcal{X}_{i+1}\in\mathbf{Gr}_{n,k}$ is the $(i+1)$th observation, $\mathbf{Log}_{\mathcal{X}}\mathcal{Y}$ denotes the Riemannian logarithm of $\mathcal{Y}$ at $\mathcal{X}$, and $\mathbf{Ret}_{\mathcal{X}}\left(\vec{v}\right)$ is the retraction of $\vec{v}\in T_{\mathcal{X}}\mathbf{Gr}_{n,k}$ for some choice of retraction fixed by the update scheme.
 
 \textbf{We find that first-order updates on the atlas graph representation have a run-time advantage for almost all values of $n$ and $k$ (Fig.~\ref{fig:table_high_nk}a). The advantage grows as $k$ increases, for fixed $n$ (Fig.~\ref{fig:table_high_nk}b).} All methods have similar and high accuracy as a function of the number of iterations (Fig.~\ref{fig:population_frechet_error}).
 
@@ -805,6 +811,9 @@ First application of RPB (and therefore, any Riemannian optimization/learning ro
 
 \section{Supplementary Figures}\label{sec:app_figures}
 
+\setcounter{figure}{0} %\renewcommand{\figurename}{Fig.}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
 \begin{figure}[t]
     \centering
     \includegraphics[width=0.5\columnwidth]{carlsson_panes/polar_panes.jpg}\includegraphics[width=0.5\columnwidth]{carlsson_panes/klein_panes.jpg}
@@ -814,15 +823,12 @@ First application of RPB (and therefore, any Riemannian optimization/learning ro
     \label{fig:carlsson_atlas graph}
 \end{figure}
 
-\setcounter{figure}{0} %\renewcommand{\figurename}{Fig.}
-\renewcommand{\thefigure}{S\arabic{figure}}
-
 \begin{figure}[t]
     \centering
     %\includegraphics[width=\columnwidth, trim={10cm, 5cm, 10cm, 5cm}]{grassmann_graphics_nuevo/iterations_cropped.jpg} \\
     \includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}
     \includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg} \\
-    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}
+    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}\vspace{0.5cm}
     \caption{\textbf{The accuracy loss from using quasi-Euclidean updates is negligible in comparison to other first-order update schemes on the Grassmann manifold.} Left: The Grassmann distance between each iterate and the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. Right: The Grassmann distance between each iterate and the empirical Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. The observations constituting the empirical distribution are drawn from $\mathbf{GPD}(\mathcal{X},p)$ as in Appendix \ref{sec:geodesic_power_distribution}.}
     \label{fig:population_frechet_error}
 \end{figure}
