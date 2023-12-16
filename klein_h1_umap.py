@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.collections import PathCollection
+from matplotlib.gridspec import GridSpec
 from ripser import ripser
 from persim import plot_diagrams
 
@@ -16,7 +17,9 @@ dgms = rips_dict["dgms"]
 
 # Draw persistence diagram
 fig = plt.figure(figsize=(3, 3))
-ax = fig.add_subplot()
+gs_grid_len = 10
+gs = GridSpec(gs_grid_len, gs_grid_len)
+ax = fig.add_subplot(gs[1:-1, 1:-1])
 plot_diagrams(dgms, legend=False)
 
 # Set title

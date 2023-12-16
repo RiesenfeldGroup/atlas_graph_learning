@@ -625,9 +625,14 @@ def make_three_subplots():
 	fig_1 = plt.figure(figsize=(10, 10))
 	fig_2 = plt.figure(figsize=(10, 10))
 
-	ax_0 = fig_0.add_subplot(projection="3d")
-	ax_1 = fig_1.add_subplot(projection="3d")
-	ax_2 = fig_2.add_subplot(projection="3d")
+	gs_len = 18
+	gs_0 = GridSpec(gs_len, gs_len)
+	gs_1 = GridSpec(gs_len, gs_len)
+	gs_2 = GridSpec(gs_len, gs_len)
+
+	ax_0 = fig_0.add_subplot(gs_0[1:-1, 1:-1], projection="3d")
+	ax_1 = fig_1.add_subplot(gs_1[1:-1, 1:-1], projection="3d")
+	ax_2 = fig_2.add_subplot(gs_2[1:-1, 1:-1], projection="3d")
 	axs = [ax_0, ax_1, ax_2]
 
 	for ax in axs:
