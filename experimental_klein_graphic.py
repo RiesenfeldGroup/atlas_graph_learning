@@ -103,17 +103,18 @@ def make_experimental_timelapse():
 			mappable.set_clim(vmin=0, vmax=step)
 			cb = fig.colorbar(mappable, shrink=0.6)
 			if step in (1000, 2000):
-				cb.set_label("Iteration", fontsize=32)
-			ticks = [0, step//2, step]
+				cb.set_label("Iteration", fontsize=50)
+			#ticks = [0, step//2, step]
+			ticks = [0, step]
 			cb.set_ticks(ticks)
-			cb.set_ticklabels([(r"$"+str(tick)+"$") for tick in ticks], fontsize=32)
+			cb.set_ticklabels([(r"$"+str(tick)+"$") for tick in ticks], fontsize=50)
 
 		ax.set_xticks([0, np.pi])
-		ax.set_xticklabels([r"$0$", r"$\pi$"], fontsize=32)
+		ax.set_xticklabels([r"$0$", r"$\pi$"], fontsize=50)
 		ax.set_yticks([0, 2*np.pi])
-		ax.set_yticklabels([r"$0$", r"$2\pi$"], fontsize=32)
-		ax.set_xlabel(r"$\theta$", fontsize=32)
-		ax.set_ylabel(r"$\phi$", fontsize=32)
+		ax.set_yticklabels([r"$0$", r"$2\pi$"], fontsize=50)
+		ax.set_xlabel(r"$\theta$", fontsize=50, labelpad=-30)
+		ax.set_ylabel(r"$\phi$", fontsize=50, labelpad=-30)
 		ax.set_box_aspect(1)
 
 		fig.savefig("graphics/klein/experimental_graphic_"+str(step)+".jpg")
