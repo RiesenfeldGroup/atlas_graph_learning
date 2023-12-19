@@ -107,10 +107,10 @@ def format_polar_axes(ax):
 	ax.set_ylim(0, 2*np.pi)
 	ax.set_xticks(polar_xticks)
 	ax.set_yticks(polar_yticks)
-	ax.set_xticklabels(polar_xlabels, fontsize=20)
-	ax.set_yticklabels(polar_ylabels, fontsize=20)
-	ax.set_xlabel(r"$\theta$", fontsize=24, labelpad=-7)
-	ax.set_ylabel(r"$\phi$", fontsize=24, rotation=0)
+	ax.set_xticklabels(polar_xlabels, fontsize=30)
+	ax.set_yticklabels(polar_ylabels, fontsize=30)
+	ax.set_xlabel(r"$\theta$", fontsize=36, labelpad=-7)
+	ax.set_ylabel(r"$\phi$", fontsize=36, rotation=0)
 
 def make_zig_zag_gif(png_dir="graphics/klein/klein_path", filename="klein_path.gif"):
 	# Bleach PNG directory

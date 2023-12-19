@@ -14,8 +14,8 @@ gs = GridSpec(gs_len, gs_len)
 ax = fig.add_subplot(gs[1:-1, 1:-1])
 ax.scatter(dists_real, dists_real, color="b")
 ax.scatter(dists_real, dists_umap, color="r")
-ax.set_xlabel("Actual geodesic dist.")
-ax.set_ylabel("Path dist.")
+ax.set_xlabel("Actual geodesic dist.", fontsize=12)
+ax.set_ylabel("Path dist.", fontsize=12)
 ax.set_title("UMAP")
 
 path_collections = [item for item in ax.get_children() if isinstance(item, PathCollection)]

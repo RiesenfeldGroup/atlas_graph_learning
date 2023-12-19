@@ -19,7 +19,7 @@ dgms = rips_dict["dgms"]
 fig = plt.figure(figsize=(3, 3))
 gs_grid_len = 10
 gs = GridSpec(gs_grid_len, gs_grid_len)
-ax = fig.add_subplot(gs[1:-1, 1:-1])
+ax = fig.add_subplot(gs[2:-2, 2:-2])
 plot_diagrams(dgms, legend=False)
 
 # Set title
