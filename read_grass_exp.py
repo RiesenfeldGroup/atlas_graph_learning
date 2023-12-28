@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from pstats import Stats
 
+plt.rcParams.update({"text.usetex": True})
+
 data_dir = "data/grass_data"
 fig_dir = "graphics/grass_tables"
 

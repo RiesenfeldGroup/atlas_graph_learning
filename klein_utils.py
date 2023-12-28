@@ -2,6 +2,7 @@ import os
 import itertools as it
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
 from matplotlib import colormaps
 from matplotlib.patches import Rectangle
 from matplotlib.cm import ScalarMappable
@@ -448,7 +449,9 @@ def draw_pos_and_neg_path_scatters():
 	# Actually do Matplotlib stuff
 	print("Draw positive path")
 	fig = plt.figure(figsize=(10, 5))
-	ax1 = fig.add_subplot(121)
+	gs_len = 10
+	gs = GridSpec(gs_len, 2*gs_len)
+	ax1 = fig.add_subplot(gs[1:-1, 1:(gs_len-1)])
 	ax2 = fig.add_subplot(122, projection="3d")
 	ax1.scatter(thetas_pos, phis_pos, color="r")
 	format_polar_axes(ax1)
@@ -472,7 +475,9 @@ def draw_pos_and_neg_path_scatters():
 	plt.close(fig)
 	print("Draw negative path")
 	fig = plt.figure(figsize=(10, 5))
-	ax1 = fig.add_subplot(121)
+	gs_len = 10
+	gs = GridSpec(gs_len, 2*gs_len)
+	ax1 = fig.add_subplot(gs[1:-1, 1:(gs_len-1)])
 	ax2 = fig.add_subplot(122, projection="3d")
 	ax1.scatter(thetas_neg, phis_neg, color="k")
 	format_polar_axes(ax1)
