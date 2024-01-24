@@ -112,7 +112,7 @@ Often, these routines are intuitive adaptations of Euclidean routines based on f
 
 \textbf{What is lacking in applied Riemannian geometry is a scheme for implementing/approximating differential-geometric primitives for general manifolds, including those with closed forms as the locus of some equation (e.g., the $(n,k)$-Grassmannian $\mathbf{Gr}_{n,k}$ and $\mathbf{S}^+_{n,k}$) as well as those learned from point clouds without definitive algebraic structure.} In this paper, we present the ``atlas graph'' representation scheme. By construction, it is effectively universal in the breadth of Riemannian geometries it can encode. Further, while being able to approximate any Riemannian geometry up to arbitrary precision, it is constructed such that differential-geometric primitives can be easily, quickly, and closely approximated for first-order methods. This scheme is empirically shown to reconstruct the homology of Carlsson's natural images patches via persistent homology\footnote{By reconstructing persistent homology, our method makes it possible to approximate Gromov-Hausdorff distance \citep[Section 7.3] {oudot}.}, preserve intrinsic dimensionality, and approximate geodesic path lengths. Further, the representation scheme is implemented in such a way as to reproduce the spectrum of the Laplace-Beltrami operator of the represented manifold\footnote{The local quadratic approximation scheme that we use to learn an atlas graph representation of Carlsson's natural image patches was shown in \citet{sritharan} to reproduce the spectrum of the Laplace-Beltrami operator.}.
 
-\textbf{In addition to the atlas graph construction, the goals of this paper are as follows: 1) to demonstrate run-time advantage for first-order Riemannian optimization techniques against state-of-the-art manifold learning representation schemes; 2) to demonstrate the ability of atlas graphs to correctly recover the Riemannian geometry of manifolds observed as point clouds; and 3) to implement Riemannian optimization and machine learning tasks on a manifold without closed forms for differential-geometric primitives.} To contextualize the significance of these contributions, we discuss related work in Riemannian optimization, numerical differential geometry, manifold learning, and dimensionality reduction in Section \ref{sec:related_work}. We then give mathematical background necessary to construct an atlas graph before defining the atlas graph in Section \ref{sec:preliminaries}. We then present the main contributions of our research in Section \ref{sec:results}, whose relevance in light of preceding work and important problems is discussed in Section \ref{sec:discussion}.
+\textbf{In addition to the atlas graph construction, the goals of this paper are as follows: 1) to demonstrate run-time advantage for first-order Riemannian optimization techniques against state-of-the-art manifold learning representation schemes; 2) to demonstrate the ability of atlas graphs to correctly recover the Riemannian geometry of manifolds observed as point clouds; and 3) to implement Riemannian optimization and machine learning tasks on a manifold without closed forms for differential-geometric primitives.} To contextualize the significance of these contributions, we discuss related work in Riemannian optimization, numerical differential geometry, manifold learning, and dimensionality reduction in Section \ref{sec:related_work}. We then give mathematical background necessary to construct an atlas graph before defining the atlas graph in Section \ref{sec:atlas_graph}. We then present the main contributions of our research in Section \ref{sec:results}, whose relevance in light of preceding work and important problems is discussed in Section \ref{sec:discussion}.
 
 \section{Related Work}\label{sec:related_work}
 \textbf{This task of generalizing machine learning routines from Euclidean space to Riemannian manifolds is easier for some manifolds than for others.} In some cases, such as the Grassmann manifold $\mathbf{Gr}_{n,k}$ and the manifold $\mathbf{S}^+_{n,k}$ of PSD matrices, the manifold has a well defined structure as the topological quotient of some matrix group by the orbit of a group action \citep[e.g.,][]{absil}. For these manifolds, Riemannian primitives, like geodesic computation, can be expressed entirely in terms of matrix operations \citep[e.g.,][]{weber,chakraborty_gifme}. Otherwise, there exist constructions, such as vertical and horizontal bundles \citep[e.g.,][]{absil}, or problem-specific reparametrizations \citep[e.g.,][] {boumal_2016,em_alt}, that permit faster computation of first-order updates.
@@ -136,14 +136,15 @@ For more general manifolds, circumnavigating this difficulty is primarily discus
 
 \section{The atlas graph framework}\label{sec:atlas_graph}
 
-\subsection{Mathematical Preliminaries}\label{sec:preliminaries}
+%\subsection{Mathematical preliminaries}\label{sec:preliminaries}
 %In this section, we outline required mathematical background for the atlas graph representation scheme. %We briefly review what is minimally necessary to encode a Riemannian manifold, with particular emphasis on differentiable structures and atlases, before defining the atlas graph. 
 %In addition, we review a recent method \cite{sritharan} for learning local quadratic representations of manifolds from point clouds that we use in Section~\ref{}. %This will be used later in our construction of an atlas graph representation of Carlsson's space of natural image patches.
 
 %\subsection{Coordinate charts and atlases on Riemannian manifolds}
+\subsection{Topological manifolds}\label{sec:top_mfld}
+A topological manifold is a topological space $\mathcal{M}$ such that, for all $p\in\mathcal{M}$, there exists an open subset $\mathcal{U}\ni p$ of $\mathcal{M}$ such that $\mathcal{U}$ is homeomorphic (i.e., topologically equivalent) to $\mathbb{R}^n$ for some $n$ \citep{munkres}. We present two formalisms that have been used to represent arbitrary manifolds. The first formalism is more conventional, and we use it sparingly in our computation. The second formalism, which we refer to as the \textit{atlas graph framework}, is used for almost all of the computations in our experiments.
 
-A topological manifold is a topological space $\mathcal{M}$ such that, for all $p\in\mathcal{M}$, there exists an open subset $\mathcal{U}\ni p$ of $\mathcal{M}$ such that $\mathcal{U}$ is homeomorphic (i.e., topologically equivalent) to $\mathbb{R}^n$ for some $n$ \citep{munkres}. 
-
+\subsubsection{Conventional representation of manifolds using atlases}
 A \textit{coordinate chart} on a manifold $\mathcal{M}$ is a triple of the form $\left(\mathcal{U},\mathcal{V},\varphi\right)$, where:
 \begin{itemize}
     \setlength\itemsep{0em}
@@ -152,48 +153,51 @@ A \textit{coordinate chart} on a manifold $\mathcal{M}$ is a triple of the form 
     \item $\varphi:\mathcal{U}\to\mathcal{V}$ is a homeomorphism, which we refer to as a \textit{coordinate chart map}.
 \end{itemize}
 
-An \textit{atlas} of $\mathcal{M}$ is a collection of coordinate charts $\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$, indexed by a set $A$, such that $\bigcup_{\alpha\in A}\mathcal{U}_\alpha=\mathcal{M}$, i.e., the coordinate charts ``cover'' $\mathcal{M}$. For any two coordinate charts $\alpha,\beta\in A$ that overlap in $\mathcal{M}$ (i.e., $\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq\varnothing$), we define the \textit{transition map}
+An \textit{atlas} of $\mathcal{M}$ is a collection of coordinate charts $\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$, indexed by a set $A$, such that $\bigcup_{\alpha\in A}\mathcal{U}_\alpha=\mathcal{M}$, i.e., the coordinate charts ``cover'' $\mathcal{M}$. For any two coordinate charts $\mathcal{U}_\alpha,\mathcal{U}_\beta$ that overlap in $\mathcal{M}$ (i.e., $\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq\varnothing$), we define the \textit{transition map}
 %$\psi_{\alpha\beta}$: $\mathcal{V}_\alpha \rightarrow \mathcal{V}_\beta$ so that
 \begin{equation}\label{eqn:transition_map}    \psi_{\alpha\beta}:=\left.\left(\varphi_\beta\circ\varphi_\alpha^{-1}\right)\right\rvert_{\varphi_\alpha^{-1}\left(\mathcal{U}_\alpha\cap\mathcal{U}_\beta\right)}.
 \end{equation}
-%is well defined. 
-Because $\psi_{\alpha\beta}$ is the restriction of a function $f:\mathbb{R}^d\to\mathbb{R}^d$, properties like $k$-times differentiability and smoothness are well-defined for $\psi_{\alpha\beta}$. If all transition maps of an atlas $\mathcal{A}$ are $C^k$ functions, we refer to $\mathcal{A}$ as a \textit{$C^k$-atlas}. As a consequence of the definition of a manifold, every manifold admits an atlas. If the manifold is compact, the existence of a finite atlas is guaranteed.
+Because $\psi_{\alpha\beta}$ is the restriction of a function $f:\mathbb{R}^d\to\mathbb{R}^d$, properties like $k$-times differentiability and smoothness are well-defined for $\psi_{\alpha\beta}$. If all transition maps of an atlas $\mathcal{A}$ are $C^k$ functions, we refer to $\mathcal{A}$ as a \textit{$C^k$-atlas}. If there exist $p\in\mathcal{M}$ and $\vec{\xi}\in\mathcal{V}_\alpha$ for some $\alpha$ such that $\vec{\xi}=\varphi_\alpha(p)$, we say that $\vec{\xi}$ is the \textit{representative} of $p$ in $\mathcal{V}_\alpha$.
+%As a consequence of the definition of a manifold, every manifold admits an atlas. If the manifold is compact, the existence of a finite atlas is guaranteed.
 %\samnote{Do you want to say something about how an atlas can be defined for every manifold?}
+In this paper, we mostly leverage the atlas graph framework for our computations, as we demonstrate that it allows for fast, simple, and general computation of differential-geometric primitives. However, we leverage this conventional atlas framework as well, in order to create data structures amenable to an atlas graph approach. The conventional atlas framework is used to create a data structure representing the Grassmann manifold $\mathbf{Gr}_{n,k}$ that leverages the homeogeneity of $\mathbf{Gr}_{n,k}$ to add compressed coordinate charts~(Section~\ref{sec:atlas_graph_spec}) to an atlas graph of $\mathbf{Gr}_{n,k}$ in an \textit{ad hoc} fashion~(Section~\ref{sec:grass_example}). It is also used to define approximate coordinate charts, to formalize a means of learning approximate coordinate charts from point cloud data, and to create an approximate atlas graph data structure from approximate coordinate charts that supports several differential-geometric primitives~(Sections~\ref{sec:smoothlyembedded} and \ref{sec:primitives}).
 
-An atlas is also an encoding of the \textit{tangent bundle}, which assigns a vector space $T_p\mathcal{M}$ to each $p\in\mathcal{M}$ called \textit{the tangent space at }$p$. Tangent spaces formalize ideas of covariant differentiation and infinitessimal movement on the manifold~\citep{absil,dasilva}. A manifold paired with a $C^k$-atlas for $k>0$ is referred to as a \textit{differentiable manifold}.
-
-In order to provide a differentiable manifold with notions of distance and curvature, we require a Riemannian metric. A \textit{Riemannian metric} $\mathfrak{g}$ assigns to each $p\in\mathcal{M}$ an inner product $\left\langle\cdot,\cdot\right\rangle_{\mathfrak{g}_p}$ on $T_p\mathcal{M}$ that is smooth as a function of $p$. A Riemannian metric induces a notion of path length on the manifold. Shortest paths between points with respect to the metric are called \textit{geodesic paths}. A geodesic path can be specified
-%by a starting point $p\in\mathcal{M}$ and ending point $q\in\mathcal{M}$; equivalently, it can be specified
-by a starting point $p$ and initial tangent vector $\vec{v}\in T_p\mathcal{M}$, as there exists a unique geodesic path starting at $p$ with initial direction $\vec{v}/\left\lVert\vec{v}\right\rVert_{\mathfrak{g}}$ of length $\left\lVert\vec{v}\right\rVert_{\mathfrak{g}}$. For fixed $p$, the map taking initial tangent vector $\vec{v}$ to the unique endpoint $q$ of this path is referred to as \textit{the exponential map at} $p$, written with the shorthand $\mathbf{Exp}_p\left(\vec{v}\right)=q$. The exponential map is a special case of a \textit{retraction}, which smoothly assigns to each point $p\in\mathcal{M}$ a smooth map $\mathbf{Ret}_p:T_p\mathcal{M}\to\mathcal{M}$ such that $\mathbf{Ret}_p\left(\vec{0}\right)=p$ and the differential of $\mathbf{Ret}_p$ at $\vec{0}$ is the identity.
-
-In this work, we assume that the index set $A$ of an atlas $\mathcal{A}$ is finite. If the manifold $\mathcal{M}$ is compact, then there exists a finite atlas $\mathcal{A}^\prime$ inducing the same differentiable structure as $\mathcal{A}$ ~\citep{rowland,munkres}. 
-
-\subsection{Defining the atlas graph}
+\subsubsection{Representation of manifolds using atlas graphs}\label{sec:atlas_graph_spec}
 
 \textbf{We now introduce the atlas graph, which is constructed solely in terms of coordinate charts and the transition maps between them.} 
 This generality gives it broad, flexible applicability to all Riemannian manifolds. 
 
-For any smooth manifold $\mathcal{M}$ with finite atlas $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$,
-a \textit{compressed atlas} is defined by the sets 
+From any smooth manifold $\mathcal{M}$ with finite atlas $\mathcal{A}=\left\{\left(\mathcal{U}_\alpha,\mathcal{V}_\alpha,\varphi_\alpha\right)\right\}_{\alpha\in A}$, we can construct the sets
 \begin{equation}\label{eqn:nodes_and_edges}
     V=\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\hspace{2cm}E=\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*},
 \end{equation}
 where $A^*$ is defined as
 $$A^*=\left\{\left.(\alpha,\beta)\in A\times A\right\rvert\alpha\neq\beta\text{ and }\mathcal{U}_\alpha\cap\mathcal{U}_\beta\neq \varnothing \right\}.$$
 
-Since $E$ contains transition maps between pairs of sets in $V$, we can think of $V$ and $E$ as the vertices and edges, respectively, of a graph $G=(V,E)$, which we refer to 
+We refer to each $\mathcal{V}_\alpha$ as a \textit{compressed coordinate chart}. We can think of the compressed coordinate charts $V$ and transition maps $E$ as the vertices and edges, respectively, of a graph $G=(V,E)$, which we refer to 
 %$$\overline{\mathcal{A}}=\big(\left\{\mathcal{V_\alpha}\right\}_{\alpha\in A},\left\{\psi_{\alpha\beta}\right\}_{(\alpha,\beta)\in A^*}\big)$$
-as an \textit{atlas graph} of $\mathcal{M}$. An atlas graph $G$ does not strictly contain enough information to reconstruct $\mathcal{M}$ (as the sets $\mathcal{U}_\alpha$ are irrecoverable), but it is sufficient for reconstructing a manifold $\overline{\mathcal{M}}$ that is diffeomorphic to $\mathcal{M}$~\citep[][Lemma 1.35]{lee_2012}.
-
+as an \textit{atlas graph} of $\mathcal{M}$. An atlas graph $G$ does not strictly contain enough information to reconstruct $\mathcal{M}$ (as the sets $\mathcal{U}_\alpha$ are irrecoverable), but it is sufficient for reconstructing a manifold $\overline{\mathcal{M}}$ that is diffeomorphic to $\mathcal{M}$~\citep[][Lemma 1.35]{lee_2012}. Similar to the case of atlases, we refer to an atlas graph as a \textit{$C^k$-atlas graph} if all transition maps $\psi_{\alpha\beta}$ are $k$-times differentiable. For the sake of clarity, we always refer to elements of compressed coordinate charts $\mathcal{V}_\alpha$ as $\vec{\xi}$, elements of the tangent plane $T_p\mathcal{M}$ as $\vec{v}$, and elements of $T_{\vec{\xi}}\mathcal{V}_\alpha$ as $\vec{\tau}$. For further clarity, we refer to $\vec{v}\in T_p\mathcal{M}$ as a tangent vectors and $\vec{\tau}\in T_{\vec{\xi}}V_\alpha$ as a \textit{representative tangent vector}.
 
 %\samnote{YOU MUST BETTER CLARIFY EXACTLY WHAT WAS DONE AND WHAT IS NEW IN YOUR TREATMENT. SEE IF MY EDITS IN NEXT PARAGRAPH DO THIS APPROPRIATELY.}
 While atlas graphs have arisen previously as intermediate structures in proofs demonstrating the sufficiency of atlases to encode a manifold's topological and differentiable structure \citep[e.g.][Lemma 1.35]{lee_2012}, in this work, we use them in novel ways as the basis for applied algorithms in Sections \ref{sec:grass_experiment} and \ref{sec:rpb}. Further, in Section~\ref{sec:smoothlyembedded}, we adapt the construction to make use of approximate coordinate chart maps $\varphi_\alpha$ to learn manifold representations of point clouds.  
 
-\subsection{Representing an atlas graph in memory}\label{sec:representation_in_memory}
-\textbf{The atlas graph is only helpful as a computational tool if there exist ways to represent Euclidean neighborhoods $\mathcal{V}_\alpha$ and transition maps $\psi_{\alpha\beta}$ in memory.} If $\mathcal{V}_\alpha$ is a copy of $\mathbb{R}^d$, this is easy enough. Similarly, if $\mathcal{V}_\alpha$ is the interior of a convex set (or, equivalently, the level set of a convex function), this is also easy to represent in memory \cite[e.g.,][]{boyd_vandenberghe}. The functions $\psi_{\alpha\beta}$, as restrictions of functions $f:\mathbb{R}^d\to\mathbb{R}^d$, might not have closed form representations amenable to computation. However, for $\vec{\xi}=\varphi(p)$, using Taylor series, each coordinate of $\psi(\tv)$ can be approximated as a quadratic polynomial in $\tv$.
+\subsection{Differentiable manifolds}
+A $C^k$-atlas graph for $k>0$ is an encoding of the \textit{tangent bundle}, which assigns a vector space $T_p\mathcal{M}$ to each $p\in\mathcal{M}$ called \textit{the tangent space at }$p$. Tangent spaces formalize ideas of covariant differentiation and infinitessimal movement on the manifold~\citep{absil,dasilva}. A manifold paired with a tangent bundle is referred to as a \textit{differentiable manifold}.
 
-\subsubsection{Representative tangent vectors}\label{sec:rep_tan_vecs}
-\textbf{Representing Euclidean neighborhood $\mathcal{V}_\alpha$ in memory in turn provides a means of representing arbitrary tangent vectors $\vec{v}\in T_p\mathcal{M}$ for $p\in\mathcal{U}_\alpha$.} For all differentiable manifolds $\mathcal{M}$ and all points $p\in\mathcal{M}$, the tangent plane $T_p\mathcal{M}$ at $p$ is homeomorphic to $\mathbb{R}^d$. Therefore, when we view $\mathcal{U}_\alpha$ and $\mathcal{V}_\alpha$ as homeomorphic but distinct manifolds, it is importand to make distinction between 1) the tangent planes $T_p\mathcal{U}_\alpha$ and $T_{\varphi_\alpha(p)}\mathcal{V}_\alpha$, and 2) the tangent plane $T_{\vec{\xi}}\mathcal{V}_\alpha$ and $\mathcal{V}_\alpha$ itself. For this reason, we refer to elements $\vec{v}\in T_p\mathcal{U}_\alpha$ as \textit{tangent vectors} and elements $\vec{\tau}\in T_{\varphi_\alpha(p)}\mathcal{V}_\alpha$ as \textit{representative tangent vectors}. In the case that $\vec{v}=\left[D\varphi_\alpha^{-1}\right]_{\varphi_\alpha(p)}\left(\vec{\tau}\right)$, where $\left[D\varphi_\alpha^{-1}\right]_{\varphi_\alpha(p)}$ denotes the differential of $\varphi_\alpha^{-1}$ evaluated at $\varphi_\alpha(p)$, we say that $\vec{\tau}$ is the \textit{representative} of tangent vector $\vec{v}$.
+In order to provide a differentiable manifold with notions of distance and curvature, we require a Riemannian metric. A \textit{Riemannian metric} $\mathfrak{g}$ assigns to each $p\in\mathcal{M}$ an inner product $\left\langle\cdot,\cdot\right\rangle_{\mathfrak{g}_p}$ on $T_p\mathcal{M}$ that is smooth as a function of $p$. A Riemannian metric induces a notion of path length on the manifold. Shortest paths between points with respect to the metric are called \textit{geodesic paths}. A geodesic path can be specified
+%by a starting point $p\in\mathcal{M}$ and ending point $q\in\mathcal{M}$; equivalently, it can be specified
+by a starting point $p$ and initial tangent vector $\vec{v}\in T_p\mathcal{M}$, as there exists a unique geodesic path starting at $p$ with initial direction $\vec{v}/\left\lVert\vec{v}\right\rVert_{\mathfrak{g}}$ of length $\left\lVert\vec{v}\right\rVert_{\mathfrak{g}}$. For fixed $p$, the map taking initial tangent vector $\vec{v}$ to the unique endpoint $q$ of this path is referred to as \textit{the exponential map at} $p$, written with the shorthand $\mathbf{Exp}_p\left(\vec{v}\right)=q$. This map is injective for tangent vectors $\vec{v}$ sufficiently close to the origin in $T_p\mathcal{M}$, and therefore locally invertible. This map is know as the \emph{Riemannian logarithm at }$p$, which we denote by $\mathbf{Log}_p$ and which is defined as the map taking $q\in\mathcal{M}$ to the $\mathfrak{g}_p$-smallest tangent vector $\vec{v}$ such that $\mathbf{Exp}_p\left(\vec{v}\right)=q$.
+
+The exponential map is a special case of a \textit{retraction}, which smoothly assigns to each point $p\in\mathcal{M}$ a smooth map $\mathbf{Ret}_p:T_p\mathcal{M}\to\mathcal{M}$ such that $\mathbf{Ret}_p\left(\vec{0}\right)=p$ and the differential of $\mathbf{Ret}_p$ at $\vec{0}$ is the identity. By construction, retractions are also locally invertible; therefore, for each retraction $\mathbf{Ret}$, there exists a \emph{retraction logarithm} which, for fixed $p\in\mathcal{M}$, takes nearby $q\in\mathcal{M}$ to the $\mathfrak{g}_p$-smallest tangent vector $\vec{v}$ such that $\mathbf{Ret}\left(\vec{v}\right)=q$. We denote this with the notation $\mathbf{Log}^{\mathbf{Ret}}_p(q)=\vec{v}$. 
+%By construction, retractions at a point $p$ are injective when restricted to a sufficiently small niehgborhood about the origin in $T_p\mathcal{M}$, which implies that they are locally invertible. We refer to a map that assigns to each point $p\in\mathcal{M}$
+
+%In this work, we assume that the index set $A$ of an atlas $\mathcal{A}$ is finite. If the manifold $\mathcal{M}$ is compact, then there exists a finite atlas $\mathcal{A}^\prime$ inducing the same differentiable structure as $\mathcal{A}$ ~\citep{rowland,munkres}. 
+
+%\subsection{Representing an atlas graph in memory}\label{sec:representation_in_memory}
+%\textbf{The atlas graph is only helpful as a computational tool if there exist ways to represent Euclidean neighborhoods $\mathcal{V}_\alpha$ and transition maps $\psi_{\alpha\beta}$ in memory.} If $\mathcal{V}_\alpha$ is a copy of $\mathbb{R}^d$, this is easy enough. Similarly, if $\mathcal{V}_\alpha$ is the interior of a convex set (or, equivalently, the level set of a convex function), this is also easy to represent in memory \cite[e.g.,][]{boyd_vandenberghe}. The functions $\psi_{\alpha\beta}$, as restrictions of functions $f:\mathbb{R}^d\to\mathbb{R}^d$, might not have closed form representations amenable to computation. However, for $\vec{\xi}=\varphi(p)$, using Taylor series, each coordinate of $\psi(\tv)$ can be approximated as a quadratic polynomial in $\tv$.
+
+%\subsubsection{Representative tangent vectors}\label{sec:rep_tan_vecs}
+%\textbf{Representing Euclidean neighborhood $\mathcal{V}_\alpha$ in memory in turn provides a means of representing arbitrary tangent vectors $\vec{v}\in T_p\mathcal{M}$ for $p\in\mathcal{U}_\alpha$.} For all differentiable manifolds $\mathcal{M}$ and all points $p\in\mathcal{M}$, the tangent plane $T_p\mathcal{M}$ at $p$ is homeomorphic to $\mathbb{R}^d$. Therefore, when we view $\mathcal{U}_\alpha$ and $\mathcal{V}_\alpha$ as homeomorphic but distinct manifolds, it is important to make distinction between 1) the tangent planes $T_p\mathcal{U}_\alpha$ and $T_{\varphi_\alpha(p)}\mathcal{V}_\alpha$, and 2) the tangent plane $T_{\vec{\xi}}\mathcal{V}_\alpha$ and $\mathcal{V}_\alpha$ itself. To address 1, we refer to elements $\vec{v}\in T_p\mathcal{U}_\alpha$ as \textit{tangent vectors} and elements $\vec{\tau}\in T_{\varphi_\alpha(p)}\mathcal{V}_\alpha$ as \textit{representative tangent vectors}. In the case that $\vec{v}=\left[D\varphi_\alpha^{-1}\right]_{\varphi_\alpha(p)}\left(\vec{\tau}\right)$, where $\left[D\varphi_\alpha^{-1}\right]_{\varphi_\alpha(p)}$ denotes the differential of $\varphi_\alpha^{-1}$ evaluated at $\varphi_\alpha(p)$, we say that $\vec{\tau}$ is the \textit{representative} of tangent vector $\vec{v}$. To address 2, we will always use $\vec{\xi}$ to denote elements of $\mathcal{V}_\alpha$ and $\vec{\tau}$ to denote elements of $T_{\varphi(p)}\mathcal{V}_\alpha$.
 
 %\textbf{We demonstrate in our experiment on the Carlsson manifold that this level of approximation is sufficient for performing first-order Riemannian optimization routines with small step sizes in Section \ref{sec:rpb}}.
 %We also prove accuracy of these approximations up to the second order in Appendices \ref{sec:metric_equivalence} and \ref{sec:transport_equivalence} for $\mathbf{Gr}_{n,k}$. For atlas graphs constructed from point clouds, this is simply a consequence of Taylor's Theorem.
@@ -209,38 +213,43 @@ Let $\left(\mathcal{U},\mathcal{V},\varphi\right)$ be a coordinate chart of Riem
 \end{equation}
 %While $\mathfrak{g}_p$ acts on a tangent vector $\vec{v}\in\mathcal{U}$, $\overline{\mathfrak{g}}_{\varphi(p)}$ acts on the representative tangent vector $\vec{\tau}=\left[D\varphi\right]_p\left(\vec{v}\right)$.
 
-Because $\overline{\mathfrak{g}}_{\vec{\xi}}$ is an inner product on $\mathbb{R}^d$, it possesses a matrix representation $\overline{G}_{\vec{\xi}}$ such that
-\begin{equation}\label{eqn:atlas_graph_mat}
-    \overline{\mathfrak{g}}_{\vec{\xi}}\left(\vec{\tau}\right)\left(\vec{\tau}^\prime\right)=\vec{\tau}^\top\overline{G}_{\vec{\xi}}\vec{\tau}^\prime.
-\end{equation}
+%Because $\overline{\mathfrak{g}}_{\vec{\xi}}$ is an inner product on $\mathbb{R}^d$, it possesses a matrix representation $\overline{G}_{\vec{\xi}}$ such that
+%\begin{equation}\label{eqn:atlas_graph_mat}
+%    \overline{\mathfrak{g}}_{\vec{\xi}}\left(\vec{\tau}\right)\left(\vec{\tau}^\prime\right)=\vec{\tau}^\top\overline{G}_{\vec{\xi}}\vec{\tau}^\prime.
+%\end{equation}
 
 \subsection{Descent along a vector field on an atlas graph}\label{sec:descent}
 %\lonote{improve this discussion}
 Let $\mathcal{M}$ be a Riemannian manifold of dimension $d$, and let $V$ be a smooth vector field on $\mathcal{M}$. For all $p\in\mathcal{M}$, the vector field $V$ assigns a tangent vector $\vec{v}\in T_p\mathcal{M}$. The soul of first-order methods on manifolds is to interpret $V$ as \textit{acting} on $\mathcal{M}$. Conventionally, this action by $V$ on $\mathcal{M}$ takes $p$ to the exponential map $\mathbf{Exp}_p\left(\vec{v}\right)$ of $\vec{v}$ at $p$. There are applications in which, instead, $V$ takes $p\in\mathcal{M}$ to the retraction $\mathbf{Ret}_p\left(\vec{v}\right)$ of $\vec{v}$ at $p$ for some suitable choice of retraction~\citep{hosseini_and_sra}.
 
-\textbf{In addition to universal representation of Riemannian manifolds, the atlas graph approach brings with it an intuitive, quickly computable action by smooth vector fields on the represented manifold.} We refer to this action as a \textit{quasi-Euclidean update}, and formalize it as follows: For $\vec{\xi}\in\mathcal{V}\subset\mathbb{R}^d$, a representative tangent vector $\vec{\tau}\in\mathbb{R}^d$ takes $\vec{\xi}$ to $\vec{\xi}+\vec{\tau}$. By homeomorphism, this is the same as the tangent vector $\vec{v}\in T_p\mathcal{M}$ taking $p$ to $\varphi^{-1}\left(\varphi(p)+\left[D\varphi\right]_p\left(\vec{v}\right)\right)$, where $\left[D\varphi\right]_p$ is the differential of $\varphi$ evaluated at $p$. This action is easy to compute; more importantly, it approximates the exponential map well for small $\vec{\tau}$ by virtue of being a retraction when restrained to a single coordinate chart, as formalized in Claim~\ref{clm:quasi_euclidean_approx}.
+\textbf{In addition to universal representation of Riemannian manifolds, the atlas graph approach brings with it an intuitive, quickly computable action by smooth vector fields on the represented manifold.} We refer to this action as a \textit{quasi-Euclidean update}, and formalize it as follows: For $\vec{\xi}\in\mathcal{V}\subset\mathbb{R}^d$, a representative tangent vector $\vec{\tau}\in\mathbb{R}^d$ takes $\vec{\xi}$ to $\vec{\xi}+\vec{\tau}$.
+%By homeomorphism, this is the same as the tangent vector $\vec{v}\in T_p\mathcal{M}$ taking $p$ to $\varphi^{-1}\left(\varphi(p)+\left[D\varphi\right]_p\left(\vec{v}\right)\right)$, where $\left[D\varphi\right]_p$ is the differential of $\varphi$ evaluated at $p$.
+This action is easy to compute; more importantly, it approximates the exponential map well for small $\vec{\tau}$ by virtue of being a retraction when restrained to a single coordinate chart, as formalized in Claim~\ref{clm:quasi_euclidean_approx}.
 \begin{claim}\label{clm:quasi_euclidean_approx}
     Quasi-Euclidean updates approximate the exponential map up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$. Further, restriction of quasi-Euclidean updates to a single coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$ comprises a retraction.
     \begin{proof}
         See Appendix \ref{app:quasi_euclidean}.
     \end{proof}
 \end{claim}
-For detailed discussion of the $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$ error term in Claim~\ref{clm:quasi_euclidean_approx}, see Appendix~\ref{app:quasi_instability}.
+For detailed discussion of the $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$ error term in Claim~\ref{clm:quasi_euclidean_approx}, see Appendix~\ref{app:quasi_instability}. In this paper, we do not compute the trade-offs between accuracy of first-order updates on atlas graphs and the time and space complexities incurred by adding more charts (e.g., how many charts are needed in order to bound error by a factor of $1+\epsilon$). However, Claim~\ref{clm:quasi_euclidean_approx} serves as a starting point for this sort of analysis.
 
 Quasi-Euclidean updates are leveraged in Section \ref{sec:grass_experiment} to achieve faster first-order convergence in online Fr\'echet mean estimation on the Grassmann manifold. They are also used in Section \ref{sec:rpb} to approximate first-order updates in the Riemannian principal boundary algorithm~\citep{yao_2020}.
 
 \subsubsection{Approximation of parallel transport along quasi-Euclidean updates}
-\textbf{Just as quasi-Euclidean updates are comely as quickly computable retractions, it is comely to have a means of quickly computing the parallel transport of a tangent vector along a retraction\footnote{For a discussion motivating the important of parallel transports and other vector transports to Riemannian optimization, see~\citep{hosseini_and_sra}}.} On an atlas graph, we approximate parallel transport $\mathcal{P}^{\mathbf{Ret}_p}_{p\to\mathbf{Ret}_p\left(\vec{v}\right)}\vec{w}$ of tangent vector $\vec{w}\in T_p\mathcal{M}$ to $T_{\mathbf{Ret}_p\left(\vec{v}\right)}\mathcal{M}$ along $\mathbf{Ret}_p$ with the vector transport
-\begin{equation}\label{eqn:app_vec_trans}
-    \mathcal{T}_{p\to\mathbf{Ret}_p\left(\vec{v}\right)}:\vec{w}\mapsto\left[D\varphi^{-1}\right]_{\mathbf{Ret}_p\left(\vec{v}\right)}\left(\left[D\varphi\right]_p\left(\vec{w}\right)\right).
-\end{equation}
-Equivalently, this action takes a representative tangent vector $\vec{\sigma}:=\left[D\varphi\right]_p\left(\vec{w}\right)$ to itself. This vector transport approximates parallel transport along quasi-Euclidean updates up to order $O\left(\left\lVert\vec{\sigma}\right\rVert\left\lVert\vec{\tau}\right\rVert^2\right)$~(Appendix~\ref{app:vec_trans}).
+On an atlas graph, we approximate parallel transport\footnote{For a discussion motivating the important of parallel transports and other vector transports to Riemannian optimization, see~\citep{hosseini_and_sra}} $\mathcal{P}^{\mathbf{Ret}_p}_{p\to\mathbf{Ret}_p\left(\vec{v}\right)}\vec{w}$ of tangent vector $\vec{w}\in T_p\mathcal{M}$ to $T_{\mathbf{Ret}_p\left(\vec{v}\right)}\mathcal{M}$ along $\mathbf{Ret}_p$ with the vector transport $\mathcal{T}_{\vec{\xi}\to\vec{\xi}+\vec{\tau}}:\vec{\sigma}\mapsto\vec{\sigma}$.
+%\begin{equation}\label{eqn:app_vec_trans}
+%    \mathcal{T}_{p\to\mathbf{Ret}_p\left(\vec{v}\right)}:\vec{w}\mapsto\left[D\varphi^{-1}\right]_{\mathbf{Ret}_p\left(\vec{v}\right)}\left(\left[D\varphi\right]_p\left(\vec{w}\right)\right).
+%\end{equation}
+%Equivalently, this action takes a representative tangent vector $\vec{\sigma}:=\left[D\varphi\right]_p\left(\vec{w}\right)$ to itself.
+This vector transport approximates parallel transport along quasi-Euclidean updates up to order $O\left(\left\lVert\vec{\sigma}\right\rVert_{\overline{\mathfrak{g}}}\left\lVert\vec{\tau}\right\rVert_{\overline{\mathfrak{g}}}^2\right)$
+%, where $\vec{\tau}=\left[D\varphi\right]_p\left(\vec{v}\right)$
+~(Appendix~\ref{app:vec_trans}). This vector transport is used to approximate Riemannian logarithms~(Sections~\ref{sec:grass_experiment} and \ref{sec:rpb}), to approximate geodesic path lengths~(Section~\ref{sec:carlsson_example}), and to implement steps of the Riemannian principal boundary algorithm from \citet{yao_2020}~(Section~\ref{sec:rpb}).
 
 \section{Results}\label{sec:results}
-This section is structured such that each theoretical contribution is immediately followed by associated empirical results. In Section~\ref{sec:grass_example}, we construct an atlas graph representation of the $(n,k)$-Grassmann manifold that enables quasi-Euclidean first-order updates. We then show in Section~\ref{sec:grass_experiment} that this leads to faster online subspace learning for a range of values of $n$ and $k$, relative to state-of-the-art manifold learning. In Section~\ref{sec:smoothlyembedded}, we present an approach for constructing an atlas graph representation from point cloud data via ``approximate coordinate charts,'' which we show in Section~\ref{sec:carlsson_example} preserves the homology of and pairwise geodesic distances on the manifold of natural image patches~\citep{carlsson}. Finally, in Section~\ref{sec:primitives}, we give algorithms for approximating several differential-geometry primitives using the atlas graph construction, which we apply in Section~\ref{sec:rpb} in order to use the Riemannian principal boundary algorithm of \citet{yao_2020} to find a separating boundary between convex and concave natural image patches.
+This section is structured such that each theoretical contribution is immediately followed by associated empirical results. In Section~\ref{sec:grass_example}, we construct an atlas graph representation of the $(n,k)$-Grassmann manifold that enables quasi-Euclidean first-order updates. We then show in Section~\ref{sec:grass_experiment} that this allows for faster online empirical Fr\'echet mean estimation compared to state-of-the-art first-order update schemes on $\mathbf{Gr}_{n,k}$ for a range of values of $n$ and $k$. In Section~\ref{sec:smoothlyembedded}, we present an approach for constructing an atlas graph representation from point cloud data via ``approximate coordinate charts,'' which we show in Section~\ref{sec:carlsson_example} preserves the homology of and pairwise geodesic distances on the manifold of natural image patches~\citep{carlsson}. Finally, in Section~\ref{sec:primitives}, we give algorithms for approximating several differential-geometry primitives using the atlas graph construction, which we apply in Section~\ref{sec:rpb} in order to use the Riemannian principal boundary algorithm of \citet{yao_2020} to find a separating boundary between convex and concave natural image patches.
 
 \subsection{An atlas graph representation of the (n,k)-Grassmannian}\label{sec:grass_example}
-\textbf{In this subsection, we construct an atlas graph of  $\mathbf{Gr}_{n,k}$ which allows for faster first-order updates that are accurate up to first order. The atlas graph is constructed from a conventional atlas of $\mathbf{Gr}_{n,k}$}; this atlas is derived from a cell complex presented by \citet{ehresmann_1934}, which we adapt to our own notation for convenience. In addition to possessing charts from the Ehresmann atlas, our atlas graph allows for \textit{ad hoc} creation of new coordinate charts. We use \textit{ad hoc} chart creation to maintain proximity to the origin and hence a valid approximation, which enables the faster online learning exhibited in Section \ref{sec:grass_experiment}.
+\textbf{In this subsection, we construct an atlas graph of  $\mathbf{Gr}_{n,k}$ which allows for faster first-order updates that are accurate up to first order. The atlas graph is constructed from a conventional atlas of $\mathbf{Gr}_{n,k}$}; this atlas is derived from a cell complex presented by \citet{ehresmann_1934}, which we adapt to our own notation for convenience. In addition to possessing charts from the Ehresmann atlas, our atlas graph allows for \textit{ad hoc} creation of new coordinate charts cenetered at any point on the manifold. We use \textit{ad hoc} chart creation to always maintain proximity to the origin within compressed charts $\mathcal{V}$ and hence accurate quasi-Euclidean updates, which enables the faster online learning exhibited in Section \ref{sec:grass_experiment}.
 
 \subsubsection{Coordinate charts of the Ehresmann atlas}\label{sec:ehresmann}
 We begin by giving some intuition that will be helpful for understanding the Ehresmann atlas construction. The $(n,k)$-Grassmannian can be understood as the manifold of $n\times n$ orthogonal projection matrices of rank $k$. There are $\binom{n}{k}$ such matrices whose entries are all zero, save for exactly $k$ diagonal entries that are equal to one. These matrices are in one-to-one correspondence with sets of $k$ fixed integers $i_1,\ldots,i_k$ satisfying $1\leq i_1<\ldots<i_k\leq n$, and therefore with the permutations\footnote{For finite $S\subset\mathbb{R}$, the notation $\min_{(m)}S$ denotes the $m$th smallest element of $S$.}
@@ -260,7 +269,7 @@ The coordinate charts in the Ehresmann atlas are constructed directly from this 
     \item $\varphi_{i_1,\ldots,i_k}^{-1}:A\mapsto\mathbf{colproj}\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)$
     \item $\mathcal{U}_{i_1,\ldots,i_k}=\text{im}\left(\varphi_{i_1,\ldots,i_k}^{-1}\right)$
 \end{itemize}
-For convenience, we denote the coordinate chart corresponding to the identity permutation as $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$.
+For convenience, we denote the coordinate chart corresponding to the identity permutation as $\left(\mathcal{U}_0,\mathcal{V}_0,\varphi_0\right)$. In Claims~\ref{clm:grass_dist_0}~and~\ref{clm:grass_dist_other}~(Appendix \ref{app:misc_grass_comp}), we demonstrate that points $\vec{\xi}$ in a compressed chart $\mathcal{V}$ of the Ehresmann atlas are closer to the center of another chart than the center of $\mathcal{V}$ when any coordinate of $\vec{\xi}$ exceeds one. We use this rule to determine when generate new \emph{ad hoc} charts in Section~\ref{sec:grass_experiment}.
 
 \subsubsection{Ad hoc formation of coordinate charts}\label{sec:ad_hoc}
 To present our method of \textit{ad hoc} chart formation, we begin with the case of generating charts centered at projection matrices belonging to $\mathcal{U}_0$. This case generalizes to projection matrices belonging to $\mathcal{U}_{i_1,\ldots,i_k}$ by simple conjugation by $P_{i_1,\ldots,i_k}$. The group $\mathbf{O}(n)$ of $n\times n$ orthogonal matrices acts transitively on $\mathbf{Gr}_{n,k}$ according to the action $Q:P\mapsto QPQ^\top$. Therefore, for all $A\in\mathcal{V}_0$, there exists an orthogonal matrix $Q_A$ such that
@@ -292,17 +301,30 @@ Claim \ref{clm:Q_A} allows us to always change coordinate charts so that quasi-E
         \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
     \end{array}\right)P_{i_1,\ldots,i_k}^\top Q_A^\top.
 \end{equation}
-Finally, a few additional computational primitives enable efficient construction of the atlas graph  of  $\mathbf{Gr}_{n,k}$ (Appendix~\ref{sec:frechet_mean_estimation_methods}).
+This comprises the transition map from the original chart into the new chart. Finally, a few additional computational primitives enable efficient construction of the atlas graph  of  $\mathbf{Gr}_{n,k}$ (Appendix~\ref{sec:frechet_mean_estimation_methods}).
 
 %We formalize quasi-Euclidean first-order updates on the atlas graph as follows: Given coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$, together with a coordinate $\vec{\xi}\in\mathcal{V}$ and tangent vector $\vec{\tau}\in\mathcal{V}$, the quasi-Euclidean update of $\vec{\xi}$ by $\vec{\tau}$ is simply $\vec{\xi}+\vec{\tau}$.
 %To show that quasi-Euclidean updates approximate the exponential map with respect to the Riemannian metric up to first order for coordinates near $\mathbf{0}_{n-k,k}$, it suffices to show that the Riemannian metric at $\mathbf{0}_{n-k,k}$ is a scalar multiple of the identity matrix\footnote{The reciprocal of this scalar multiple can then be applied to the tangent vector $\vec{\tau}$ before acting on $\vec{\xi}$.}. There exists a closed form for the Riemannian metric on the Grassmann manifold in terms of its structure as a quotient manifold of the Stiefel matrices~\citep{bendokat_2011}; however, a closed form with respect to coordinates of the Ehresmann atlas is not known. In Claim \ref{clm:grass_met}, while we do not give this closed form, we prove that the Riemannian metric is approximately equal to a scalar multiple of the identity in small neighborhoods of $\mathbf{0}_{n-k,k}$. This is sufficient by the continuity of the Riemannian metric to demonstrate first-order accuracy near the origin. Creating new charts using conjugation by $Q_A$ given above, this numerical accuracy can always be maintained. In tandem, the atlas graph and updates allow for the computational speedup observed in Section~\ref{sec:grass_experiment}.
 
 \subsection{Fast online subspace learning on the Grassmann manifold}\label{sec:grass_experiment}
-\textbf{The purpose of experiments in this section is to compare the run-time of quasi-Euclidean updates on an atlas graph representation of $\mathbf{Gr}_{n,k}$ against run-times of state-of-the-art first-order update techniques on $\mathbf{Gr}_{n,k}$ at the task of online subspace learning.} We focus on the \emph{geodesic power distribution}
-$\mathbf{GPD}(\mathcal X , p)$ for a fixed value of $p$, $p > 1$, and $\mathcal X \in\mathbf{Gr}_{n,k}$, and compare performance of update schemes on the problems of 1) estimating the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$, and 2) computing the empirical Fr\'echet mean of random samples  $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ (Appendix \ref{sec:geodesic_power_distribution}).\footnote{We do not specify $\mathcal{X}\in\mathbf{Gr}_{n,k}$, as empirical results were virtually identical across choices of $\mathcal{X}$. The values of $\mathcal{X}$ we used can be deduced from the random seeds saved in the project repository.} 
-Convergence is measured by computing the Grassmann distance $\mathbf{dist}_{\mathbf{Gr}}$ between the current iterate and the Fr\'echet mean of the target distribution on $\mathbf{Gr}_{n,k}$. A closed form for $\mathbf{dist}_{\mathbf{Gr}}$ is given by \citet{neretin}.
 
-To compute first-order updates on the atlas graph representation (ATLAS\_update, Algorithm~\ref{alg:grass_quasi_euclidean}), we adapt the Grassmann inductive Fr\'echet expectation estimator (GiFEE) algorithm from \citet{chakraborty_gifme} by replacing invocations of the exponential map with invocations of quasi-Euclidean updates on the atlas graph.
+\textbf{The purpose of experiments in this section is to compare the run-time of atlas-graph quasi-Euclidean updates 
+%on our atlas graph representation of $\mathbf{Gr}_{n,k}$
+against those of state-of-the-art first-order update techniques on $\mathbf{Gr}_{n,k}$ at a standard online-subspace-learning task, i.e., estimating the population Fr\'echet mean of a probability distribution over $\mathbf{Gr}_{n,k}$.} Because of the lack of existing benchmarks, we introduce the  \emph{geodesic power distribution}
+$\mathbf{GPD}(\mathcal \mathcal{X} , p)$ with Fr\'echet mean  $\mathcal X \in\mathbf{Gr}_{n,k}$ and scaling exponent $p > 1$, which inversely controls the entropy of the distribution. The $\mathbf{GPD}$ is  as a natural, efficiently samplable distribution, which guarantees existence and uniqueness of the Fr\'echet mean $\mathcal{X}$.
+It is formally defined in Appendix~\ref{sec:geodesic_power_distribution}.
+
+We estimate the parameter $\mathcal{X}$ by applying the Grassmann inductive Fr\'echet expectation estimator (GiFEE) by \citet{chakraborty_gifme} to a finite sample from a $\mathbf{GPD}$
+distribution. The estimator $M_i$ is computed from $i$ successive samples $\mathcal{X}_1,\ldots,\mathcal{X}_i$ from some probability distribution on $\mathbf{Gr}_{n,k}$ according to the update rules
+\begin{equation}\label{eqn:log_update}
+    \vec{v}_{i+1}\gets\mathbf{Log}_{M_i}\left(\mathcal{X}_i\right),
+\end{equation}
+\begin{equation}
+    M_{i+1}\gets\textbf{Exp}_{M_i}\left(\frac{1}{i+1}\vec{v}_{i+1}\right),
+\end{equation}
+where $M_1=\mathcal{X}_1$ and the tangent vector $\vec{v}_i\in T_{M_i}\mathbf{Gr_{n,k}}$ is initialized to $\vec{v}_1=\vec{0}$. These update rules are exactly the updates one takes when computing an online mean of samples from a real vector space, but adapted to differential-geometric primitives. \citet{chakraborty_gifme} showed that the GiFEE estimator converges in probability to the Fr\'echet mean of any distribution on $\mathbf{Gr}_{n,k}$ certain limitations on support and Riemannian $L^2$-moment (i.e., a differential-geometric analog of the first moment about the mean). Geodesid power distributions satisfy this $L^2$-moment constraint for $p>1$; while they do not satisfy the support constraint, the probability density function $\mathbf{GPD}(\mathcal{X},p)$ is close to zero for most points $\mathcal{X}\in\mathbf{Gr}_{n,k}$ for sufficiently high $p$.
+
+In these experiments, we compare the run-time performance of state-of-the-art first-order update schemes on the Grassmann manifold by implementing the GiFEE algorithm using their associated primitives. The Grassmann representation frameworks we compare against are 1) the original GiFEE algorithm, using closed forms for logarithms and exponential maps from \citet{chakraborty_gifme}; 2) Pymanopt (MANOPT); and 3)  Pymanopt, using retractions instead of the exponential map for first-order updates (MANOPT-RET). The specifics of how these primitives are implemented for these update schemes are given in Figure~\ref{fig:first_order_subroutines}. As a baseline, we also include an implementation of online PCA (oPCA) based on Oja's rule, though it does not apply to manifolds beyond the Grassmanian, because oPCA is theoretically optimal for online subspace learning in the case of sub-Gaussian data~\citep{liang_2022}. To compute first-order updates on the atlas graph representation (ATLAS\_update, Algorithm), we adapt the Grassmann inductive Fr\'echet expectation estimator (GiFEE) algorithm from \citet{chakraborty_gifme} by replacing invocations of the exponential map with invocations of quasi-Euclidean updates on the atlas graph~(Algorithm~\ref{alg:grass_quasi_euclidean}).
 
 %Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error} demonstrate that the error in population and empirical Fr\'echet mean are both negligible for smaller values of $k$ and all $n$. Figure \ref{fig:table_small_nk} demonstrates runtime advantage for almost all values of $n$ and $k$, and Figure \ref{fig:table_high_nk} demonstrates asymptotic runtime advantage for large values of $k$ for fixed $n$.
 
@@ -313,22 +335,14 @@ To compute first-order updates on the atlas graph representation (ATLAS\_update,
     \begin{overpic}[width=0.54\columnwidth,keepaspectratio]{grassmann_graphics_nuevo/time_cropped.jpg}\put(5,70){\textbf{A}}\end{overpic}\begin{overpic}[width=0.54\columnwidth,keepaspectratio]{graphics/grass_tables/curves_2000_2.jpg}\put(5,70){\textbf{B}}\end{overpic}\vspace{0.8cm}
     \includegraphics[width=\columnwidth, trim={0cm, 1cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}
     \caption{\textbf{On the Grassmannian, quasi-Euclidean updates on the atlas graph representation converge to the population Fr\'echet mean faster than other first-order update schemes.} 
-    \textbf{A.} Plots show the Grassmann distance (y axis) between the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and the estimate at each time point (x axis) from each first-order update scheme (color), for varying values of $p$ (rows) and of $n$ and $k$ (columns). \textbf{B.} The run-time for 1000 iterations (y axis) is shown as a function of $k$ for different first-order update schemes (color), for computing the empirical Fr\'echet mean of samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for $n=5000$ and $p=2$. MANOPT and GiFEE were excluded due to prohibitively long run-times. The analysis focuses on values of $k$ for $k\leq 1000$ because $\mathbf{Gr}_{n,k}$ is homeomorphic to $\mathbf{Gr}_{n,n-k}$.}
+    \textbf{A.} Plots show the Grassmann distance (y axis) between the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ and the estimate at each time point (x axis) from each first-order update scheme (color), for varying values of $p$ (rows) and of $n$ and $k$ (columns). \textbf{B.} The run-time for 1000 first-order updates (y axis) is shown as a function of $k$ for different first-order update schemes (color), for samples $\mathbf{X}\sim\mathbf{GPD}(\mathcal{X},p)$ for $n=2000$ and $p=2$. MANOPT and GiFEE were excluded due to prohibitively long run-times. The analysis focuses on values of $k$ for $k\leq 1000$ because $\mathbf{Gr}_{n,k}$ is homeomorphic to $\mathbf{Gr}_{n,n-k}$.}
     \label{fig:table_high_nk}
 \end{figure}
 
-The Grassmann representation frameworks we compare against are 1) the original GiFEE algorithm; 2) Pymanopt, using exponential maps for first-order updates (MANOPT); and 3)  Pymanopt, using retractions for first-order updates (MANOPT-RET). As a baseline, we also include an implementation of online PCA (oPCA) based on Oja's rule, though it does not apply to manifolds beyond the Grassmanian, because oPCA is theoretically optimal for online subspace learning in the case of sub-Gaussian data~\citep{liang_2022}.
+%Adapting notation from \citet{chakraborty_gifme},
 
-Borrowing notation from \citet{chakraborty_gifme}, all of the non-ATLAS first-order update schemes used in the experiment are of the following form.
-\begin{equation}\label{eqn:log_update}
-    \vec{v}_{i+1}\gets\mathbf{Log}_{M_i}\left(\mathcal{X}_i\right)
-\end{equation}
-\begin{equation}\label{eqn:ret_update}
-    M_{i+1}\gets\textbf{Ret}_{M_i}\left(\frac{1}{i+1}\vec{v}_{i+1}\right)
-\end{equation}
-In Updates \ref{eqn:log_update} and \ref{eqn:ret_update}, $M_i\in\mathbf{Gr}_{n,k}$ denotes the online Fr\'echet mean approximant at iteration $i$, $\mathcal{X}_{i+1}\in\mathbf{Gr}_{n,k}$ is the $(i+1)$th observation, $\mathbf{Log}_{\mathcal{X}}\mathcal{Y}$ denotes the Riemannian logarithm of $\mathcal{Y}$ at $\mathcal{X}$, and $\mathbf{Ret}_{\mathcal{X}}\left(\vec{v}\right)$ is the retraction of $\vec{v}\in T_{\mathcal{X}}\mathbf{Gr}_{n,k}$, where $\mathbf{Ret}$ is fixed by the update scheme. The specifics of how these primitives are implemented for the non-ATLAS first-order update schemes are given in Figure~\ref{fig:first_order_subroutines}.
-
-\textbf{We find that first-order updates on the atlas graph representation have a run-time advantage for almost all values of $n$ and $k$ (Fig.~\ref{fig:table_high_nk}a). The advantage grows as $k$ increases, for fixed $n$ (Fig.~\ref{fig:table_high_nk}b).} All methods have similar, high accuracy as a function of the number of iterations (Fig.~\ref{fig:population_frechet_error}).
+%We compare performance of update schemes on the problem of estimating the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$.\footnote{We do not specify $\mathcal{X}\in\mathbf{Gr}_{n,k}$, as empirical results were virtually identical across choices of $\mathcal{X}$. The values of $\mathcal{X}$ we used can be deduced from the random seeds saved in the project repository.} 
+\textbf{We find that first-order updates on the atlas graph representation have a run-time advantage for almost all values of $n$ and $k$ (Fig.~\ref{fig:table_high_nk}a).} The advantage grows as $k$ increases, for fixed $n$. All methods have similar, high accuracy---measured by geodesic distance between the GiFEE estimator and the population Fr\'echet mean---as a function of the number of iterations.
 
 
 %Run-times are shown in Figures \ref{fig:table_small_nk} and \ref{fig:table_high_nk}, with Figure \ref{fig:table_small_nk} depicting run-times for smaller values of $n$ and $k$ and \ref{fig:table_high_nk} depicting run-times for larger values. Accuracies of population and empirical Fr\'echet mean estimates are depicted in Figures \ref{fig:population_frechet_error} and \ref{fig:empirical_frechet_error}, respectively.
@@ -496,7 +510,9 @@ In Updates \ref{eqn:log_update} and \ref{eqn:ret_update}, $M_i\in\mathbf{Gr}_{n,
 
 %\subsection{Special Case: Manifolds Smoothly Embedded into Euclidean Space}\label{sec:smoothlyembedded}
 \subsection{Learning atlas graph representations of manifolds embedded into Euclidean space}\label{sec:smoothlyembedded}
-\textbf{Here, we present a method for learning an atlas graph representation from point cloud data}. First, we briefly review local linear and quadratic approximations of point cloud data. We then incorporate these approximations into our atlas graph framework in order to formalize the method. If we want to compute retractions for first-order updates on a manifold represented as point cloud data, it is sufficient to learn an atlas graph representation on which to perform quasi-Euclidean updates.
+\textbf{To generalize the utility of atlas graphs to manifolds lacking known algebraic structure, we present a method for learning an atlas graph representation from point cloud data}. The Manifold Hypothesis states that most empirical data distributions observed in nature are well approximated as Riemannian manifolds. We assume that the point cloud data are sampled from an underlying manifold structure. \citet{sritharan} show that in this case,  This allows us to learn a manifold structure as an atlas graph from point cloud data lacking any known algebraic structure. While the resulting . First, we briefly review local linear and quadratic approximations of point cloud data~\citep[e.g.][]{sritharan}. We then incorporate these approximations into our atlas graph framework in order to formalize the method. If we want to compute retractions for first-order updates on a manifold represented as point cloud data, it is sufficient to learn an atlas graph representation on which to perform quasi-Euclidean updates.
+
+
 
 \subsubsection{Learning local linear and quadratic representations of point cloud data}\label{sec:lin_and_quad}
 The unique tangent plane $T_p\mathcal{M}$ at a point $p\in\mathcal{M}$ is well defined for all $C^1$ differentiable manifolds $\mathcal{M}$. The disjoint union $\bigsqcup_{p\in\mathcal{M}} T_p\mathcal{M}$ is called the \textit{tangent bundle} $T\mathcal{M}$ of $\mathcal{M}$. When $\mathcal{M}$ is a $d$-dimensional smooth manifold\footnote{We use the term ``smooth manifold'' to refer to a $C^\infty$ manifold.} embedded in $\mathbb{R}^n$, it is intuitive to identify $T_p\mathcal{M}$ with a $d$-dimensional hyperplane in $\mathbb{R}^n$ containing $p$. By translation of $\mathbb{R}^n$, we can assume without loss of generality that $p$ is the origin, in which case $T_p\mathcal{M}$ is a $d$-dimensional vector subspace of $\mathbb{R}^n$.
@@ -675,7 +691,9 @@ this quartic takes the form
 In addition to speeding up computation of the quartic, this representation is also more desirable from the perspective of space requirements, as none of the matrices in the reduced quartic have shapes contingent on the ambient dimension of the data.
 
 \subsubsection{Vector transport}\label{sec:vector_transport}
-\textbf{For approximating vector transports, we use two techniques: one for transporting a tangent vector between points within the same coordinate chart, and one for transporting a tangent vector between points that are close but belonging to separate coordinate charts.} We can assume these two cases without loss of generality, as vector transport between distant points can be approximated by iterated vector transports between near points. Though this could lead to significant accumulation of numerical error, most first-order Riemannian optimization techniques do not require vector transports across long distances \citep[e.g.,][]{hosseini_and_sra}. If points $\vec{x}$ and $\vec{x}^\prime$ belong to the same chart $\mathcal{V}$, then a vector transport approximating the parallel transport is given by Equation~(\ref{eqn:app_vec_trans}). If $\vec{x}\in\mathcal{V}_\alpha$ and $\vec{x}^\prime\in\mathcal{V}_\beta$ belong to distinct charts,
+\textbf{For approximating vector transports, we use two techniques: one for transporting a tangent vector between points within the same coordinate chart, and one for transporting a tangent vector between points that are close but belonging to separate coordinate charts.} We can assume these two cases without loss of generality, as vector transport between distant points can be approximated by iterated vector transports between near points. Though this could lead to significant accumulation of numerical error, most first-order Riemannian optimization techniques do not require vector transports across long distances \citep[e.g.,][]{hosseini_and_sra}. If points $\vec{x}$ and $\vec{x}^\prime$ belong to the same chart $\mathcal{V}$, then we approximate the parallel transport 
+%is given by Equation~(\ref{eqn:app_vec_trans}).
+according to Section~\ref{sec:vector_transport}. If $\vec{x}\in\mathcal{V}_\alpha$ and $\vec{x}^\prime\in\mathcal{V}_\beta$ belong to distinct charts,
 %and $\vec{x},\vec{x}^\prime$ are represented by $\tv\in\mathcal{V}_\alpha,\tv^\prime\in\mathcal{V}_\beta$, respectively,
 then vector transport from $T_{\vec{x}}\mathcal{M}$ to $T_{\vec{x}^\prime}\mathcal{M}$ is approximated by taking representative tangent vector $\vec{\tau}$ to representative tangent vector $\left(\tilde{L}^\prime\right)^\dag\tilde{L}\vec{\tau}$,
 % \begin{equation}\label{eqn:complex_vec_trans}
@@ -723,7 +741,9 @@ Approximate Riemannian logarithms can be computed using shortest shortest path c
     \end{algorithmic}
 \end{algorithm}
 
-For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with representative elements $\tv,\tv^\prime$, the Riemannian logarithm at $\vec{x}$ of $\vec{x}^\prime$ is simply approximated as $\tv^\prime-\tv$ within $\mathcal{V}$, per Equation~(\ref{eqn:app_vec_trans}). For points that are far away, the Riemannian logarithm is computed by vector-transporting this short-range approximation along the nodes of the dense graph as outlined in Algorithm \ref{alg:riem_log}.
+For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\tilde{\mathcal{U}}$, with representative elements $\tv=\tilde{\varphi}\left(\vec{x}\right),\tv^\prime=\tilde{\varphi}\left(\vec{x}^\prime\right)$, the Riemannian logarithm at $\vec{x}$ of $\vec{x}^\prime$ is simply approximated as $\tv^\prime-\tv$ within $\mathcal{V}$
+%, per Equation~(\ref{eqn:app_vec_trans})
+~(Section~\ref{sec:vector_transport}). For points that are far away, the Riemannian logarithm is computed by vector-transporting this short-range approximation along the nodes of the dense graph as outlined in Algorithm \ref{alg:riem_log}.
 
 %Having a means of approximating the Riemannian logarithm gives a means of approximating the Fr\'echet mean of two points, which we outline in Algorithm \ref{alg:frechet_two}.
 
@@ -807,9 +827,9 @@ For $\vec{x},\vec{x}^\prime$ belonging to the same chart $\mathcal{V}$, with rep
 \subsection{Faster first-order Riemannian optimization on the Grassmann manifold}\label{sec:discussion_grass}
 \textbf{Our modification of the GiFEE algorithm for our atlas graph representation of the Grassmann manifold demonstrates run-time superiority over other first-order routines on Grassmann representation frameworks in a few ways.} We see that the atlas graph framework outspeeds all other frameworks (besides oPCA) for experiments with $(n,k)\in\left\{(30,5),(100,5).(300,10)\right\}$~(Figure~\ref{fig:table_high_nk}A). Further, for fixed $n$, the run-time of MANOPT-RET appears to grow quadratically with $k$, while the run-time appears to grow merely linearly for ATLAS~(Figure~\ref{fig:table_high_nk}). This implies that even if there exist regimes in which MANOPT-RET is faster, it is asymptotically the case that ATLAS outspeeds.
 
-\textbf{In all experimental regimes, oPCA dramatically outspeeds all other online subspace learning implementations, including our own~(Figure~\ref{fig:table_high_nk}).} Online PCA using Oja’s rule has been shown to be theoretically optimal in the task of subspace learning on sub-Gaussian data~\citep{liang_2022}. However, it is not formalized in terms of first-order updates, nor is it equivalent to a first-order update method. While we recommend oPCA over first-order manifold methods for online subspace learning specifically, we stress that the point of our experiments is to show run-time superiority of the atlas graph approach over other manifold representation schemes for first-order methods. While oPCA is particular to the Grassmann manifold, the atlas graph scheme is applicable to general manifolds.
+\textbf{In all experimental regimes, oPCA dramatically outspeeds all other implementations, including our own, in an online subspace learning task~(Figure~\ref{fig:table_high_nk}).} Online PCA using Oja’s rule has been shown to be theoretically optimal in the task of subspace learning on sub-Gaussian data~\citep{liang_2022}. However, it is not formalized in terms of first-order updates, nor is it equivalent to a first-order update method. While we recommend oPCA over first-order manifold methods for tasks in the domain of online subspace learning specifically, we stress that the point of our experiments is to show run-time superiority of the atlas graph approach over other manifold representation schemes for first-order methods. While oPCA is particular to the Grassmann manifold, the atlas graph scheme is applicable to general manifolds.
 
-\textbf{Given we demonstrate run-time superiority over other first-order Riemannian techniques, but not oPCA, in the task of online subspace learning, our experimental results on the Grassmann manifold might seem impractical. We contend that this impracticality is largely an artifact of the limitations of state-of-the-art manifold representations schemes.} As mentioned in Section \ref{sec:related_work}, most work in implementing Riemannian optimization on manifolds has focused on manifolds with an algebraic structure amenable to tangent/horizontal bundle constructions. The manifolds currently supported by Manopt fall into the following categories: A) real Grassmannians, complex Grassmannians, Stiefel matrices, and the like; B) real hyperspheres, complex hyperspheres, and hyperspheres in hyperbolic space; C) positive-semidefinite matrix manifolds; and D) the special orthogonal group. For Category B, closed forms for geodesics, parallel transports, and other differential-geometric primitives are well known, and hypersphere symmetries make these primitives easy to compute in practice. Manifolds in Category C are amenable to B\"urer-Monteiro first-order updates; that is, they are defined as the locus of matrix inequalities of the form
+\textbf{Given we demonstrate run-time superiority over other first-order Riemannian techniques, but not oPCA, in the task of online Fr\'echet mean estimation on the Grassmann manifold, our experimental results on the Grassmann manifold might seem impractical. We contend that this impracticality is largely an artifact of the limitations of state-of-the-art manifold representations schemes.} As mentioned in Section \ref{sec:related_work}, most work in implementing Riemannian optimization on manifolds has focused on manifolds with an algebraic structure amenable to tangent/horizontal bundle constructions. The manifolds currently supported by Manopt fall into the following categories: A) real Grassmannians, complex Grassmannians, Stiefel matrices, and the like; B) real hyperspheres, complex hyperspheres, and hyperspheres in hyperbolic space; C) positive-semidefinite matrix manifolds; and D) the special orthogonal group. For Category B, closed forms for geodesics, parallel transports, and other differential-geometric primitives are well known, and hypersphere symmetries make these primitives easy to compute in practice. Manifolds in Category C are amenable to B\"urer-Monteiro first-order updates; that is, they are defined as the locus of matrix inequalities of the form
 $$\left\{XX^\top\mid X\in\mathbb{R}^{n\times k},\mathbf{0}_{k,k}\prec X^\top X\right\}$$
 if they are of rank $k$; if they are constrained to the elliptope, the definition instead takes the form
 $$\left\{XX^\top\mid X\in\mathbb{R}^{n\times k},I_k=X^\top X\right\}.$$
@@ -852,10 +872,33 @@ Being the locus of a monomial matrix quadratic, these manifolds are often repres
 \appendix
 \section*{Appendix}
 
-\section{Approximation error of quasi-Euclidean updates}\label{app:quasi_instability}
+\section{Accuracy of quasi-Euclidean updates}
 
 \setcounter{figure}{0} %\renewcommand{\figurename}{Fig.}
 \renewcommand{\thefigure}{S\arabic{figure}}
+
+\subsection{Quasi-Euclidean updates are local retractions}\label{app:quasi_euclidean}
+\begin{claimproof}\label{prf:quasi_euclidean}
+    Quasi-Euclidean updates near the origin approximate the exponential map up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$. Further, restriction of quasi-Euclidean updates to a single coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$ comprises a retraction.
+    \begin{proof}
+        A Euclidean tangent vector $\vec{\tau}\in\mathbb{R}^d$ at $\vec{\xi}\in\mathcal{V}$ has unique representative tangent vector $\left[D\varphi^{-1}\right]_{\vec{\xi}}\left(\vec{\tau}\right)$ by pushforward through $\varphi^{-1}$, where $\left[D\varphi^{-1}\right]_{\vec{\xi}}$ denotes the differential of $\varphi^{-1}$ at $\vec{\xi}$. Under a quasi-Euclidean update, Euclidean tangent vector $\vec{\tau}$ takes $p$ to $\varphi^{-1}\left(\varphi(p)+\vec{\tau}\right)$. To show that $\varphi^{-1}\left(\varphi(p)+\vec{\tau}\right)$ approximates $\mathbf{Exp}_p\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$ (i.e., the action of the exponential map $\mathbf{Exp}_p$ at $p$ upon $\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)$) up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$, it suffices to show that $\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$ approximates $\varphi(p)+\vec{\tau}$. Because the map
+        \begin{equation*}
+            f:\vec{\tau}\mapsto\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)
+        \end{equation*}
+        is a map from $\mathbb{R}^d$ to $\mathbb{R}^d$, this can be done through Taylor approximation about $\vec{\tau}=\vec{0}$.
+
+        All that remains is to compute the constant and linear terms of the Taylor expansion. It is straightforward to compute that $f\left(\vec{0}\right)=\varphi(p)$, and that the linear term is given by $\vec{\tau}$ is proven in the following series of deductions.
+        \begin{align*}
+            D\left[\varphi\circ\mathbf{Exp}_{p}\right]_{\varphi(p)}\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)&=\left[D\varphi_{\mathbf{Exp}_p\left(\vec{0}\right)}\cdot D\mathbf{Exp}_{(p)\left(\varphi(p)\right)}\right]\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
+            &=\left[D\varphi_p\cdot\mathbf{Id}\right]\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
+            &=\left[D\varphi\right]_p\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
+            &=\vec{\tau}
+        \end{align*}
+        The coefficients of the Taylor approximation demonstrate that the restriction of quasi-Euclidean updates to a single coordinate chart comprise a retraction according to the conditions of Definition 19.2 in \citet{hosseini_and_sra}.
+    \end{proof}
+\end{claimproof}
+
+\subsection{Second order error of quasi-Euclidean updates is highly dependent upon choice of coordinate chart}\label{app:quasi_instability}
 
 In Claim~\ref{clm:quasi_euclidean_approx}, we demonstrate that
 $$\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)=\varphi(p)+\vec{\tau}+O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$$
@@ -903,7 +946,7 @@ The $\left[D\varphi^{-1}\right]$ term is absorbed according to Equation~(\ref{eq
 \subsection{Atlas graph representation of the (n,k)-Grassmann manifold}\label{app:grass_atlas_graph}
 For a given chart, the charts adjacent are determined by the coordinate permutations described in Section \ref{sec:grass_example}, one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\text{tan}\left(\frac{\pi}{4}\right)$, the transition map is invoked.
 
-The subroutines \texttt{ATLAS\_identify\_chart}~(Algorithm~\ref{alg:grass_identify}) and \texttt{ATLAS\_ingest\_matrix}~(Algorithm~\ref{alg:grass_ingest}) are integral to the online subspace learning experiment on the atlas graph~(Algorithm~\ref{alg:grass_quasi_euclidean}).
+The subroutines \texttt{ATLAS\_identify\_chart}~(Algorithm~\ref{alg:grass_identify}) and \texttt{ATLAS\_ingest\_matrix}~(Algorithm~\ref{alg:grass_ingest}) are integral to the online Fr\'echet mean estimation experiment on the atlas graph~(Algorithm~\ref{alg:grass_quasi_euclidean}).
 
 \begin{algorithm}[t]
     \caption{\texttt{ATLAS\_identify\_chart} (identify chart in Ehresmann atlas for which coordinates are closest to origin)}\label{alg:grass_identify}
@@ -961,7 +1004,7 @@ The subroutines \texttt{ATLAS\_identify\_chart}~(Algorithm~\ref{alg:grass_identi
 \end{algorithm}
 
 \subsection{Subroutines for non-ATLAS implementations}\label{app:grass_general_algs}
-The subroutine \texttt{StiefelFromQR} subroutine~(Algorithm~\ref{alg:QR}) is integral to non-ATLAS online subspace learning experiments~(Figure~\ref{fig:first_order_subroutines}).
+The subroutine \texttt{StiefelFromQR} subroutine~(Algorithm~\ref{alg:QR}) is integral to non-ATLAS first-order updates in the online Fr\'echet mean experiments~(Figure~\ref{fig:first_order_subroutines}).
 
 \begin{algorithm}[t]
     \caption{\texttt{StiefelFromQR} (Stiefel matrix representation of columnspace of a matrix, computed through QR decomposition)}\label{alg:QR}
@@ -992,26 +1035,28 @@ Fix $p>1$ and $\mathcal{X}\in\mathbf{Gr}_{n,k}$. Points are sampled from the \te
     \item The Grassmann distance $\delta$ between $\mathcal{X}$ and $\mathcal{Y}$ is computed.
     \item A new point $\mathcal{Y}^\prime$ is computed as $\mathcal{Y}^\prime=\exp_\mathcal{X}\left(\left(\frac{\delta}{\delta_{\max}}\right)^p\log_\mathcal{X}\mathcal{Y}\right)$, where $\delta_{\max}$ is the largest possible Grassmann distance between two points\footnote{This is equal to $\frac{\pi}{2}\sqrt{\max\{k,n-k\}}$.} on $\mathbf{Gr}_{n,k}$.
 \end{enumerate}
-Note that as $p\to\infty$, $\mathbf{GPD}(\mathcal{X},p)$ approaches the Dirac delta based at $\mathcal{X}$. Note further that $\mathbf{GPD}(\mathcal{X},p)$ has population Fr\'echet mean $\mathcal{X}$ for all $p>1$. Whenever we sample from $\mathbf{GPD}(\mathcal{X},p)$, we assume that the sample takes the form of a matrix $X\in\mathbb{R}^{n\times d}$ such that $\mathcal{X}$ is the column space of $X$.
+Increasing the scaling exponent $p$ reduces the entropy of the distribution by concentrating probability around $\mathcal{X}$; as $p\to\infty$, $\mathbf{GPD}(\mathcal{X},p)$ approaches the Dirac delta based at $\mathcal{X}$. Note that the distribution is invariant under action by the special orthogonal group so long as the action fixes $\mathcal{X}$, giving the distribution ``rotational symmetry'' about $\mathcal{X}$. Note further that $\mathbf{GPD}(\mathcal{X},p)$ has unique population Fr\'echet mean $\mathcal{X}$ for all $p>1$. We conjecture that geodesic power distributions can approximate the distribution of top $k$ principal components induced by sub-Gaussian distributions of $n\times n$ random matrices. It is for this reason that we believe sampling from $\mathbf{GPD}(\mathcal{X},p)$ serves as a proxy for standard online subspace learning tasks.
 
-\subsection{Brute-force estimation of empirical Fr\'echet mean}
-To our knowledge, there is no known algorithm for computing the Fr\'echet mean of a finite sample from the Grassmann manifold according to the Grassmann distance. Therefore, in our Grassmann experiments involving the empirical Fr\'echet mean of a finite sample, we use Algorithm \ref{alg:empirical_frechet}, which converges with high probability for distributions on the Grassmann manifold with well-defined, unimodal Fr\'echet mean and small variance.
+Whenever we sample from $\mathbf{GPD}(\mathcal{X},p)$, we assume that the sample takes the form of a matrix $X\in\mathbb{R}^{n\times d}$ such that $\mathcal{X}$ is the column space of $X$.
 
-\begin{algorithm}[t]
-    \begin{algorithmic}
-        \caption{Empirical Fr\'echet mean on $\mathbf{Gr}_{n,k}$}\label{alg:empirical_frechet}
-        \Require samples $\mathcal{X}_1,\ldots,\mathcal{X}_m\in\mathbf{Gr}_{n,k}$
-        \Require matrices $X_1,\ldots,X_m\in\mathbb{R}^{n\times k}$ such that $\mathbf{col}X_j=\mathcal{X}_j$ and $X_j^\top X_j=I_k$ for all $j$
-        \Require stepsize parameter $\alpha>0$
-        \State $\overline{X}\gets\frac{1}{m}\sum_{j=1}^mX_j$
-        \State $\overline{\mathcal{X}}\gets\mathbf{col}\overline{X}$
-        \While{not converged}
-            \State $\vec{\xi}\gets\frac{1}{m}\sum_{j=1}^m\log_{\overline{\mathcal{X}}}\mathcal{X}_j$
-            \State $\overline{\mathcal{X}}\gets\exp_{\overline{\mathcal{X}}}\left(\alpha\vec{\xi}\right)$
-        \EndWhile
-        \State \Return $\overline{\mathcal{X}}$
-    \end{algorithmic}
-\end{algorithm}
+% \subsection{Brute-force estimation of empirical Fr\'echet mean}
+% To our knowledge, there is no known algorithm for computing the Fr\'echet mean of a finite sample from the Grassmann manifold according to the Grassmann distance. Therefore, in our Grassmann experiments involving the empirical Fr\'echet mean of a finite sample, we use Algorithm \ref{alg:empirical_frechet}, which converges with high probability for distributions on the Grassmann manifold with well-defined, unimodal Fr\'echet mean and small variance.
+
+% \begin{algorithm}[t]
+%     \begin{algorithmic}
+%         \caption{Empirical Fr\'echet mean on $\mathbf{Gr}_{n,k}$}\label{alg:empirical_frechet}
+%         \Require samples $\mathcal{X}_1,\ldots,\mathcal{X}_m\in\mathbf{Gr}_{n,k}$
+%         \Require matrices $X_1,\ldots,X_m\in\mathbb{R}^{n\times k}$ such that $\mathbf{col}X_j=\mathcal{X}_j$ and $X_j^\top X_j=I_k$ for all $j$
+%         \Require stepsize parameter $\alpha>0$
+%         \State $\overline{X}\gets\frac{1}{m}\sum_{j=1}^mX_j$
+%         \State $\overline{\mathcal{X}}\gets\mathbf{col}\overline{X}$
+%         \While{not converged}
+%             \State $\vec{\xi}\gets\frac{1}{m}\sum_{j=1}^m\log_{\overline{\mathcal{X}}}\mathcal{X}_j$
+%             \State $\overline{\mathcal{X}}\gets\exp_{\overline{\mathcal{X}}}\left(\alpha\vec{\xi}\right)$
+%         \EndWhile
+%         \State \Return $\overline{\mathcal{X}}$
+%     \end{algorithmic}
+% \end{algorithm}
 
 
 \section{Computations for the atlas graph representation of Carlsson's natural image patches}\label{sec:carlsson_computations}
@@ -1048,15 +1093,15 @@ For PCA and the atlas graph, 100 pairs of points on the Carlsson manifold were g
 PCA and t-SNE were implemented using scikit-learn, while UMAP was implemented using the official UMAP package for Python~\citep{scikit-learn,mcinnes}. PCA was implemented with \texttt{n\_components=2} and otherwise default arguments. t-SNE was implemented with \texttt{perplexity=5.0} and otherwise default arguments. UMAP was implemented with \texttt{n\_neighbors=5} and otherwise default arguments.
 
 \section{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
-\begin{figure}[t]
-    \centering
-    \begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}\put(5,70){\textbf{A}}\end{overpic}\begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg}\put(5,70){\textbf{B}}\end{overpic}
-    %\includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}
-    %\includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg} \\
-    \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}\vspace{0.5cm}
-    \caption{\textbf{The accuracy loss from using quasi-Euclidean updates is negligible in comparison to other first-order update schemes on the Grassmann manifold.} (\textbf{A.}) The Grassmann distance between each iterate and the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. (\textbf{B.}) The Grassmann distance between each iterate and the empirical Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. The observations constituting the empirical distribution are drawn from $\mathbf{GPD}(\mathcal{X},p)$ as in Appendix \ref{sec:geodesic_power_distribution}.}
-    \label{fig:population_frechet_error}
-\end{figure}
+% \begin{figure}[t]
+%     \centering
+%     \begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}\put(5,70){\textbf{A}}\end{overpic}\begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg}\put(5,70){\textbf{B}}\end{overpic}
+%     %\includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}
+%     %\includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg} \\
+%     \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}\vspace{0.5cm}
+%     \caption{\textbf{The accuracy loss from using quasi-Euclidean updates is negligible in comparison to other first-order update schemes on the Grassmann manifold.} (\textbf{A.}) The Grassmann distance between each iterate and the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. (\textbf{B.}) The Grassmann distance between each iterate and the empirical Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. The observations constituting the empirical distribution are drawn from $\mathbf{GPD}(\mathcal{X},p)$ as in Appendix \ref{sec:geodesic_power_distribution}.}
+%     \label{fig:population_frechet_error}
+% \end{figure}
 
 \subsection{Parameter choices and modifications}\label{sec:params_and_mods}
 For the univariate kernel $\kappa_h$ specified in Section 2.2 of \cite{yao_2020}, we use the indicator function for the ball of radius $h$. \\
@@ -1161,11 +1206,13 @@ Say $X\in\mathbb{R}^{n\times k}$ has full rank. Thinking of $\mathbf{Gr}_{n,k}$ 
 \end{align*}
 Note that the diagonal entries of $X\left(X^\top X\right)^{-1}X^\top$ are guaranteed to be nonnegative by the positive-semidefiniteness of $X\left(X^\top X\right)^{-1}X^\top$.
 
-More generally, let $Q$ and $P$ be orthogonal matrices such that $Q\left(\begin{array}{c|c}
+More generally, let $Q$ and $P$ be orthogonal matrices such that
+$$Q\left(\begin{array}{c|c}
     I_k & \mathbf{0}_{k,n-k} \\
     \hline
     \mathbf{0}_{k,n-k} & \mathbf{0}_{n-k,n-k}
-\end{array}\right)Q^\top=P$. We ingest a full-rank matrix $X\in\mathbb{R}^{n\times k}$ into the chart centered at $P$ by the map
+\end{array}\right)Q^\top=P.$$
+We ingest a full-rank matrix $X\in\mathbb{R}^{n\times k}$ into the chart centered at $P$ by the map
 \begin{equation}\label{eqn:ingestion_general}
     X\mapsto X_LX_U^{-1},
 \end{equation}
@@ -1335,7 +1382,7 @@ where $X_U,X_L$ are given by
                 \frac{t^2}{1+t^2} & \mathbf{0}_{1,k-1} \\
                 \hline
                 \mathbf{0}_{k-1,1} & I_{k-1}
-            \end{array}\right)\right)^2\right]\right)^{1/2} \\
+            \end{array}\right)^{1/2}\right)^2\right]\right)^{1/2} \\
             &=\left(\mathbf{Tr}\left[\left(\begin{array}{c|c}
                 \arccos\left(\sqrt{\frac{t^2}{1+t^2}}\right) & \mathbf{0}_{1,k-1} \\
                 \hline
@@ -1437,7 +1484,6 @@ where $X_U,X_L$ are given by
     \end{proof}
 \end{lemma}
 
-\section{General theoretical details}
 % \subsection{Manifold reconstruction from atlas graph}
 % \label{sec:Mbar}
 % Given an atlas graph $G$ of a manifold $\mathcal{M}$, we can reconstruct a manifold $\overline{\mathcal{M}}$ that is diffeomorphic to $\mathcal{M}$, defined as:
@@ -1446,27 +1492,6 @@ where $X_U,X_L$ are given by
 % \end{equation}
 % where ``$\bigsqcup$'' denotes disjoint union, ``$/$'' denotes the topological quotient \citep{munkres}, and ``$\sim$'' denotes the equivalence relation
 % $$x\sim y\hspace{1cm}\iff\hspace{1cm}y=\psi_{\alpha\beta}(x)\text{ for some }(\alpha,\beta)\in A^*.$$
-
-\subsection{Quasi-Euclidean updates are local retractions}\label{app:quasi_euclidean}
-\begin{claimproof}\label{prf:quasi_euclidean}
-    Quasi-Euclidean updates near the origin approximate the exponential map up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$. Further, restriction of quasi-Euclidean updates to a single coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$ comprises a retraction.
-    \begin{proof}
-        A Euclidean tangent vector $\vec{\tau}\in\mathbb{R}^d$ at $\vec{\xi}\in\mathcal{V}$ has unique representative tangent vector $\left[D\varphi^{-1}\right]_{\vec{\xi}}\left(\vec{\tau}\right)$ by pushforward through $\varphi^{-1}$, where $\left[D\varphi^{-1}\right]_{\vec{\xi}}$ denotes the differential of $\varphi^{-1}$ at $\vec{\xi}$. Under a quasi-Euclidean update, Euclidean tangent vector $\vec{\tau}$ takes $p$ to $\varphi^{-1}\left(\varphi(p)+\vec{\tau}\right)$. To show that $\varphi^{-1}\left(\varphi(p)+\vec{\tau}\right)$ approximates $\mathbf{Exp}_p\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$ (i.e., the action of the exponential map $\mathbf{Exp}_p$ at $p$ upon $\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)$) up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$, it suffices to show that $\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$ approximates $\varphi(p)+\vec{\tau}$. Because the map
-        \begin{equation*}
-            f:\vec{\tau}\mapsto\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)
-        \end{equation*}
-        is a map from $\mathbb{R}^d$ to $\mathbb{R}^d$, this can be done through Taylor approximation about $\vec{\tau}=\vec{0}$.
-
-        All that remains is to compute the constant and linear terms of the Taylor expansion. It is straightforward to compute that $f\left(\vec{0}\right)=\varphi(p)$, and that the linear term is given by $\vec{\tau}$ is proven in the following series of deductions.
-        \begin{align*}
-            D\left[\varphi\circ\mathbf{Exp}_{p}\right]_{\varphi(p)}\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)&=\left[D\varphi_{\mathbf{Exp}_p\left(\vec{0}\right)}\cdot D\mathbf{Exp}_{(p)\left(\varphi(p)\right)}\right]\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
-            &=\left[D\varphi_p\cdot\mathbf{Id}\right]\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
-            &=\left[D\varphi\right]_p\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
-            &=\vec{\tau}
-        \end{align*}
-        The coefficients of the Taylor approximation demonstrate that the restriction of quasi-Euclidean updates to a single coordinate chart comprise a retraction according to the conditions of Definition 19.2 in \citet{hosseini_and_sra}.
-    \end{proof}
-\end{claimproof}
 
 % \subsection{Injectivity of Approximate Transition Maps}
 % Say we have a manifold $\mathcal{M}$ of dimension $d$ embedded in $\mathbb{R}^n$. Say further we have two coordinate charts $\varphi,\varphi^\prime$ that are homeomorphisms from neighborhoods in $\mathcal{M}$ to the unit ball in $\mathbb{R}^d$. We use the notation
@@ -1477,17 +1502,6 @@ where $X_U,X_L$ are given by
 % $$\psi:=\varphi^{-1}\circ\alpha,$$
 % $$\psi^\prime:=\varphi^{\prime-1}\circ\alpha^\prime,$$
 % where $\alpha,\alpha^\prime$ are linear isomorphisms onto $\mathcal{B}$ from the tangent planes $\mathcal{V},\mathcal{V}^\prime$ at $x_0,x_0^\prime$. We assume that $\alpha^{-1},\alpha^{\prime-1}$ map the unit ball to the balls of radius $r,r^\prime$ (respectively) centered at $x_0,x_0^\prime$ (respectively).
-
-\begin{claim}\label{clm:lipschitz}
-    For a function $f:X\to Y$, let $\overline{f}:X\to X\times Y$ denote the function $\overline{f}:x\mapsto(x,f(x))$. Let $\mathcal{V},\mathcal{V}^\prime\subset\mathbb{R}^N$ be $d$-dimensional affine spaces with angle $\theta$ between them, and $\psi,\psi^\prime$ be the affine projections onto $\mathcal{V}$ and $\mathcal{V}^\prime$, respectively. If $F:\mathcal{V}\to\mathcal{V}^\perp$ is $K$-Lipschitz for $K<\tan\left(\frac{\pi}{2}-\theta\right)$, then $\psi^\prime\circ\overline{F}$ is injective.
-    \begin{proof}
-        Assume to the contrary that there exist distinct $a,b\in\mathcal{V}$ such that $(\psi^\prime\circ\overline{F})(a)=(\psi^\prime\circ\overline{F})(b)$. The map $\overline{F}$ is injective, so $\alpha:=\overline{F}(a),\beta:=\overline{F}(b)$ are distinct, and $\psi^\prime$ maps the line $l_{\alpha\beta}$ passing through $\alpha,\beta$ to a single point $p$. The line $l_{\alpha\beta}$ is the graph of some affine function $\varphi:\psi(l_{\alpha\beta})\to\mathcal{V}^\perp$ obeying the relation
-        $$\frac{\left\lVert\varphi(x)-\varphi(y)\right\rVert_{\mathbb{R}^{N-d}}}{\left\lVert x-y\right\rVert_{\mathbb{R}^d}}=\tan\left(\frac{\pi}{2}-\theta\right)$$
-        for distinct $x,y\in\psi(l_{\alpha\beta})$. So
-        $$\frac{\left\lVert F(a)-F(b)\right\rVert_{\mathbb{R}^{N-d}}}{\left\lVert a-b\right\rVert_{\mathbb{R}^d}}=\tan\left(\frac{\pi}{2}-\theta\right),$$
-        which contradicts our assumption that $F$ is $K$-Lipschitz.
-    \end{proof}
-\end{claim}
 
 \section{Miscellanea on learning atlas graphs from point clouds}
 \subsection{Quadratic approximations of point clouds}
@@ -1517,6 +1531,18 @@ where $K_{\vec{c},r}$ is a matrix of quadratic coefficients, $\vec{a}_{\vec{c},r
     \vec{x}\approx\frac{1}{2}M_{\vec{c},r}K_{\vec{c},r}\left(\tv\otimes\tv\right)+L_{\vec{c},r}\tv+\vec{x}_{\vec{c},r},
 \end{equation}
 where $\vec{x}_{\vec{c},r}=\vec{c}+\vec{a}_{\vec{c},r}$.
+
+\subsection{Injectivity of na\"ive transition maps}
+\begin{claim}\label{clm:lipschitz}
+    For a function $f:X\to Y$, let $\overline{f}:X\to X\times Y$ denote the function $\overline{f}:x\mapsto(x,f(x))$. Let $\mathcal{V},\mathcal{V}^\prime\subset\mathbb{R}^N$ be $d$-dimensional affine spaces with angle $\theta$ between them, and $\psi,\psi^\prime$ be the affine projections onto $\mathcal{V}$ and $\mathcal{V}^\prime$, respectively. If $F:\mathcal{V}\to\mathcal{V}^\perp$ is $K$-Lipschitz for $K<\tan\left(\frac{\pi}{2}-\theta\right)$, then $\psi^\prime\circ\overline{F}$ is injective.
+    \begin{proof}
+        Assume to the contrary that there exist distinct $a,b\in\mathcal{V}$ such that $(\psi^\prime\circ\overline{F})(a)=(\psi^\prime\circ\overline{F})(b)$. The map $\overline{F}$ is injective, so $\alpha:=\overline{F}(a),\beta:=\overline{F}(b)$ are distinct, and $\psi^\prime$ maps the line $l_{\alpha\beta}$ passing through $\alpha,\beta$ to a single point $p$. The line $l_{\alpha\beta}$ is the graph of some affine function $\varphi:\psi(l_{\alpha\beta})\to\mathcal{V}^\perp$ obeying the relation
+        $$\frac{\left\lVert\varphi(x)-\varphi(y)\right\rVert_{\mathbb{R}^{N-d}}}{\left\lVert x-y\right\rVert_{\mathbb{R}^d}}=\tan\left(\frac{\pi}{2}-\theta\right)$$
+        for distinct $x,y\in\psi(l_{\alpha\beta})$. So
+        $$\frac{\left\lVert F(a)-F(b)\right\rVert_{\mathbb{R}^{N-d}}}{\left\lVert a-b\right\rVert_{\mathbb{R}^d}}=\tan\left(\frac{\pi}{2}-\theta\right),$$
+        which contradicts our assumption that $F$ is $K$-Lipschitz.
+    \end{proof}
+\end{claim}
 
 \subsection{A computation involving the SVM ``kernel trick''}\label{sec:kernel_trick}
 Say we want to create a discriminating boundary between two classes which is the locus of a quadric. Consider the feature map
