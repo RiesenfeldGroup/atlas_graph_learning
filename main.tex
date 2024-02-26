@@ -620,9 +620,7 @@ To investigate how well the approximate atlas graph preserves homology, we gener
 
 \begin{figure}[t]
     \centering
-    \begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_actual.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_atlas.jpg}\put(5,95){\textbf{B}}\end{overpic}\begin{overpic}
-        
-    \end{overpic} \\
+    \begin{overpic}[width=0.3\columnwidth, trim=40 40 40 40, clip]{graphics/klein/homology/h2_actual.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.3\columnwidth, trim=40 40 40 40, clip]{graphics/klein/homology/h2_atlas.jpg}\put(5,95){\textbf{B}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{data/dim_red_outputs/bottleneck_heatmap.jpg}\put(5,95){\textbf{C}}\end{overpic}
     % \begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_pca.jpg}\put(5,90){\textbf{C}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_tsne.jpg}\put(5,90){\textbf{D}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_umap.jpg}\put(5,90){\textbf{E}}\end{overpic}
     \caption{\textbf{Our atlas graph representation of the Carlsson manifold preserves the H1 and H2 homology group of Carlsson's space of natural image patches.} Persistence diagrams computed from points sampled from our atlas graph representation (\textbf{B}) closely approximate those from Sritharan's parametrization of the Klein bottle (\textbf{A}). PCA, t-SNE, and UMAP (\textbf{C}, \textbf{D}, and \textbf{E}, respectively) fail to preserve the homology of the Carlsson manifold.}
     \label{fig:h2_homology}
