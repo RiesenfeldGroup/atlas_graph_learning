@@ -1,0 +1,3 @@
+python3 run_klein_atlas_size_experiment.py 6
+python3 run_klein_atlas_size_experiment.py 7
+python3 run_klein_atlas_size_experiment.py 8
