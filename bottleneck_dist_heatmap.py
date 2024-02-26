@@ -256,11 +256,26 @@ def make_bottleneck_heatmap(labels, to_keep, prefix=""):
 
 	labels_kept = [labels[j] for j, kept in enumerate(to_keep) if kept]
 	labels_dummy = [""] + labels_kept
-	ax.xaxis.set_ticks_position("top")
-	ax.set_xticklabels(labels_dummy, rotation=315, ha="right",
-				rotation_mode="anchor", fontsize=12)
-	ax.set_yticklabels(labels_dummy, fontsize=12)
 
+	temp = ax.get_yticks()
+	print(ax.get_yticks())
+	#ax.set_yticks(list(range(-1, len(labels))))
+	#ax.set_yticks(list(range(-1, len(labels)-1)))
+	ax.set_yticks(list(range(len(labels_kept))))
+	print(ax.get_yticks())
+	#ax.set_yticklabels(labels_dummy, fontsize=12)
+	ax.set_yticklabels(labels_kept, fontsize=12)
+
+	ax.xaxis.set_ticks_position("top")
+	print(ax.get_xticks())
+	#ax.set_xticks(list(range(-1, len(labels)+1)))
+	#ax.set_xticks(list(range(-1, len(labels)-1)))
+	ax.set_xticks(list(range(len(labels_kept))))
+	print(ax.get_xticks())
+	#ax.set_xticklabels(labels_dummy, rotation=315, ha="right",
+	#			rotation_mode="anchor", fontsize=12)
+	ax.set_xticklabels(labels_kept, rotation=315, ha="right",
+				rotation_mode="anchor", fontsize=12)
 	fig.savefig(prefix+"bottleneck_heatmap.jpg")
 
 	plt.show()
