@@ -9,7 +9,7 @@ dists_real = pickle.load(open("data/umap_dist/dists_real.pkl", "rb"))
 dists_umap = pickle.load(open("data/umap_dist/dists_umap.pkl", "rb"))
 
 fig = plt.figure(figsize=(3, 3))
-gs_len = 10
+gs_len = 8
 gs = GridSpec(gs_len, gs_len)
 ax = fig.add_subplot(gs[1:-1, 1:-1])
 ax.scatter(dists_real, dists_real, color="b")
