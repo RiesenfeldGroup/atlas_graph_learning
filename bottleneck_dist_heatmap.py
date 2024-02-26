@@ -1,6 +1,7 @@
 from time import time
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
 from ripser import ripser
 from gudhi import bottleneck_distance
 from gudhi.wasserstein import wasserstein_distance
@@ -246,17 +247,19 @@ def make_bottleneck_heatmap(labels, to_keep, prefix=""):
 	dist_mat_trim = dist_mat[to_keep_vec, :][:, to_keep_vec]
 
 	fig = plt.figure(figsize=(5, 5))
-	ax = fig.add_subplot()
+	gs_len = 10
+	gs = GridSpec(gs_len, gs_len)
+	ax = fig.add_subplot(gs[1:-1, 1:-1])
 	handle = ax.imshow(dist_mat_trim, cmap="hot", interpolation="nearest")
 	cbar = fig.colorbar(handle, ax=ax)
-	cbar.set_label("Aggregate Bottleneck Distance", fontsize=12, labelpad=5)
+	cbar.set_label("Aggregate Bottleneck Distance", fontsize=16, labelpad=7)
 
 	labels_kept = [labels[j] for j, kept in enumerate(to_keep) if kept]
 	labels_dummy = [""] + labels_kept
 	ax.xaxis.set_ticks_position("top")
 	ax.set_xticklabels(labels_dummy, rotation=315, ha="right",
-				rotation_mode="anchor")
-	ax.set_yticklabels(labels_dummy)
+				rotation_mode="anchor", fontsize=12)
+	ax.set_yticklabels(labels_dummy, fontsize=12)
 
 	fig.savefig(prefix+"bottleneck_heatmap.jpg")
 
