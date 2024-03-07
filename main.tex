@@ -248,20 +248,26 @@ This vector transport approximates parallel transport along quasi-Euclidean upda
 ~(Appendix~\ref{app:vec_trans}). This vector transport is used to approximate Riemannian logarithms~(Sections~\ref{sec:grass_experiment} and \ref{sec:rpb}), to approximate geodesic path lengths~(Section~\ref{sec:carlsson_example}), and to implement steps of the Riemannian principal boundary algorithm from \citet{yao_2020}~(Section~\ref{sec:rpb}).
 
 \section{Results}\label{sec:results}
-This section is structured such that each theoretical contribution is immediately followed by associated empirical results. In Section~\ref{sec:grass_example}, we construct an atlas graph representation of the $(n,k)$-Grassmann manifold that enables quasi-Euclidean first-order updates. We then show in Section~\ref{sec:grass_experiment} that this allows for faster online empirical Fr\'echet mean estimation compared to state-of-the-art first-order update schemes on $\mathbf{Gr}_{n,k}$ for a range of values of $n$ and $k$. In Section~\ref{sec:smoothlyembedded}, we present an approach for constructing an atlas graph representation from point cloud data via ``approximate coordinate charts,'' which we show in Section~\ref{sec:carlsson_example} preserves the homology of and pairwise geodesic distances on the manifold of natural image patches~\citep{carlsson}. Finally, in Section~\ref{sec:primitives}, we give algorithms for approximating several differential-geometry primitives using the atlas graph construction, which we apply in Section~\ref{sec:rpb} in order to use the Riemannian principal boundary algorithm of \citet{yao_2020} to find a separating boundary between convex and concave natural image patches.
+This section is structured such that each theoretical contribution is immediately followed by associated empirical results. In Section~\ref{sec:grass_example}, we construct an atlas graph representation of the $(n,k)$-Grassmann manifold that enables quasi-Euclidean first-order updates. We then show in Section~\ref{sec:grass_experiment} that this allows for faster online empirical Fr\'echet mean estimation compared to state-of-the-art first-order update schemes on $\mathbf{Gr}_{n,k}$ for a range of values of $n$ and $k$. In Section~\ref{sec:smoothlyembedded}, we present an approach for constructing an atlas graph representation from point cloud data via ``approximate coordinate charts,'' and then in Section~\ref{sec:primitives} give algorithms for approximating several differential-geometry primitives using this representation. We use this to create a representation of the manifold of natural image patches that 1) preserves the homology of and pairwise geodesic distances on the manifold of natural image patches~\citep{carlsson} (Section~\ref{sec:carlsson_example}) and 2) supports the differential-geometric primitives necessary to use the Riemannian principal boundary algorithm of \citet{yao_2020} to learn a separating boundary between convex and concave natural image patches~(Section~\ref{sec:rpb}).
 
 \subsection{An atlas graph representation of the (n,k)-Grassmannian}\label{sec:grass_example}
 \textbf{In this subsection, we construct an atlas graph of  $\mathbf{Gr}_{n,k}$ which allows for faster first-order updates that are accurate up to first order. The atlas graph is constructed from a conventional atlas of $\mathbf{Gr}_{n,k}$}; this atlas is derived from a cell complex presented by \citet{ehresmann_1934}, which we adapt to our own notation for convenience. In addition to possessing charts from the Ehresmann atlas, our atlas graph allows for \textit{ad hoc} creation of new coordinate charts cenetered at any point on the manifold. We use \textit{ad hoc} chart creation to always maintain proximity to the origin within compressed charts $\mathcal{V}$ and hence accurate quasi-Euclidean updates, which enables the faster online learning exhibited in Section \ref{sec:grass_experiment}.
 
 \subsubsection{Coordinate charts of the Ehresmann atlas}\label{sec:ehresmann}
 We begin by giving some intuition that will be helpful for understanding the Ehresmann atlas construction. The $(n,k)$-Grassmannian can be understood as the manifold of $n\times n$ orthogonal projection matrices of rank $k$. There are $\binom{n}{k}$ such matrices whose entries are all zero, save for exactly $k$ diagonal entries that are equal to one. These matrices are in one-to-one correspondence with sets of $k$ fixed integers $i_1,\ldots,i_k$ satisfying $1\leq i_1<\ldots<i_k\leq n$, and therefore with the permutations\footnote{For finite $S\subset\mathbb{R}$, the notation $\min_{(m)}S$ denotes the $m$th smallest element of $S$.}
-\begin{align*}
+\begin{align}\label{eqn:permutation_indices}
     \pi_{i_1,\ldots,i_k}:\{1,\ldots,n\}&\to\{1,\ldots,n\} \\
     j&\mapsto\left\{\begin{array}{lr}
         i_j, & j\leq k \\
-        \min_{(j-k)}\left(\left\{1,\ldots,n\right\}\setminus\left\{i_1,\ldots,i_k\right\}\right), & j>k
+        \min_{(j-k)}\left(\left\{1,\ldots,n\right\}\setminus\left\{i_1,\ldots,i_k\right\}\right), & j>k \nonumber
     \end{array}\right..
-\end{align*}
+\end{align}
+% \begin{equation}
+%     \begin{array}{rcl}
+%         \pi_{i_1,\ldots,i_k}:\{1,\ldots,n\} & \to & \{1,\ldots,n\} \\
+%         \ & \mapsto & \left\{\begin{array}\end{array}\right.
+%     \end{array}
+% \end{equation}
 Let $P_{i_1,\ldots,i_k}$ be the $n\times n$ permutation matrix corresponding to $\pi_{i_1,\ldots,i_k}$. The aforementioned $\binom{n}{k}$ matrices take the form $P_{i_1,\ldots,i_k}\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)^\top P_{i_1,\ldots,i_k}^\top$. Further, for every $P\in\mathbf{Gr}_{n,k}$, there exist a permutation $\pi_{i_1,\ldots,i_k}$ and a matrix $A\in\mathbb{R}^{(n-k)\times k}$ such that $P=P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\left(P_{i_1,\ldots,i_k}\left(\frac{I_k}{A}\right)\right)^\dag$, where $\dag$ denotes the Moore-Penrose pseudoinverse.
 
 The coordinate charts in the Ehresmann atlas are constructed based on these relationships. %directly from this intuition. 
@@ -565,93 +571,6 @@ In the case of standard coordinate charts, one can define transition maps as a r
 \end{align*}
 where $L_\alpha,L_\beta,M_\alpha,M_\beta,K_\alpha,\vec{c}_\alpha$, and $\vec{c}_\beta$ are as in Equation (\ref{eqn:quad_form_general_body}). While these maps do not compose (i.e., $\tilde{\psi}_{\alpha\beta}\circ\tilde{\psi}_{\beta\alpha}$ is not generally defined), in order to perform first-order updates (Sec.~\ref{sec:primitives}), we only require the injectivity of each map, which is guaranteed under certain Lipschitz conditions (Claim \ref{clm:lipschitz}, Appendix~\ref{app:injectivity}).
 
-\subsection{An atlas graph representation of Carlsson's high-contrast patches}\label{sec:carlsson_example}
-To demonstrate learning an atlas graph representation using approximate coordinate charts, we apply it to data points sampled from the manifold of high-contrast, natural image patches, which is homeomorphic to the Klein bottle~\citep{carlsson}. % demonstrate learning an atlas graph representation from point cloud data preserves both the homology and pairwise geodesic distances of the manifold underlying the point cloud. 
-%The manifold from which we sample points is a standard manifold representation of Carlsson's natural image patches that is homeomorphic to the Klein bottle ~\citep{carlsson}. 
-First, we briefly review a parameterization of the manifold of high-contrast patches~\citep{sritharan}. 
-We then leverage this parameterization, the methodology from Section~\ref{sec:smoothlyembedded}, and a specific cover of the manifold to construct an atlas graph representation of approximate coordinate charts.  
-Lastly, we demonstrate that this representation preserves the homology of the underlying manifold, as well as geodesic distances between points.
-
-\subsubsection{Carlsson's high-contrast patches}\label{sec:high_contrast}
-\begin{figure}[t]
-    \centering
-    \begin{subfigure}{0.5\columnwidth}
-        \begin{overpic}[width=\columnwidth]{carlsson_panes/patch_panes_small.jpg}\put(5,95){\textbf{A}}\end{overpic}
-    \end{subfigure}
-    \begin{subfigure}{0.45\columnwidth}
-        \begin{overpic}[width=\columnwidth]{graphics/klein/pos_path_scatter_ideal.jpg}\put(0,50){\textbf{B}}\end{overpic} \\
-        \begin{overpic}[width=\columnwidth]{graphics/klein/neg_path_scatter_ideal.jpg}\put(0,50){\textbf{C}}\end{overpic}
-    \end{subfigure}
-    \caption{\textbf{Convex and concave patches are disjoint classes on the Carlsson manifold for which there exists an intuitive separating boundary.} \textbf{A.} Exampes of high-contrast patches belonging to the Carlsson manifold. Patches in the column ``$\theta=0$'' are examples of convex patches, while patches in the column ``$\theta=\pi/2$'' are examples of concave patches. \textbf{B.} A sample of convex patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right). \textbf{C.} A sample of concave patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
-    \label{fig:pos_class}
-\end{figure}
-
-%We now review the geometry of the Carlsson manifold according to a construction given by \citet{sritharan}. 
-The Klein bottle can be parameterized by the set of polynomials
-\begin{align*}
-    k_{\theta,\phi}:\mathbb{R}^2&\to\mathbb{R} \\
-    (x,y)&\mapsto\cos\phi\left(x\cos\theta+y\sin\theta\right)^2+\sin\phi\left(x\cos\theta+y\sin\theta\right)
-\end{align*}
-for $(\theta,\phi)\in[0,\pi]\times[0,2\pi]$ \citep{sritharan}. This parametrization can be identified with Carlsson's space of high-contrast, $3\times3$ natural-image 
-patches by restricting the argument of $k_{\theta,\phi}$ to $\{-1,0,1\}\times\{-1,0,1\}$.
-    
-This parametrization naturally splits the $3\times3$ patches into convex and concave classes, which induces a classification task that we address in Section~\ref{sec:rpb}. This  partition is made clear by fixing $\theta=0$ and considering the family of polynomials
-$$k_{0,\phi}:(x,y)\mapsto x^2\cos\phi+x\sin\phi.$$
-
-The polynomials $k_{0,\phi}(x,y)$ are all constant in $y$ and quadratic in $x$, with the function failing to be monotonic with respect to $x$  on $[-1,1]$ if and only if $-2<\tan\phi<2$. These functions that fail to be monotonic then fall into two camps: those for which $\cos\phi$ is positive and those for which it is negative, corresponding to convexity and concavity, respectively, in $x$. We therefore refer to patches generated from polynomials $k_{\theta,\phi}$ satisfying $-2<\tan\phi<2$ as \textit{convex} if $\cos\phi>0$ and \textit{concave} otherwise. \\
-
-\begin{figure}[t]
-    \centering
-    \begin{overpic}[width=0.45\columnwidth,keepaspectratio]{carlsson_panes/polar_panes_small.jpg} \put(5,95){\textbf{A}} \end{overpic}
-    \begin{overpic}[width=0.45\columnwidth,keepaspectratio]{carlsson_panes/klein_panes_small.jpg}\put(5,95){\textbf{B}}
-    \end{overpic}
-    %\includegraphics[width=0.45\columnwidth]{carlsson_panes/klein_panes_small.jpg}
-    \caption{\textbf{Some of the approximate coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph}, the whole of which cover the manifold. } \textbf{A.} Coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. \textbf{B.} The same coordinate charts depicted on the Karcher representation of the Klein bottle. All of the approximate coordinate charts are visualized in Figure~\ref{fig:carlsson_atlas graph}.}
-    \label{fig:carlsson_atlas_partial}
-\end{figure}
-
-\subsubsection{Constructing an approximate atlas graph of the  manifold of high-contrast image patches}\label{sec:atlas_graph_for_carlsson}
-\textbf{Using the notion of approximate coordinate charts, we construct an approximate atlas graph representation of the high-contrast $3 \times 3$ natural-image patches, according to Algorithm~\ref{alg:carlsson_atlas graph}.} Similarly to our approach for constructing the atlas graph of the Grassman manifold from a known cover of the manifold (Section~\ref{sec:grass_example}), we construct an approximate atlas graph for the high-contrast image patches using a pre-defined cover of the manifold. Specifically, we select chart center points to be the centers of an $8\times 8$ grid in the polar coordinate representation of the Klein bottle. We then densely sample the manifold near these center points and construct local quadratic approximations from them. (Figure~\ref{fig:carlsson_atlas_partial}A, Algorithm~\ref{alg:carlsson_atlas graph}).
-%\samnote{I'm confused – aren't these local quadratic approximations computed from sample points? You first need to discuss the sampled points that are given as the input ``point cloud'', no? Make sure it's clear whether these are used again later or these are separate.}
-
-To investigate how well the approximate atlas graph preserves homology, we generated samples from the atlas graph representation and from the Klein bottle parameterization \citep{sritharan} (Appendix~\ref{sec:persistent_homology}). We computed persistent homology on each, as well as on the latter samples after transformation, via several state-of-the-art dimensionality reduction methods. The results show that, unlike the other methods, the atlas graph preserves homological features of the natural image patches (Figure~\ref{fig:h2_homology}). Geodesic distances between pairs of points were also better preserved by the atlas graph representation than by other dimensionality reduction methods (Figure~\ref{fig:dist_fig}, Appendix~\ref{sec:geodesic_distances}). Moreover, the local quadratic approximations used to construct the approximate coordinate charts preserve scalar curvature and higher eigenvalues of the Laplace-Beltrami operator~\citep{sritharan}.
-
-%The atlas graph approximation constructed here is used in Section \ref{sec:rpb} to implement a Riemannian generalization of the support vector machine (SVM) to Carlsson's natural image patches.
-
-\begin{figure}[t]
-    \centering
-    \begin{overpic}[width=0.33\columnwidth, trim=48 48 48 48, clip]{graphics/klein/homology/h2_actual.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.33\columnwidth, trim=48 48 48 48, clip]{graphics/klein/homology/h2_atlas.jpg}\put(5,95){\textbf{B}}\end{overpic}\begin{overpic}[width=0.33\columnwidth, trim=20 20 20 20, clip]{data/dim_red_outputs/bottleneck_heatmap.jpg}\put(5,95){\textbf{C}}\end{overpic}
-    % \begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_pca.jpg}\put(5,90){\textbf{C}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_tsne.jpg}\put(5,90){\textbf{D}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_umap.jpg}\put(5,90){\textbf{E}}\end{overpic}
-    \caption{\textbf{Our atlas graph representation of the Carlsson manifold preserves the H1 and H2 homology group of Carlsson's space of natural image patches.} Persistence diagrams computed from points sampled from our atlas graph representation (\textbf{B}) closely approximate those from Sritharan's parametrization of the Klein bottle (\textbf{A}) (Appendix~\ref{sec:persistent_homology}). The pairwise aggregate bottleneck distance (Appendix~\ref{app:bottleneck_heatmap}) between persistence diagrams generated from different dimensionality reduction techniques at fixed dimensionality (e.g., ``PCA-2'') are also shown (\textbf{C}).}
-    \label{fig:h2_homology}
-\end{figure}
-
-\begin{figure}[t]
-    \centering
-    \begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/atlas_dist.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/pca_dist.jpg}\put(5,95){\textbf{B}}\end{overpic}\begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/tsne_dist.jpg}\put(5,95){\textbf{C}}\end{overpic}\begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/umap_dist.jpg}\put(5,95){\textbf{D}}\end{overpic}
-    \caption{\textbf{Our atlas graph representation of the Carlsson manifold preserves pairwise geodesic distance better than PCA, t-SNE, and UMAP.} In graphics \textbf{A-D}, the blue points denote the geodesic distance between points $p_1$ and $p_2$ on the Carlsson manifold, while red points denote the geodesic distance between points $f\left(p_1\right)$ and $f(p_2)$, where $f$ is the transformation given by the respective representation scheme~(Appendix~\ref{sec:geodesic_distances}).}
-    \label{fig:dist_fig}
-\end{figure}
-
-\begin{algorithm}[t]
-    \caption{Create atlas graph approximation of Carlsson's natural image patches}\label{alg:carlsson_atlas graph}
-    \begin{algorithmic}
-        \Require $\left(\theta_1,\phi_1\right),\ldots,\left(\theta_j,\phi_j\right)$ sampled uniformly from $[0,\pi]\times[0,2\pi]$
-        \Require $r>0$
-        \For{$j^\prime\gets1,\ldots,j$}
-            \State $\vec{x}_j\gets K_0\left(\theta_j,\phi_j\right)$
-        \EndFor
-        \For{$\theta\gets0,\pi/8,\ldots,7\pi/8$}
-            \For{$\phi\gets0,\pi/4,\ldots,7\pi/4$}
-                \State $\vec{c}_{\theta,\phi}\gets K_0(\theta,\phi)$
-                \State $L_{\theta,\phi},M_{\theta,\phi},K_{\theta,\phi}\gets$ local quadratic approximation of points within radius $r$ of $\vec{x}_{j^\prime}$
-                \State\Comment{See Section \ref{sec:quad_approx_pt_cloud}}
-            \EndFor
-        \EndFor
-        \State\Return $\left\{\left(L_{\theta,\phi},M_{\theta,\phi},K_{\theta,\phi}\right)\right\}_{\theta,\phi}$
-    \end{algorithmic}
-\end{algorithm}
-
 \subsection{Approximate atlas graphs enable computation of differential-geometric primitives on manifolds learned from point clouds}\label{sec:primitives}
 %Atlas graphs allow for not only the representation of general Riemannian manifolds, but also for the computation of differential-geometric primitives on general Riemannian manifolds~(Section~\ref{sec:atlas_graph}). 
 To enable Riemannian optimization on manifolds represented as approximate atlas graphs, in this section, we generalize the atlas graph computation of differential-geometric primitives, such as quasi-Euclidean updates, to the case of approximate atlas graphs. %We compute several differential-geometric primitives explicitly in terms of the local quadratic approximations of an approximate atlas graph. 
@@ -712,13 +631,13 @@ $$\begin{array}{ccccc}
 In addition to speeding up computation of the quartic, precomputing these terms is desirable from the perspective of space complexity, as none of the matrices in the reduced quartic have shapes contingent on the ambient dimension of the data. \samnote{Stopped editing here. Will come back.} 
 
 \subsubsection{Approximate path lengths of quasi-Euclidean updates}\label{sec:app_naive_dist}
-In Riemannian optimization algorithms that iterate over manifold-valued data, it is possible that a loss function weighs the contribution of each datum according to its distance from the current iterate~\citep[e.g., stochastic Riemannian gradient descent,][]{hosseini_and_sra}. In regimes where quasi-Euclidean updates well approximate the exponential map, the paths traversed by quasi-Euclidean updates well approximate geodesic paths. Therefore, the lengths of quasi-Euclidean paths with respect to the metric inherited from the ambient space can be used to estimate (albeit overestimate\footnote{This overestimation results from the definition of geodesics as length-minimizing paths on a Riemannian manifold}) geodesic distances between points. For $\tv_0,\tv_1\in\mathcal{V}_i$, we refer to
+In Riemannian optimization algorithms that iterate over manifold-valued data, a loss function may weigh the contribution of each datum according to its distance from the current iterate~\citep[e.g., stochastic Riemannian gradient descent,][]{hosseini_and_sra}. In regimes where quasi-Euclidean updates well approximate the exponential map, the paths traversed by quasi-Euclidean updates well approximate geodesic paths. Therefore, the lengths of quasi-Euclidean paths with respect to the metric inherited from the ambient space can be used to estimate (albeit overestimate\footnote{This overestimation results from the definition of geodesics as length-minimizing paths on a Riemannian manifold}) geodesic distances between points. For $\tv_0,\tv_1\in\mathcal{V}_i$, we refer to
 \begin{equation}
     \tilde{d}_i\left(\tv_0,\tv_1\right)=\int_0^1\sqrt{\left(\dot{\tv}^\top\dot{\tv}+\sum_{j=1}^{D-d}\left(\dot{\tv}^\top K_{ij}\tv_t\right)^2\right)}dt
 \end{equation}
 as the \textit{na\"ive approximate distance between $\tv_0$ and $\tv_1$}, where $\tv_t$ and $\dot{\tv}$ are defined by
 $$\tv_t:=(1-t)\tv_0+t\tv_1,\hspace{2cm}\dot{\tv}=\tv_1-\tv_0.$$
-A closed form is given in Appendix \ref{app:naive_app_dist}. By taking a dense sample of points from the approximate atlas graph and making a nearest-neighbor graph with edges weighted by na\"ive approximate distance~(Algorithm~\ref{alg:dense_graph}), it is possible to approximate distances between points that are far away~(Figure~\ref{fig:dist_fig}).
+A closed form is given in Appendix \ref{app:naive_app_dist}. We can make a dense sample of points from the approximate atlas graph and making a nearest-neighbor graph with edges weighted by na\"ive approximate distance~(Algorithm~\ref{alg:dense_graph}). This allows us to define the naive approximate distances between points that are far away~(Figure~\ref{fig:dist_fig}).
 
 \begin{algorithm}[t]
     \caption{Create dense subgraph for geodesic approximation}\label{alg:dense_graph}
@@ -727,7 +646,8 @@ A closed form is given in Appendix \ref{app:naive_app_dist}. By taking a dense s
         \Require Orthocomplement Stiefel matrices $M_1,\ldots,M_k\in\mathbb{R}^{D\times(D-d)}$; chart radii $r_1,\ldots,r_k>0$
         \Require quadratic coefficient matrices $K_1,\ldots,K_k\in\mathbb{R}^{(D-d)\times d^2}$\Comment{Equation~(\ref{eqn:quad_form_general_body})}
         \Require boundary functions $f_1,\ldots,f_k:\mathbb{R}^d\to\mathbb{R}$\Comment{Equation~(\ref{eqn:simplified_quartic})}
-        \Require $\delta,\epsilon>0$\Comment{We use values $\delta=0.1,\epsilon=0.6$}
+        \Require Vertex density parameter $\delta>0$\Comment{We use $\delta=0.1$}
+        \Require Distance threshold parameter $\epsilon>0$\Comment{We use $\epsilon=0.6$}
         \State \texttt{V}$\gets\text{empty array}$
         \For{$i\gets1,\ldots,k$}
             \State $S\gets\left\{n\delta\left\lvert n\in\mathbb{Z}\cap\left(-\frac{r_i}{\delta},\frac{r_i}{\delta}\right)\right.\right\}$
@@ -848,6 +768,93 @@ When performing variants of Riemannian gradient descent on a loss function deter
 %     \label{fig:sphere_transition}
 % \end{figure}
 
+\subsection{An atlas graph representation of Carlsson's high-contrast patches}\label{sec:carlsson_example}
+To demonstrate learning an atlas graph representation using approximate coordinate charts, we apply it to data points sampled from the manifold of high-contrast, natural image patches, which is homeomorphic to the Klein bottle~\citep{carlsson}. % demonstrate learning an atlas graph representation from point cloud data preserves both the homology and pairwise geodesic distances of the manifold underlying the point cloud. 
+%The manifold from which we sample points is a standard manifold representation of Carlsson's natural image patches that is homeomorphic to the Klein bottle ~\citep{carlsson}. 
+First, we briefly review a parameterization of the manifold of high-contrast patches~\citep{sritharan}. 
+We then leverage this parameterization, the methodology from Section~\ref{sec:smoothlyembedded}, and a specific cover of the manifold to construct an atlas graph representation of approximate coordinate charts.  
+Lastly, we demonstrate that this representation preserves the homology of the underlying manifold, as well as geodesic distances between points.
+
+\subsubsection{Carlsson's high-contrast patches}\label{sec:high_contrast}
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}{0.5\columnwidth}
+        \begin{overpic}[width=\columnwidth]{carlsson_panes/patch_panes_small.jpg}\put(5,95){\textbf{A}}\end{overpic}
+    \end{subfigure}
+    \begin{subfigure}{0.45\columnwidth}
+        \begin{overpic}[width=\columnwidth]{graphics/klein/pos_path_scatter_ideal.jpg}\put(0,50){\textbf{B}}\end{overpic} \\
+        \begin{overpic}[width=\columnwidth]{graphics/klein/neg_path_scatter_ideal.jpg}\put(0,50){\textbf{C}}\end{overpic}
+    \end{subfigure}
+    \caption{\textbf{Convex and concave patches are disjoint classes on the Carlsson manifold for which there exists an intuitive separating boundary.} \textbf{A.} Exampes of high-contrast patches belonging to the Carlsson manifold. Patches in the column ``$\theta=0$'' are examples of convex patches, while patches in the column ``$\theta=\pi/2$'' are examples of concave patches. \textbf{B.} A sample of convex patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right). \textbf{C.} A sample of concave patches on the Carlsson manifold, represented using both the polar coordinate representation of the Klein bottle (left) and the Karcher visualization (right).}
+    \label{fig:pos_class}
+\end{figure}
+
+%We now review the geometry of the Carlsson manifold according to a construction given by \citet{sritharan}. 
+The Klein bottle can be parameterized by the set of polynomials
+\begin{align*}
+    k_{\theta,\phi}:\mathbb{R}^2&\to\mathbb{R} \\
+    (x,y)&\mapsto\cos\phi\left(x\cos\theta+y\sin\theta\right)^2+\sin\phi\left(x\cos\theta+y\sin\theta\right)
+\end{align*}
+for $(\theta,\phi)\in[0,\pi]\times[0,2\pi]$ \citep{sritharan}. This parametrization can be identified with Carlsson's space of high-contrast, $3\times3$ natural-image 
+patches by restricting the argument of $k_{\theta,\phi}$ to $\{-1,0,1\}\times\{-1,0,1\}$.
+    
+This parametrization naturally splits the $3\times3$ patches into convex and concave classes, which induces a classification task that we address in Section~\ref{sec:rpb}. This  partition is made clear by fixing $\theta=0$ and considering the family of polynomials
+$$k_{0,\phi}:(x,y)\mapsto x^2\cos\phi+x\sin\phi.$$
+
+The polynomials $k_{0,\phi}(x,y)$ are all constant in $y$ and quadratic in $x$, with the function failing to be monotonic with respect to $x$  on $[-1,1]$ if and only if $-2<\tan\phi<2$. These functions that fail to be monotonic then fall into two camps: those for which $\cos\phi$ is positive and those for which it is negative, corresponding to convexity and concavity, respectively, in $x$. We therefore refer to patches generated from polynomials $k_{\theta,\phi}$ satisfying $-2<\tan\phi<2$ as \textit{convex} if $\cos\phi>0$ and \textit{concave} otherwise. \\
+
+\begin{figure}[t]
+    \centering
+    \begin{overpic}[width=0.45\columnwidth,keepaspectratio]{carlsson_panes/polar_panes_small.jpg} \put(5,95){\textbf{A}} \end{overpic}
+    \begin{overpic}[width=0.45\columnwidth,keepaspectratio]{carlsson_panes/klein_panes_small.jpg}\put(5,95){\textbf{B}}
+    \end{overpic}
+    %\includegraphics[width=0.45\columnwidth]{carlsson_panes/klein_panes_small.jpg}
+    \caption{\textbf{Some of the approximate coordinate charts on the Carlsson manifold created by Algorithm \ref{alg:carlsson_atlas graph}, the whole of which cover the manifold. } \textbf{A.} Coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. \textbf{B.} The same coordinate charts depicted on the Karcher representation of the Klein bottle. All of the approximate coordinate charts are visualized in Figure~\ref{fig:carlsson_atlas graph}.}
+    \label{fig:carlsson_atlas_partial}
+\end{figure}
+
+\subsubsection{Constructing an approximate atlas graph of the  manifold of high-contrast image patches}\label{sec:atlas_graph_for_carlsson}
+\textbf{Using the notion of approximate coordinate charts, we construct an approximate atlas graph representation of the high-contrast $3 \times 3$ natural-image patches, according to Algorithm~\ref{alg:carlsson_atlas graph}.} Similarly to our approach for constructing the atlas graph of the Grassman manifold from a known cover of the manifold (Section~\ref{sec:grass_example}), we construct an approximate atlas graph for the high-contrast image patches using a pre-defined cover of the manifold. Specifically, we select chart center points to be the centers of an $8\times 8$ grid in the polar coordinate representation of the Klein bottle. We then densely sample the manifold near these center points and construct local quadratic approximations from them. (Figure~\ref{fig:carlsson_atlas_partial}A, Algorithm~\ref{alg:carlsson_atlas graph}).
+%\samnote{I'm confused – aren't these local quadratic approximations computed from sample points? You first need to discuss the sampled points that are given as the input ``point cloud'', no? Make sure it's clear whether these are used again later or these are separate.}
+
+To investigate how well the approximate atlas graph preserves homology, we generated samples from the atlas graph representation and from the Klein bottle parameterization \citep{sritharan} (Appendix~\ref{sec:persistent_homology}). We computed persistent homology on each, as well as on the latter samples after transformation, via several state-of-the-art dimensionality reduction methods. The results show that, unlike the other methods, the atlas graph preserves homological features of the natural image patches (Figure~\ref{fig:h2_homology}). Geodesic distances between pairs of points were also better preserved by the atlas graph representation than by other dimensionality reduction methods (Figure~\ref{fig:dist_fig}, Appendix~\ref{sec:geodesic_distances}). Moreover, the local quadratic approximations used to construct the approximate coordinate charts preserve scalar curvature and higher eigenvalues of the Laplace-Beltrami operator~\citep{sritharan}.
+
+%The atlas graph approximation constructed here is used in Section \ref{sec:rpb} to implement a Riemannian generalization of the support vector machine (SVM) to Carlsson's natural image patches.
+
+\begin{figure}[t]
+    \centering
+    \begin{overpic}[width=0.33\columnwidth, trim=48 48 48 48, clip]{graphics/klein/homology/h2_actual.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.33\columnwidth, trim=48 48 48 48, clip]{graphics/klein/homology/h2_atlas.jpg}\put(5,95){\textbf{B}}\end{overpic}\begin{overpic}[width=0.33\columnwidth, trim=20 20 20 20, clip]{data/dim_red_outputs/bottleneck_heatmap.jpg}\put(5,95){\textbf{C}}\end{overpic}
+    % \begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_pca.jpg}\put(5,90){\textbf{C}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_tsne.jpg}\put(5,90){\textbf{D}}\end{overpic}\begin{overpic}[width=0.33\columnwidth]{graphics/klein/homology/h2_umap.jpg}\put(5,90){\textbf{E}}\end{overpic}
+    \caption{\textbf{Our atlas graph representation of the Carlsson manifold preserves the H1 and H2 homology group of Carlsson's space of natural image patches.} Persistence diagrams computed from points sampled from our atlas graph representation (\textbf{B}) closely approximate those from Sritharan's parametrization of the Klein bottle (\textbf{A}) (Appendix~\ref{sec:persistent_homology}). The pairwise aggregate bottleneck distance (Appendix~\ref{app:bottleneck_heatmap}) between persistence diagrams generated from different dimensionality reduction techniques at fixed dimensionality (e.g., ``PCA-2'') are also shown (\textbf{C}).}
+    \label{fig:h2_homology}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/atlas_dist.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/pca_dist.jpg}\put(5,95){\textbf{B}}\end{overpic}\begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/tsne_dist.jpg}\put(5,95){\textbf{C}}\end{overpic}\begin{overpic}[width=0.23\columnwidth,trim=0cm 0cm 1cm 0cm, clip]{graphics/dist/umap_dist.jpg}\put(5,95){\textbf{D}}\end{overpic}
+    \caption{\textbf{Our atlas graph representation of the Carlsson manifold preserves pairwise geodesic distance better than PCA, t-SNE, and UMAP.} In graphics \textbf{A-D}, the blue points denote the geodesic distance between points $p_1$ and $p_2$ on the Carlsson manifold, while red points denote the geodesic distance between points $f\left(p_1\right)$ and $f(p_2)$, where $f$ is the transformation given by the respective representation scheme~(Appendix~\ref{sec:geodesic_distances}).}
+    \label{fig:dist_fig}
+\end{figure}
+
+\begin{algorithm}[t]
+    \caption{Create atlas graph approximation of Carlsson's natural image patches}\label{alg:carlsson_atlas graph}
+    \begin{algorithmic}
+        \Require $\left(\theta_1,\phi_1\right),\ldots,\left(\theta_j,\phi_j\right)$ sampled uniformly from $[0,\pi]\times[0,2\pi]$
+        \Require $r>0$
+        \For{$j^\prime\gets1,\ldots,j$}
+            \State $\vec{x}_j\gets K_0\left(\theta_j,\phi_j\right)$
+        \EndFor
+        \For{$\theta\gets0,\pi/8,\ldots,7\pi/8$}
+            \For{$\phi\gets0,\pi/4,\ldots,7\pi/4$}
+                \State $\vec{c}_{\theta,\phi}\gets K_0(\theta,\phi)$
+                \State $L_{\theta,\phi},M_{\theta,\phi},K_{\theta,\phi}\gets$ local quadratic approximation of points within radius $r$ of $\vec{x}_{j^\prime}$
+                \State\Comment{See Section \ref{sec:quad_approx_pt_cloud}}
+            \EndFor
+        \EndFor
+        \State\Return $\left\{\left(L_{\theta,\phi},M_{\theta,\phi},K_{\theta,\phi}\right)\right\}_{\theta,\phi}$
+    \end{algorithmic}
+\end{algorithm}
+
 \subsection{Implementing the Riemannian principal boundary algorithm by Yao \textit{et al.} on our atlas graph of Carlsson's natural image patches}\label{sec:rpb}
 
 \textbf{The goal of this experiment is to demonstrate that atlas graphs learned from point clouds allow for Riemannian optimization and Riemannian machine learning techniques to be implemented on a manifold representation of the point cloud.} We chose the Riemannian principal boundary (RPB) algorithm from \citet{yao_2020} because its successful implementation requires the computation of several differential-geometric primitives that are difficult to compute for general manifolds. Further, it is comely that the RPB algorithm is a generalization of the SVM to Riemannian geometry. The generalization of such a technique to the Riemannian domain is desirable in practice due to several attempts in the literature to generalize machine learning techniques to low-dimensional representations of point cloud data in a principled way. We accordingly choose the Carlsson natural image patches as the application space, as 1) its topology is well characterized~\citep{carlsson}; 2) it is amenable to visualization by virtue of having an intrinsic dimensionality of two; and 3) there is an intuitive candidate for the ideal principal boundary between between convex and concave patches~(Figure \ref{fig:pos_class}).
@@ -859,14 +866,14 @@ When performing variants of Riemannian gradient descent on a loss function deter
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_250.jpg}
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_500.jpg}
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_750.jpg}
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1000.jpg} \\
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1250.jpg}
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1500.jpg}
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1750.jpg}
-    \includegraphics[width=0.23\columnwidth, trim={1cm, 1cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_2000.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_250.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_500.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_750.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1000.jpg} \\
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1250.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1500.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_1750.jpg}
+    \includegraphics[width=0.23\columnwidth, trim={1cm, 0.5cm, 1cm, 2.5cm}]{graphics/klein/experimental_graphic_2000.jpg}
     \caption{\textbf{Our implementation of the RPB algorithm on this atlas graph of the Carlsson manifold learns an boundary separating convex and concave patches.} The paths on the Carlsson manifold traversed by simultaneously integrating 1) our modified version of the Yao principal flow ODE (Equation (\ref{eqn:modified_yao})) for the class of convex patches; 2) the same ODE for the class of concave patches; and 3) the Riemannian principal boundary ODE, shown in polar coordinates.}
     \label{fig:gradual_path}
 \end{figure}
@@ -1001,10 +1008,10 @@ The $\left[D\varphi^{-1}\right]$ term is absorbed according to Equation~(\ref{eq
     \end{proof}
 \end{lemma}
 
-\section{Online Fr\'echet mean estimation on the Grassmann manifold}\label{sec:frechet_mean_estimation_methods}
+\section{Online Fr\'echet mean estimation on the Grassmann manifold~(Section~\ref{sec:grass_experiment})}\label{sec:frechet_mean_estimation_methods}
 
-\subsection{Atlas graph representation of the (n,k)-Grassmann manifold}\label{app:grass_atlas_graph}
-For a given chart, the charts adjacent are determined by the coordinate permutations described in Section \ref{sec:grass_example}, one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\text{tan}\left(\frac{\pi}{4}\right)$, the transition map is invoked.
+\subsection{Transition maps in the atlas graph representation of the (n,k)-Grassmann manifold}\label{app:grass_atlas_graph}
+Here, we explain the implementation of transition maps between charts on the atlas graph representation of $\mathbf{Gr}_{n,k}$ given in Section~\ref{sec:grass_example}. For a given chart, the charts adjacent are determined by Permutation (\ref{eqn:permutation_indices}), one existing for every dimension of the manifold. Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates (Claim \ref{clm:equiv_inv}), and let $V_t$ be as in Claims \ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}. As shown in these Claims, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$. For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value $\text{tan}\left(\frac{\pi}{4}\right)$, the transition map is invoked.
 
 In the online Fr\'echet mean experiment, transition maps between coordinate charts are implemented according to Algorithm~\ref{alg:grass_trans_map}. The run-time of Algorithm~\ref{alg:grass_trans_map} is constant with respect to the number of compressed charts traversed by the atlas graph, but scales with complexity $O(n^3+n^2k+nk^2+k^3)$. However, quasi-Euclidean updates have $O(nk)$ time complexity, while the first-order update schemes for GiFEE, MANOPT, and MANOPT-RET have $\Omega(nk)$ time-complexity. Together, the $O(nk)$-complexity of quasi-Euclidean updates and the infrequency of chart transitions allow for the ATLAS framework to outspeed despite the high cost of invoking transition maps.
 
@@ -1026,6 +1033,7 @@ In the online Fr\'echet mean experiment, transition maps between coordinate char
     \end{algorithmic}
 \end{algorithm}
 
+\subsection{Miscellaneous subroutines}\label{app:grass_misc_subroutines}
 The subroutines \texttt{ATLAS\_identify\_chart}~(Algorithm~\ref{alg:grass_identify}) and \texttt{ATLAS\_ingest\_matrix}~(Algorithm~\ref{alg:grass_ingest}) are integral to the online Fr\'echet mean estimation experiment on the atlas graph~(Algorithm~\ref{alg:grass_quasi_euclidean}). The subroutine \texttt{StiefelFromQR} subroutine~(Algorithm~\ref{alg:QR}) is integral to all first-order Grassmann frameworks in the online Fr\'echet mean experiments~(Figure~\ref{fig:first_order_subroutines}).
 
 \begin{algorithm}[t]
@@ -1103,7 +1111,7 @@ The subroutines \texttt{ATLAS\_identify\_chart}~(Algorithm~\ref{alg:grass_identi
 % \end{algorithm}
 
 \subsection{Non-uniform sampling of the Grassmann manifold by geodesic power scaling}\label{sec:geodesic_power_distribution}
-For the Grassmann experiments, points for online sampling were generated by sampling randomly from the Grassmann manifold. Given the purpose of the online implementations is to maintain an online estimator of the Fr\'echet mean, it is necessary to generate points from a distribution with well defined Fr\'echet mean, such as the uniform measure on balls of a fixed radius on the Grassmannian. Because sampling from Grassmann balls is difficult in practice, we instead generated random samples using the following method, which we call \textit{geodesic power scaling}. \\
+For the Grassmann experiments, points for online sampling were generated by sampling randomly from the Grassmann manifold. Given the purpose of the online implementations is to maintain an online estimator of the Fr\'echet mean, it is necessary to generate points from a distribution with well defined Fr\'echet mean, such as the uniform measure on balls of a fixed radius on the Grassmannian. For this reason, we generated random samples using the following method, which we call \textit{geodesic power scaling}. \\
 
 Fix $p>1$ and $\mathcal{X}\in\mathbf{Gr}_{n,k}$. Points are sampled from the \textit{geodesic power distribution} $\mathbf{GPD}(\mathcal{X}, p)$ as follows:
 \begin{enumerate}
@@ -1162,17 +1170,17 @@ Ten points were sampled for each of the 64 charts in the atlas graph, for a tota
 %For PCA, t-SNE, and UMAP, the transformation was computed on the points sampled from the Sritharan parametrization. The persistent homology was then computed on the transformed points by Vietoris-Rips complex using Ripser~\citep{ripser}.
 
 \subsection{Pairwise aggregate bottleneck distance computation (Figure~\ref{fig:h2_homology}C)}\label{app:bottleneck_heatmap}
-Let $P_0,P_1,P_2$ be persistence diagrams generated from data $X$ corresponding to $H_0$, $H_1$, and $H_2$ features, respectively. Let $Q_0,Q_1,Q_2$ be generated similarly from data $Y$. We define the  \textit{aggregate bottleneck distance} between diagram triplets $\left(P_0,P_1,P_2\right),\left(Q_0,Q_1,Q_2\right)$ as $\sqrt{\sum_i=0^2d_\text{B}\left(P_i,Q_i\right)}$, where $d_\text{B}$ denotes the bottleneck distance~\citep[][e.g., ]{oudot}. This distance function grows roughly linearly with the bottleneck distance between persistence diagrams in each dimension, making it a natural way to measure the preservation of $H_0$, $H_1$, and $H_2$ features by different dimensionality reduction measures.
+Let $P_0,P_1,P_2$ be persistence diagrams generated from data $X$ corresponding to $H_0$, $H_1$, and $H_2$ features, respectively. Let $Q_0,Q_1,Q_2$ be generated similarly from data $Y$. We define the  \textit{aggregate bottleneck distance} between diagram triplets $\left(P_0,P_1,P_2\right),\left(Q_0,Q_1,Q_2\right)$ as $\sqrt{\sum_{i=0}^2d_\text{B}\left(P_i,Q_i\right)}$, where $d_\text{B}$ denotes the bottleneck distance~\citep[][e.g., ]{oudot}. This distance function grows roughly linearly with the bottleneck distance between persistence diagrams in each dimension, making it a natural way to measure the preservation of $H_0$, $H_1$, and $H_2$ features by different dimensionality reduction measures.
 
 Points were sampled from the atlas graph as in Appendix~\ref{sec:persistent_homology}, but with five points per chart instead of ten. From the Sritharan parametrization of the Klein bottle were sampled exactly as in Appendix~\ref{sec:persistent_homology}. For each of PCA and UMAP, the corresponding transformation was computed on the points sample from the Sritharan parametrization with dimensionalities two and five. $t$-SNE was excluded from the bottleneck distance computation due to having very high aggregate bottleneck distance compared to all other methods.
 
-\subsection{Geodesic distance computations}\label{sec:geodesic_distances}
+\subsection{Geodesic distance computations~(Figure~\ref{fig:dist_fig})}\label{sec:geodesic_distances}
 
-For the experiments comparing geodesic distances, we generated a framework of sample points from the Sritharan parametrization as follows: a $1000\times 1000$ grid of evenly-spaced points was taken from the set $[0,\pi]\times[0,2\pi]$, mapped into $\mathbb{R}^{3\times3}$ through the restriction of $k_{\theta,\phi}$ to $\{-1,0,1\} \times \{-1,0,1\}$ (Section~\ref{sec:carlsson_example}), and reshaped as vectors in $\mathbb{R}^9$. These points were used to create a $5$-nearest-neighbors graph, with each edge weighted by the Euclidean distance between its endpoints. True geodesic distance between a given pair of points was then approximated by computing a shortest path on this graph. 
+For the experiment comparing geodesic distances, we generated sample points from the Sritharan parametrization as follows: a $1000\times 1000$ grid of evenly-spaced points was taken from the set $[0,\pi]\times[0,2\pi]$, mapped into $\mathbb{R}^{3\times3}$ through the restriction of $k_{\theta,\phi}$ to $\{-1,0,1\} \times \{-1,0,1\}$ (Section~\ref{sec:carlsson_example}), and reshaped as vectors in $\mathbb{R}^9$. These points were used to create a $5$-nearest-neighbors graph, with each edge weighted by the Euclidean distance between its endpoints. True geodesic distance between a given pair of points was then approximated by computing a shortest path on this graph. 
 
-For PCA, t-SNE, and UMAP, geodesic distances were computed using an analogous approach: the transformation was used to map the sampled grid points into three new, separate representations, on which $5$-nearest-neighbor graphs with distance-weighted edges were also constructed. Note that these graphs have one million nodes, while Algorithm~\ref{alg:dense_graph} results in a graph of only 28,700 nodes for the values of $\epsilon$ and $\delta$ specified. For a given transformation (i.e., PCA, $t$-SNE, and UMAP) and a pair of grid points, the geodesic distance between the points was computed as the shortest path in the corresponding $5$-nearest-neighbor graph. 
+For PCA, $t$-SNE, and UMAP, geodesic distances were computed using an analogous approach: the transformation was used to map the sampled grid points into three new, separate representations, on which $5$-nearest-neighbor graphs with distance-weighted edges were also constructed. Note that these graphs have one million nodes, while Algorithm~\ref{alg:dense_graph} results in a graph of only 28,700 nodes for the values of $\epsilon$ and $\delta$ specified; therefore, naively, one should expect geodesic distances to be better preserved by PCA, $t$-SNE, and UMAP in the transformed space than by the atlas graph. For a given transformation (i.e., PCA, $t$-SNE, and UMAP) and a pair of grid points, the geodesic distance between the points was computed as the shortest path in the corresponding $5$-nearest-neighbor graph. 
 
-The atlas graph used in this experiment was generated using Algorithm~\ref{alg:carlsson_atlas graph}. To assess how well geodesic distances were preserved by the atlas graph, 100 new pairs of points were sampled from the manifold by sampling pairs of $(\theta,\phi)$-tuples uniformly from $[0,\pi]\times[0,2\pi]$, mapping them into $\mathbb{R}^{3\times 3}$ through through the restriction of $k_{\theta,\phi}$ to $\{-1,0,1\} \times \{-1,0,1\}$, and then reshaping them as vectors in $\mathbb{R}^9$. The geodesic distance between two points was approximated as %by using a dense subgraph (as computed in Algorithm~\ref{alg:dense_graph}) to compute
+The atlas graph used in this experiment was generated using Algorithm~\ref{alg:carlsson_atlas graph}. To assess how well geodesic distances were preserved by the atlas graph, the same 100 pairs of points were ingested into the atlas graph, and the geodesic distance between a pair of points was approximated as %by using a dense subgraph (as computed in Algorithm~\ref{alg:dense_graph}) to compute
 the na\"ive approximate distance between these points (Section~\ref{sec:app_naive_dist}).
 
 To investigate how well geodesic distances were preserved by PCA, $t$-SNE, and UMAP, 100 pairs of points were randomly sampled without replacement from the one million grid points in the Sritharan parametrization. For each pair, the points were added into the 5-nearest-neighbor graph as nodes connected solely to their closest point in the graph, and geodesic distances were approximated as described above.
@@ -1180,7 +1188,7 @@ To investigate how well geodesic distances were preserved by PCA, $t$-SNE, and U
 \subsection{Packages used for non-atlas-graph dimensionality reduction}\label{app:non_atlas_packages}
 PCA and t-SNE were implemented using scikit-learn, while UMAP was implemented using the official UMAP package for Python~\citep{scikit-learn,mcinnes}. PCA was implemented with \texttt{n\_components=2} and otherwise default arguments. t-SNE was implemented with \texttt{perplexity=5.0} and otherwise default arguments. UMAP was implemented with \texttt{n\_neighbors=5} and otherwise default arguments.
 
-\section{Riemannian principal boundary on Carlsson's space of natural image patches}\label{sec:exp_carlsson}
+\section{The Riemannian principal boundary on Carlsson's space of natural image patches~(Section~\ref{sec:rpb})}\label{sec:exp_carlsson}
 % \begin{figure}[t]
 %     \centering
 %     \begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}\put(5,70){\textbf{A}}\end{overpic}\begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg}\put(5,70){\textbf{B}}\end{overpic}
@@ -1192,9 +1200,8 @@ PCA and t-SNE were implemented using scikit-learn, while UMAP was implemented us
 % \end{figure}
 
 \subsection{Parameter choices and modifications}\label{sec:params_and_mods}
-For the univariate kernel $\kappa_h$ specified in Section 2.2 of \cite{yao_2020}, we use the indicator function for the ball of radius $h$. \\
+We implement the RPB algorithm as described in \cite{yao_2020}, with the following exception; instead of computing $\lambda_\delta(t)$ at each iteration per equation (10) in \cite{yao_2020}, we assume that $\lambda_\delta(t)=1/2$ for all $t$. This choice was made for a mixture of desired simplicity and divergent results in practice when computing $\lambda_\delta(t)$ as specified. For the univariate kernel $\kappa_h$ specified in Section 2.2 of \cite{yao_2020}, we use the indicator function for the ball of radius $h$. \\
 
-We implement the RPB algorithm as described in \cite{yao_2020}, with the following exception; instead of computing $\lambda_\delta(t)$ at each iteration per equation (10) in \cite{yao_2020}, we assume that $\lambda_\delta(t)=1/2$ for all $t$. This choice was made for a mixture of desired simplicity and divergent results in practice when computing $\lambda_\delta(t)$ as specified. \\
 
 The differential equation for $\gamma^+$ induced by Equation (5) of \cite{yao_2020} effectively follows the vector field defined by the top eigenvector of the local covariance matrix $\Sigma_h$. This top eigenvector field is necessarily nonsmooth in the case that the top eigenvalue has multiplicity greater than one for a set of measure zero such that the first and second eigenspaces ``switch places.'' For this reason, we find integrating the differential equation for $\gamma^+$ as given expressly in the paper to be difficult due to such eigenspace degeneracies. First of all, due to eigenvector computations being insensitive to multiplication by $-1$, we find it necessary to enforce a positive inner product between tangent vectors at adjacent iterates; degenerate top eigenspaces can cause rotations in the vector field by ninety degrees, which precludes one from further integrating $\gamma^+$ in a meaningful way. Second, due to inevitable nonuniformity from sampling, we find that the top eigenvector inevitably, eventually leads an ODE integrator away from the dataset (given the support of the data is sufficiently small), causing $\Sigma_h$ to eventually become undefined. For these reasons, we present the following modification of the Yao ODE. \\
 
@@ -1231,7 +1238,7 @@ where $\alpha>0$ is some mean correction coefficient. The right part of the summ
 % \end{algorithm}
 
 \subsection{Transition boundaries}\label{sec:transition_boundaries}
-Transition maps are constructed using the methodology behind Expression (\ref{eqn:simplified_quartic}). Coordinate charts were constructed by a least-squares quadratic fit as in \cite{sritharan}. The points for the $i$th fit were those within radius\footnote{We found that $r_i=1.1$ for all $i$ was sufficient to cover the Carlsson manifold, whilst being small enough to maintain topological triviality for all $i$.} $r_i$ of center $\vec{p}_i$. To be pedantic: this is the set of all sample points $\vec{x}_j$ satisfying the quadratic $\vec{y}_j^\top\vec{y}_j<r_i^2$ under the change of coordinates $\vec{y}_j=\vec{x}_j-\vec{p}_j$. Within the $i$th coordinate chart, then, Expression (\ref{eqn:simplified_quartic}) yields the inequality
+Transition maps on our atlas graph representation of Carlsson's natural image patches are constructed using the methodology behind Expression (\ref{eqn:simplified_quartic}). Coordinate charts are constructed by a least-squares quadratic fit as in \cite{sritharan}. The points for the $i$th fit were those within radius\footnote{We found that $r_i=1.1$ for all $i$ was sufficient to cover the Carlsson manifold, whilst being small enough to maintain topological triviality for all $i$.} $r_i$ of center $\vec{p}_i$. To be pedantic: this is the set of all sample points $\vec{x}_j$ satisfying the quadratic $\vec{y}_j^\top\vec{y}_j<r_i^2$ under the change of coordinates $\vec{y}_j=\vec{x}_j-\vec{p}_j$. Within the $i$th coordinate chart, then, Expression (\ref{eqn:simplified_quartic}) yields the inequality
 \begin{equation}\label{eqn:transition_boundary_klein}
     \frac{1}{4}\left(\tv\otimes\tv\right)^\top K_i^\top K_i\left(\tv\otimes\tv\right)+\vec{h}_i^\top K_i\left(\tv\otimes\tv\right)+\tv^\top\tv+\vec{h}_i^\top\vec{h}_i-r_i^2<0,
 \end{equation}
@@ -1430,7 +1437,7 @@ where $X_U,X_L$ are given by
     \begin{proof}
         The Claim follows from Lemma 5 in \cite{neretin}.
         \begin{align*}
-            \mathbf{dist}_{\mathbf{Gr}}\big(\varphi_0\left((t\vec{e}_k\vec{e}_k^\top\right)),\varphi_0\left(\mathbf{0}_{n-k,k}\right)\big)&=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(U^\top U\right)^{-1}U^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U}\right)^2\right]} \\
+            \mathbf{dist}_{\mathbf{Gr}}\big(\varphi_0\left((t\vec{e}_k\vec{e}_k^\top)\right),\varphi_0\left(\mathbf{0}_{n-k,k}\right)\big)&=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(U^\top U\right)^{-1}U^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U}\right)^2\right]} \\
             &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(I_k+t^2\vec{e}_k\vec{e}_k^\top\right)^{-1}}\right)^2\right]} \\
             &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top}\right)^2\right]} \\
             &=\sqrt{\mathbf{Tr}\left[\left(\begin{array}{c|c}
@@ -1633,7 +1640,7 @@ where $\vec{x}_{\vec{c},r}=\vec{c}+\vec{a}_{\vec{c},r}$.
 \end{claim}
 
 \subsection{A computation involving the SVM ``kernel trick''}\label{sec:kernel_trick}
-Say we want to create a discriminating boundary between two classes which is the locus of a quadric. Consider the feature map
+Here, we present a computation that is used to formalize transition boundaries in approximate atlas graphs in Section~\ref{sec:chart_boundaries}. Say we want to create a discriminating boundary between two classes which is the locus of a quadric. Consider the feature map
 \begin{align*}
     \varphi:\mathbb{R}^d&\to\mathbb{R}^{d+\frac{d(d+1)}{2}} \\
     \vec{x}&\mapsto\left(\vec{x}\mid x_1^2\mid x_1x_2\mid\ldots\mid x_1x_d\mid x_2^2\mid\ldots\mid x_d^2\right)^\top
