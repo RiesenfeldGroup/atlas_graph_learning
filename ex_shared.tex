@@ -1,0 +1,75 @@
+% SIAM Shared Information Template
+% This is information that is shared between the main document and any
+% supplement. If no supplement is required, then this information can
+% be included directly in the main document.
+
+
+% Packages and macros go here
+\usepackage{lipsum}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{epstopdf}
+% \usepackage{algorithmic} % Ryan's deletion, inserting the following four lines
+%%%
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+%%%
+\ifpdf
+  \DeclareGraphicsExtensions{.eps,.pdf,.png,.jpg}
+\else
+  \DeclareGraphicsExtensions{.eps}
+\fi
+%%% Ryan's additions
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{overpic}
+\newcommand{\colornote}[2]{\textcolor{#1}{%TC:ignore 
+#2 %TC:endignore
+}}
+%\newcommand{\note}[1]{#1}
+\newcommand{\samnote}[1]{\colornote{magenta}{#1}}
+\newcommand{\lonote}[1]{\colornote{orange}{#1}}
+\newcommand{\hinote}[1]{\colornote{blue}{#1}}
+% For shorthand
+\newcommand{\dataset}{{\cal D}}
+\newcommand{\fracpartial}[2]{\frac{\partial #1}{\partial  #2}}
+\newcommand{\atlasfrechet}{\texttt{ATLAS\_Frechet}}
+
+% Prevent itemized lists from running into the left margin inside theorems and proofs
+\usepackage{enumitem}
+\setlist[enumerate]{leftmargin=.5in}
+\setlist[itemize]{leftmargin=.5in}
+
+% Add a serial/Oxford comma by default.
+\newcommand{\creflastconjunction}{, and~}
+
+% Used for creating new theorem and remark environments
+\newsiamremark{remark}{Remark}
+\newsiamremark{hypothesis}{Hypothesis}
+\crefname{hypothesis}{Hypothesis}{Hypotheses}
+\newsiamthm{claim}{Claim}
+
+% Sets running headers as well as PDF title and authors
+\headers{An Example Article}{D. Doe, P. T. Frank, and J. E. Smith}
+
+% Title. If the supplement option is on, then "Supplementary Material"
+% is automatically inserted before the title.
+\title{An Example Article\thanks{Submitted to the editors DATE.
+\funding{This work was funded by the Fog Research Institute under contract no.~FRI-454.}}}
+
+% Authors: full names plus addresses.
+\author{Dianne Doe\thanks{Imagination Corp., Chicago, IL 
+  (\email{ddoe@imag.com}, \url{http://www.imag.com/\string~ddoe/}).}
+\and Paul T. Frank\thanks{Department of Applied Mathematics, Fictional University, Boise, ID 
+  (\email{ptfrank@fictional.edu}, \email{jesmith@fictional.edu}).}
+\and Jane E. Smith\footnotemark[3]}
+
+\usepackage{amsopn}
+\DeclareMathOperator{\diag}{diag}
+
+
+%%% Local Variables: 
+%%% mode:latex
+%%% TeX-master: "ex_article"
+%%% End: 
