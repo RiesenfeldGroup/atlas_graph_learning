@@ -24,6 +24,10 @@
 \usepackage{amsmath}
 \usepackage{mathtools}
 \usepackage{overpic}
+\usepackage{graphbox}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[numbers]{natbib}
 \newcommand{\colornote}[2]{\textcolor{#1}{%TC:ignore 
 #2 %TC:endignore
 }}
@@ -35,6 +39,38 @@
 \newcommand{\dataset}{{\cal D}}
 \newcommand{\fracpartial}[2]{\frac{\partial #1}{\partial  #2}}
 \newcommand{\atlasfrechet}{\texttt{ATLAS\_Frechet}}
+\newcommand{\tv}{\ensuremath{\vec{\xi}}}
+\newcommand{\nv}{\ensuremath{\vec{\nu}}}
+\DeclareMathOperator*{\arccot}{arccot}
+% For pseudocode
+\makeatletter
+\NewDocumentCommand{\LeftComment}{s m}{%
+  \Statex \IfBooleanF{#1}{\hspace*{\ALG@thistlm}}\(\triangleright\) #2}
+\makeatother
+% Sharing by xr package
+\makeatletter
+\newcommand*{\addFileDependency}[1]{% argument=file name and extension
+\typeout{(#1)}% latexmk will find this if $recorder=0
+% however, in that case, it will ignore #1 if it is a .aux or 
+% .pdf file etc and it exists! If it doesn't exist, it will appear 
+% in the list of dependents regardless)
+%
+% Write the following if you want it to appear in \listfiles 
+% --- although not really necessary and latexmk doesn't use this
+%
+\@addtofilelist{#1}
+%
+% latexmk will find this message if #1 doesn't exist (yet)
+\IfFileExists{#1}{}{\typeout{No file #1.}}
+}\makeatother
+
+\newcommand*{\myexternaldocument}[1]{%
+% \externaldocument{#1}%
+\externaldocument[][nocite]{#1}%
+\addFileDependency{#1.tex}%
+\addFileDependency{#1.aux}%
+}
+
 
 % Prevent itemized lists from running into the left margin inside theorems and proofs
 \usepackage{enumitem}
@@ -51,19 +87,20 @@
 \newsiamthm{claim}{Claim}
 
 % Sets running headers as well as PDF title and authors
-\headers{An Example Article}{D. Doe, P. T. Frank, and J. E. Smith}
+%\headers{Speeding up and extending Riemannian optimization techniques using local tangent space proxies}{R. A. Robinett, L. Orecchia, and S. J. Riesenfeld}
+\headers{Manifold learning and optimization using tangent space proxies}{R. A. Robinett, L. Orecchia, and S. J. Riesenfeld}
 
 % Title. If the supplement option is on, then "Supplementary Material"
 % is automatically inserted before the title.
-\title{An Example Article\thanks{Submitted to the editors DATE.
+\title{Manifold learning and optimization using tangent space proxies\thanks{Submitted to the editors DATE.
 \funding{This work was funded by the Fog Research Institute under contract no.~FRI-454.}}}
 
 % Authors: full names plus addresses.
-\author{Dianne Doe\thanks{Imagination Corp., Chicago, IL 
-  (\email{ddoe@imag.com}, \url{http://www.imag.com/\string~ddoe/}).}
-\and Paul T. Frank\thanks{Department of Applied Mathematics, Fictional University, Boise, ID 
-  (\email{ptfrank@fictional.edu}, \email{jesmith@fictional.edu}).}
-\and Jane E. Smith\footnotemark[3]}
+\author{Ryan A. Robinett\thanks{Department of Computer Science, University of Chicago, Chicago, IL 
+  (\email{robinett@uchicago.edu}, \email{orecchia@uchicago.edu}).}
+\and Lorenzo Orecchia\footnotemark[2]
+\and Samantha J. Riesenfeld\thanks{Institute for Biophysical Dynamics, University of Chicago, Chicago, IL; Pritzker School of Molecular Engineering, University of Chicago, Chicago, IL; Department of Medicine, University of Chicago, Chicago, IL; Committee on Immunology, Biological Sciences Division, University of Chicago, Chicago, IL
+  (\email{sriesenfeld@uchicago.edu}).}}
 
 \usepackage{amsopn}
 \DeclareMathOperator{\diag}{diag}

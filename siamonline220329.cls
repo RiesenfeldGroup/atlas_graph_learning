@@ -596,7 +596,8 @@ Vol.\ #3, No.\ #4, pp.\ #5
 \def\siampretitle{}
 \def\siamprelabel{}
 \if@supplement
-\def\siampretitle{Supplementary Materials: }
+% \def\siampretitle{Supplementary Materials: }
+\def\siampretitle{Supp. Mat.: }
 \def\siamprelabel{SM}
 \fi
 %%

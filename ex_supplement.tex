@@ -3,7 +3,9 @@
 
 \input{ex_shared}
 
-\externaldocument[][nocite]{ex_article}
+% \externaldocument[][nocite]{ex_article}
+\myexternaldocument{ex_article}
+\allowdisplaybreaks
 
 % Optional PDF information
 \ifpdf
@@ -17,56 +19,911 @@
 
 \maketitle
 
-\section{A detailed example}
+\section{Accuracy of quasi-Euclidean updates}
 
-Here we include some equations and theorem-like environments to show
-how these are labeled in a supplement and can be referenced from the
-main text.
-Consider the following equation:
-\begin{equation}
-  \label{eq:suppa}
-  a^2 + b^2 = c^2.
+\setcounter{figure}{0} %\renewcommand{\figurename}{Fig.}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\subsection{Quasi-Euclidean updates are local retractions}\label{app:quasi_euclidean}
+%\begin{claimproof}
+\begin{proof} (of Claim~\ref{clm:quasi_euclidean_approx}).  \label{prf:quasi_euclidean}
+    %Quasi-Euclidean updates near the origin approximate the exponential map up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$. Further, restriction of quasi-Euclidean updates to a single coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$ comprises a retraction.
+        A Euclidean tangent vector $\vec{\tau}\in\mathbb{R}^d$ at $\vec{\xi}\in\mathcal{V}$ has unique representative tangent vector $\left[D\varphi^{-1}\right]_{\vec{\xi}}\left(\vec{\tau}\right)$ through precomposition by $\varphi^{-1}$, where $\left[D\varphi^{-1}\right]_{\vec{\xi}}$ denotes the differential of $\varphi^{-1}$ at $\vec{\xi}$. Under a quasi-Euclidean update, Euclidean tangent vector $\vec{\tau}$ takes $p$ to $\varphi^{-1}\left(\varphi(p)+\vec{\tau}\right)$. To show that $\varphi^{-1}\left(\varphi(p)+\vec{\tau}\right)$ approximates $\mathbf{Exp}_p\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$ (i.e., the action of the exponential map $\mathbf{Exp}_p$ at $p$ upon $\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)$) up to order $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$, it suffices to show that $\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$ approximates $\varphi(p)+\vec{\tau}$. Because the map
+        \begin{equation*}
+            f:\vec{\tau}\mapsto\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)
+        \end{equation*}
+        is a map from $\mathbb{R}^d$ to $\mathbb{R}^d$, this can be done through Taylor approximation about $\vec{\tau}=\vec{0}$.
+
+        All that remains is to compute the constant and linear terms of the Taylor expansion. It is straightforward to compute that $f\left(\vec{0}\right)=\varphi(p)$, and the linear term is given by the following:
+        \begin{align*}
+        D\left[\varphi\circ\mathbf{Exp}_{p}\right]_{\varphi(p)}\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)&=\left[D\varphi_{\mathbf{Exp}_p\left(\vec{0}\right)}\cdot D\mathbf{Exp}_{(p)\left(\varphi(p)\right)}\right]\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
+            &=\left[D\varphi_p\cdot\mathbf{Id}\right]\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
+            &=\left[D\varphi\right]_p\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right) \\
+            &=\vec{\tau}
+        \end{align*}
+        The coefficients of the Taylor approximation demonstrate that the restriction of quasi-Euclidean updates to a single coordinate chart comprise a retraction according to the conditions of Definition 19.2 in Hosseini and Sra~\citep{hosseini_and_sra}.
+    \end{proof}
+%\end{claimproof}
+
+\subsection{Second order error of quasi-Euclidean updates}\label{app:quasi_instability}
+
+In Claim~\ref{clm:quasi_euclidean_approx}, we show that
+\begin{equation*}\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)=\varphi(p)+\vec{\tau}+O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)
+\end{equation*}
+for all coordinate charts $(\mathcal{U},\mathcal{V},\varphi)$. Here, we discuss the dependence of the error term $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$ on the choice of coordinate chart. % or general $\varphi$. 
+In shorthand $\vec{\xi}(1):=\left(\varphi\circ\mathbf{Exp}_p\right)\left(\left[D\varphi^{-1}\right]_{\varphi(p)}\left(\vec{\tau}\right)\right)$, and the geodesic equation determining $\vec{\xi}(1)$ can be written in Einstein notation as
+\begin{equation*}\ddot{\xi}^\lambda+\Gamma^\lambda_{\mu\nu}\dot{\xi}^\mu\dot{\xi}^\nu=0,
+\end{equation*}
+where $\dot{\xi}^\lambda$ and $\ddot{\xi}^\lambda$ denote first and second derivatives of $\xi^\lambda$, respectively, and $\Gamma^\lambda_{\mu\nu}$ is the Christoffel symbol of the second kind \citep[e.g.,][]{absil}.
+% , given by
+% $$\Gamma^\lambda_{\mu\nu}=\frac{1}{2}\overline{g}^{\lambda\rho}\left(\frac{d\overline{g}^\rho\mu}{d\xi^\nu}+\frac{d\overline{g}^{\rho\nu}}{d\xi^\mu}-\frac{d\overline{g}^{\mu\nu}}{d\xi^\rho}\right),$$
+% where $\overline{g}^{\alpha\beta}$ is the metric tensor of the Riemannian metric $\overline{\mathfrak{g}}$ from Sec.~\cite[Sec.~\ref{sec:atlas_graph_met}]{bishop_goldberg_1980}.
+The ODE has initial conditions $\vec{\xi}(0)=\varphi(p)$ and $\dot{\vec{\xi}}(0)=\vec{\tau}$. Therefore,
+% \begin{equation}
+%     \dot{\xi}^\lambda(t)=\int_0^t\Gamma^\lambda_{\mu\nu}\dot{\xi}^\mu\dot{\xi}^\nu dt+\vec{\tau}^\lambda
+% \end{equation}
+\begin{equation}\label{eqn:quasi_difference_full}
+    \xi^\lambda(1)=\varphi(p)+\vec{\tau}^\lambda+\int_0^1(1-t)\Gamma^\lambda_{\mu\nu}\dot{\xi}^\mu\dot{\xi}^\nu dt
 \end{equation}
-You can also reference equations such as \cref{eq:matrices,eq:bb} 
-from the main article in this supplement.
+% \begin{equation}\label{eqn:quasi_difference_full}\xi^\lambda(1)=\varphi(p)^\lambda+\tau^\lambda-\int_0^1\Gamma^\lambda_{\mu\nu}\xi^\mu\xi^\nu dt.
+% \end{equation}
 
-\lipsum[100-101]
+Equation~\ref{eqn:quasi_difference_full} demonstrates that little can claimed immediately about the $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$ term; it could be zero, or it could grow arbitrarily fast with respect to $\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}$. Christoffel symbols do not transform tensorially; therefore, they can either vanish or grow arbitrarily large depending on choice of coordinate chart. If the coordinate chart $\left(\mathcal{U},\mathcal{V},\varphi\right)$ comprises a Riemannian normal coordinate system centered at $p\in\mathcal{U}$, then the Christoffel symbol $\Gamma^\lambda_{\mu\nu}$ vanishes for all representative tangent vectors $\vec{\tau}$, and the quasi-Euclidean update reproduces the exponential map exactly \citep{bishop_goldberg_1980}. 
+However, even in the case of Riemannian normal coordinates, the Christoffel symbol does not universally vanish when the Riemannian normal coordinates are centered at $q\neq p$, as long as the manifold has nonzero curvature. Alternatively: say the Christoffel symbol is nontrivial at $\varphi(p)\in\mathcal{V}$. For any positive $c$, we can replace $\varphi$ with $c\varphi$, and the Christoffel symbol causes the quadratic coefficient in the Taylor approximation to be arbitrarily large or small. While we do not explore the growth of the $O\left(\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$ term in practice, our intuition is that this error term is best mitigated by switching coordinate charts more often, especially in regions of higher curvature.
 
-\begin{theorem}
-An example theorem.
-\end{theorem}
+% \samnote{I commented out the rest of the paragraph. Would instead add a note here saying that one can limit the effect of curvature by using more charts, but we do not answer here what relationship defines this trade-off in theory or in practice.}
+%Alternatively: say the Christoffel symbol is nontrivial at $\varphi(p)\in\mathcal{V}$. For any positive $c$, we can replace $\varphi$ with $c\varphi$, and the Christoffel symbol causes the quadratic coefficient in the Taylor approximation to be arbitrarily large or small. Therefore, unlike the zeroth- and first-order terms, very little can be said about the quadratic term of the Taylor approximation for general coordinate charts $(\mathcal{U},\mathcal{V},\varphi)$, beyond that there will always exist points $p\in\mathcal{U}$ for which the Christoffel symbols do not vanish due to curvature. What can be said is that unless the choice of coordinate charts comprises Riemannian normal coordinates---which would require knowledge of geodesics---then the quadratic term of the Taylor expansion would be nonzero.
 
-\lipsum[102]
- 
-\begin{lemma}
-An example lemma.
+\section{Approximation error of vector transport on atlas graphs}\label{app:vec_trans}
+Let $\left(\mathcal{U},\mathcal{V},\varphi\right)$ be a coordinate chart of Riemannian manifold $\mathcal{M}$ with points $p,q\in\mathcal{U}$ satisfying $p\neq q$. Further, let the parallel transport $\mathcal{P}_{p\to q}^{\mathbf{Ret}_p}$ and vector transport $\mathcal{T}_{p\to q}$ be as defined in Sec.~\ref{sec:vector_transport_def}, and let there be tangent vectors $\vec{v},\vec{w}\in T_p\mathcal{M}$ with representative tangent vectors $\vec{\tau}:=\left[D\varphi\right]_p\left(\vec{v}\right)$ and $\vec{\sigma}_0:=\left[D\varphi\right]_p\left(\vec{w}\right)$. \samnote{Ryan, can you first give the explicit pullback of the transport in Sec. 3.4.1 to just be very clear about how that section and this one connect in notation?} Lastly, let $\Gamma^\lambda_{\mu\nu}$ be the Christoffel symbol of the second kind. According to the parallel transport equation \citep[e.g.,][]{absil}, the $j$th component of $\mathcal{P}_{p\to q}^{\mathbf{Ret}_p}\vec{w}$ is given by
+\begin{equation}\label{eqn:component_of_par}
+    \left[\mathcal{P}_{p\to q}^{\mathbf{Ret}_p}\vec{w}\right]^j=\left(\left[D\varphi^{-1}\right]_{\varphi(q)}\right)^j_k\sigma_0^k+\left(\left[D\varphi^{-1}\right]_{\varphi(q)}\right)^j_k\int_0^1\sigma^l\Gamma^k_{ml}\tau^mdt.
+\end{equation}
+Therefore, the following series of deductions ends with a convenient form for the $j$th component of the difference between $\mathcal{P}_{p\to q}^{\mathbf{Ret}_p}\vec{w}$ and $\mathcal{T}_{p\to q}\vec{w}$.
+\begin{align*}
+    \left[\mathcal{T}_{p\to q}\vec{w}-\mathcal{P}_{p\to q}^{\mathbf{Ret}_p}\vec{w}\right]^j&=-\left(\left[D\varphi^{-1}\right]_{\varphi(q)}\right)^j_k\int_0^1\sigma^l\Gamma^k_{ml}\tau^mdt \\
+    &=-\left(\left[D\varphi^{-1}\right]_{\varphi(q)}\right)^j_k\tau^m\int_0^1\sigma^l\Gamma^k_{ml}dt \\
+    &=-\left(\left[D\varphi^{-1}\right]_{\varphi(q)}\right)^j_k\left(\tau^m\sigma_0^l\int_0^1\Gamma^k_{ml}dt+\tau^m\int_0^1\left(\sigma^l-\sigma_0^l\right)\Gamma^k_{ml}dt\right)
+\end{align*}
+The $\left[D\varphi^{-1}\right]$ term is absorbed according to Equation~\ref{eqn:g_bar} when computing the Riemannian metric, and the term $\tau^m\sigma_0^l\int_0^1\Gamma^k_{ml}dt$ is of order\footnote{For better understanding of the contribution of the Christoffel symbol to the coefficient of this term, see Sec.~\ref{app:quasi_instability}.} $O\left(\left\lVert\vec{\sigma}_0\right\rVert_{\overline{\mathfrak{g}}}\left\lVert\vec{\tau}\right\rVert_{\overline{\mathfrak{g}}}\right)$. To see that $\mathcal{T}_{p\to q}\vec{w}$ approximates $\mathcal{P}_{p\to q}^{\mathbf{Ret}_p}\vec{w}$ up to order $O\left(\left\lVert\vec{\sigma}_0\right\rVert_{\overline{\mathfrak{g}}}\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)$, it remains to show that this is the order of the term $\tau^m\int_0^1\left(\sigma^l-\sigma_0^l\right)\Gamma^k_{ml}dt$. This is accomplished in the following series of deductions, which make use of Lemma~\ref{lem:sig_tau_induction} and the Taylor expansion of the integrand.
+
+\begin{align*}
+    \tau^m\int_0^1\left(\sigma^l-\sigma_0^l\right)\Gamma^k_{ml}&=\tau^m\int_0^1\left(t\dot{\sigma}^l_0+\sum_{d=2}^\infty\frac{t^d}{d!}\left(\sigma^{(d)}_0\right)^l\right)\Gamma^k_{ml}dt \\
+    &=\int_0^1\left(tO\left(\left\lVert\vec{\sigma}_0\right\rVert_{\overline{\mathfrak{g}}}\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)+\sum_{d=2}^\infty t^dO\left(\left\lVert\vec{\sigma}_0\right\rVert_{\overline{\mathfrak{g}}}\left\lVert\vec{\tau}\right\rVert^{d+1}_{\overline{\mathfrak{g}}}\right)\right)dt \\
+    &=O\left(\left\lVert\vec{\sigma}_0\right\rVert_{\overline{\mathfrak{g}}}\left\lVert\vec{\tau}\right\rVert^2_{\overline{\mathfrak{g}}}\right)
+\end{align*}
+
+\begin{lemma}\label{lem:sig_tau_induction}
+    Let $\vec{\sigma}_0^{(d)}$ be the $d$th derivative of $\vec{\sigma}$ with respect to time, evaluated at time $t=0$. For all $d\in\mathbb{N}_{>0}$, it holds that $\vec{\sigma}_0^{(d)}$ is linear in $\sigma_0$ and homogeneously of order $d$ in both $\vec{\tau}$ and the Christoffel symbols of the second kind.
+    \begin{proof}
+        This is easy to prove by induction, with the base case $d=1$ being given by the parallel transport equation.
+    \end{proof}
 \end{lemma}
 
-\lipsum[103-105]
+\section{Online Fr\'echet mean estimation on the Grassmann manifold (Sec.~\ref{sec:grass_example}-\ref{sec:grass_experiment})}\label{sec:frechet_mean_estimation_methods}
+\begin{algorithm}[t]
+    \caption{\texttt{ATLAS\_transition\_map} (transition map on Grassmann atlas graph, used in Alg.~\ref{alg:grass_quasi_euclidean})}\label{alg:grass_trans_map}
+    \begin{algorithmic}
+        \Require $A\in\mathbb{R}^{(n-k)\times k}$, permutation indices $i_1,\ldots,i_k$
+        \Require $Q_A$ \Comment{output by \texttt{QA\_from\_A}$(A)$, Alg.~\ref{alg:qa_from_a}}
+        \State $P\gets\texttt{permutation\_matrix}\left(i_1,\ldots,i_k\right)$ \Comment{$O(n)$ time}
+        \State $Y\gets Q_AP\left(\frac{I_k}{A}\right)$ \Comment{$O(n^3+n^2k)$ time}
+        \State $i_1,\ldots,i_k\gets\texttt{ATLAS\_identify\_chart}\left(Y\right)$ \Comment{Alg.~\ref{alg:grass_identify}; $O(n^2k+nk^2+k^3)$ time}
+        \State $\tilde{A}\gets\texttt{ATLAS\_ingest\_matrix}\left(Y,i_1,\ldots,i_k\right)$ \Comment{Alg.~\ref{alg:grass_ingest}; $O(nk^2+k^3)$ time}
+        \State $\tilde{Q}_A\gets\texttt{QA\_from\_A}\left(\tilde{A}\right)$ \Comment{Alg.~\ref{alg:qa_from_a}; $O(n^3+n^2k+nk^2+k^3)$ time}
+        \State $Q_A\gets P\tilde{Q}_AP^\top$ \Comment{$O(n^3)$ time}
+        %\State $Q_{A,U}\gets$ restriction of $Q_A$ to columns in $\{i_1,\ldots,i_k\}$ \Comment{$O(1)$ time}
+        %\State $Q_{A,L}\gets$ restriction of $Q_A$ to columns not in $\{i_1,\ldots,i_k\}$ \Comment{$O(1)$ time}
+        \State $A\gets\mathbf{0}_{n-k,k}$ \Comment{$O(1)$ time}
+        %\State \Return $A,Q_A,Q_{A,U},Q_{A,L}$
+        \State \Return $A,Q_A$
+    \end{algorithmic}
+\end{algorithm}
+\subsection{Transition maps in the atlas graph representation of $\mathbf{Gr}_{n,k}$}\label{app:grass_atlas_graph}
+Here, we explain when we invoke transition maps between charts on the atlas graph representation of the Grassmann manifold $\mathbf{Gr}_{n,k}$ given in Sec.~\ref{sec:grass_example}. For a given Ehressman chart, the adjacent charts are determined by the permutation Eq.~\ref{eqn:permutation_indices}, one existing for every dimension of the manifold.
+%As shown in Claims~\ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}, $\mathbf{col}V_t$ is equidistant between $\mathbf{col}U$ and $\mathbf{col}\left(QU\right)$ when $t=\pm\frac{\pi}{4}$.
+As a consequence of Claims~\ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}, an element $A$ of a fixed Ehressman chart is closer to the center of the chart than to the center of any other Ehressman chart if all of the elements of $A$ have absolute value less than one. \samnote{Make this into a more formal claim stated either here or in main body Sec.~4.1.1, and then just have the proofs refer to the Claims in Appendix 6.}
+%Let $Q$ be the $n\times n$ matrix corresponding to the permutation of the $(n-k)$th and $k$th coordinates, and let $V_t$ be as in Claims~\ref{clm:grass_dist_0} and \ref{clm:grass_dist_other}.
+For this reason, a transition boundary exists for each coordinate such that, if the coordinate exceeds an absolute value of one, the transition map is invoked.
 
-Here is an example citation: \cite{KoMa14}.
+In the online Fr\'echet mean experiment, transition maps between coordinate charts are implemented according to Algorithm~\ref{alg:grass_trans_map}, whose runtime scales with complexity $O(n^3+n^2k+nk^2+k^3)$ but is constant with respect to the number of compressed charts traversed by the atlas graph. Since the quasi-Euclidean updates have $O(nk)$ time complexity, while the first-order update schemes for GiFEE, MANOPT, and MANOPT-RET have $\Omega(nk)$ time-complexity, the ATLAS framework can outspeed the other schemes when it can make infrequent use of high-cost chart transitions.
 
-\section[Proof of Thm]{Proof of \cref{thm:bigthm}}
-\label{sec:proof}
 
-\lipsum[106-112]
+\subsection{Miscellaneous subroutines}\label{app:grass_misc_subroutines}
+The online Fr\'echet mean estimation on the atlas graph (Algorithm~\ref{alg:grass_quasi_euclidean}) depends on the subroutines \texttt{ATLAS\_identify\_chart} (Algorithm~\ref{alg:grass_identify}) and \texttt{ATLAS\_ingest\_matrix} (Algorithm~\ref{alg:grass_ingest}). All first-order Grassmann frameworks in the online Fr\'echet mean experiments (Fig.~\ref{fig:first_order_subroutines}) make integral use of the subroutine \texttt{StiefelFromQR} (Algorithm~\ref{alg:QR}).
 
-\section{Additional experimental results}
-\Cref{tab:foo} shows additional
-supporting evidence. 
+\begin{figure}[t]
+    \centering
+    \fbox{\begin{subfigure}{0.45\columnwidth}
+        \caption{\texttt{GifeeLog}}
+        \begin{algorithmic}
+            \footnotesize
+            \Require $\mathcal{X},\mathcal{Y}\in\mathbf{Gr}_{n,k}$
+            \Require $X\in\mathbb{R}^{n\times k},\mathbf{colproj}(X)=\mathcal{X}$
+            \Require $Y\in\mathbb{R}^{n\times k},\mathbf{colproj}(Y)=\mathcal{Y}$
+            \State $A\gets\left(I-X\left(X^\top X\right)^{-1}X^\top\right)Y\left(X^\top Y\right)^{-1}$
+            \State $U,\Sigma,V^\top\gets\texttt{ThinSVD}(A)$
+            \State \Return $U,\Sigma,V^\top$
+            %\State $\Theta\gets\arctan\Sigma$
+            %\State \Return $U\Theta V^\top$
+        \end{algorithmic}
+    \end{subfigure}}
+    \fbox{\begin{subfigure}{0.45\columnwidth}
+        \caption{\texttt{ManoptLog}}
+        \begin{algorithmic}
+            \footnotesize
+            \Require $\mathcal{X},\mathcal{Y}\in\mathbf{Gr}_{n,k}$
+            \Require $X\in\mathbb{R}^{n\times k},\mathbf{colproj}(X)=\mathcal{X}$
+            \Require $Y\in\mathbb{R}^{n\times k},\mathbf{colproj}(Y)=\mathcal{Y}$
+            \State $A\gets\left(I-X\left(X^\top X\right)^{-1}X^\top\right)Y\left(X^\top Y\right)^{-1}$
+            \State $U,\Sigma,V^\top\gets\texttt{ThinSVD}(A)$
+            \State $\Theta\gets\arctan\Sigma$
+            \State \Return $U\Theta V^\top$
+        \end{algorithmic}
+    \end{subfigure}} \\
+    \fbox{\begin{subfigure}{0.45\columnwidth}
+        \caption{\texttt{GifeeExp}}
+        \begin{algorithmic}
+            \footnotesize
+            \Require $\mathcal{X}\in\mathbf{Gr}_{n,k}$
+            \Require $X\in\mathbb{R}^{n\times k},\mathbf{colproj}(X)=\mathcal{X}$
+            \Require $U,\Sigma,V^\top$ from \texttt{GifeeLog}
+            \Require iteration number $i>0$
+            \State $\Theta\gets\arctan\Sigma$
+            \State $\tilde{Z}\gets UV\cos(\Theta/i)+U\sin(\Theta/i)$
+            \State $Z\gets\texttt{StiefelFromQR}\left(\tilde{Z}\right)$
+            \State \Return $Z$
+        \end{algorithmic}
+    \end{subfigure}}
+    \fbox{\begin{subfigure}{0.45\columnwidth}
+        \caption{\texttt{ManoptExp}}
+        \begin{algorithmic}
+            \footnotesize
+            \Require $\mathcal{X}\in\mathbf{Gr}_{n,k}$
+            \Require $X\in\mathbb{R}^{n\times k},\mathbf{colproj}(X)=\mathcal{X}$
+            \Require $L$ from \texttt{ManoptLog}
+            \Require iteration number $i>0$
+            \State $U,\Sigma,V^\top\gets\texttt{ThinSVD}(L/i)$
+            \State $\tilde{Z}\gets XV\cos(\Sigma) V^\top+U\sin(\Sigma) V^\top$
+            \State $Z\gets\texttt{StiefelFromQR}\left(\tilde{Z}\right)$
+            \State \Return $Z$
+        \end{algorithmic}
+    \end{subfigure}} \\
+    \fbox{\begin{subfigure}{0.45\columnwidth}
+        \caption{\texttt{ManoptRet}}
+        \begin{algorithmic}
+            \footnotesize
+            \Require $\mathcal{X}\in\mathbf{Gr}_{n,k}$
+            \Require $X\in\mathbb{R}^{n\times k},\mathbf{colproj}(X)=\mathcal{X}$
+            \Require $L$ from \texttt{ManoptLog}
+            \Require iteration number $i>0$
+            \State $U,\Sigma,V^\top\gets\texttt{ThinSVD}(X+L/i)$
+            \State $\tilde{Z}\gets UV^\top$
+            \State $Z\gets\texttt{StiefelFromQR}\left(\tilde{Z}\right)$
+            \State \Return $Z$
+        \end{algorithmic}
+    \end{subfigure}}
+    %\caption{\textbf{Riemannian logarithm and retraction implementations used by the non-ATLAS first-order update schemes in Sec.~\ref{sec:grass_experiment}.} \textbf{a.} The Riemannian logarithm implementation used in the GiFEE algorithm. \textbf{b.} The Riemannian logarithm implementation used in both MANOPT and MANOPT-RET update schemes. \textbf{c.} The exponential map implementation used in the GiFEE algorithm. \textbf{d.} The exponential map implementation used in the MANOPT update scheme. \textbf{e.} The retraction implementation used in the MANOPT-RET update scheme.}
+    \caption{\textbf{Riemannian logarithm and retraction algorithms used by the non-ATLAS first-order update schemes in Sec.~\ref{sec:grass_experiment}.}}\label{fig:first_order_subroutines}
+\end{figure}
 
-\begin{table}[htbp]
-\footnotesize
-  \caption{Example table.}  \label{tab:smfoo}
-\begin{center}
-  \begin{tabular}{|c|c|c|} \hline
-   Species & \bf Mean & \bf Std.~Dev. \\ \hline
-    1 & 3.4 & 1.2 \\
-    2 & 5.4 & 0.6 \\ \hline
-  \end{tabular}
-\end{center}
-\end{table}
+\begin{algorithm}[t]
+    \caption{\texttt{ATLAS\_identify\_chart} (identify chart in Ehresmann atlas whose center is closest to $\mathbf{colspan}X$)}\label{alg:grass_identify}
+    \begin{algorithmic}
+        \Require $X\in\mathbb{R}^{n\times k}$, full rank
+        \State $P\gets X\left(X^\top X\right)^{-1}X^\top$ \Comment{$P=\mathbf{colproj}X$; $O(n^2k+nk^2+k^3)$ time}
+        \For{$j\in\{1,\ldots,k\}$} \Comment{$O(nk)$ time}
+            \State $i_j\gets i\text{ such that }P_{ii}\text{ is }j\text{th largest diagonal entry of }P$
+            \State $i_1,\ldots,i_k\gets i_1,\ldots,i_k$ in increasing order
+        \EndFor
+        \State \Return $i_1,\ldots,i_k$
+    \end{algorithmic}
+\end{algorithm}
 
+\begin{algorithm}[t]
+    \caption{\texttt{ATLAS\_ingest\_matrix} (ingest Grassmann element represented as full-rank matrix into Ehresmann chart)}\label{alg:grass_ingest}
+    \begin{algorithmic}
+        \Require $X\in\mathbb{R}^{n\times k}$, full rank
+        \Require $1\leq i_1\leq\ldots\leq i_k\leq n$ specifying Ehresmann chart
+        \State $X_U\gets$ restriction of $X$ to rows in $\{i_1,\ldots,i_k\}$ \Comment{$O(1)$ time}
+        \State $X_L\gets$ restriction of $X$ to rows not in $\{i_1,\ldots,i_k\}$ \Comment{$O(1)$ time}
+        \State $A\gets X_LX_U^{-1}$ \Comment{$A=\varphi_{i_1,\ldots,i_k}\left(\mathbf{colproj}\left(X\right)\right)$; $O(nk^2+k^3)$}
+        \State \Return $A$
+    \end{algorithmic}
+\end{algorithm}
+
+% \begin{algorithm}[t]
+%     \caption{\texttt{coordinates\_to\_spanner} (get full-rank spanning matrix from chart and coordinates)}\label{alg:coors_to_spanner}
+%     \begin{algorithmic}
+%         \Require $A\in\mathbb{R}^{(n-k)\times k}$
+%         \Require $1\leq i_1,\ldots,i_k\ldots n$
+%         \Require $\tilde{i}_1,\ldots,\tilde{i}_{n-k}\not\in\left\{i_1,\ldots,i_k\right\}\text{ such that }1\leq\tilde{i}_1\leq\ldots\leq\tilde{i}_{n-k}\leq n$
+%         \State $X\gets\mathbf{0}_{n,k}$
+%         \For{$j\in\left\{1,\ldots,k\right\}$}
+%             \State $X_{i_j,*}\gets I_{j,*}$\Comment{row $i_j$ of $X$ is row $j$ of $I_k$}
+%         \EndFor
+%         \For{$j\in\left\{1,\ldots,n-k\right\}$}
+%             \State $X_{\tilde{i}_j,*}\gets A_{j,*}$\Comment{row $\tilde{i}_j$ of $X$ is row $j$ of $A$}
+%         \EndFor
+%         \State \Return $X$
+%     \end{algorithmic}
+% \end{algorithm}
+
+\begin{algorithm}[t]
+    \caption{\texttt{QA\_from\_A} ($Q_A$ for $A\in\mathcal{V}_0$ according to Claim \ref{clm:Q_A})}\label{alg:qa_from_a}
+    \begin{algorithmic}
+        \Require $A\in\mathbb{R}^{n-k,k}$
+        \State $Q_A\gets\left(\begin{array}{c|c}
+            \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
+            \hline
+            A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
+        \end{array}\right)$ \Comment{$O(n^3+n^2k+nk^2+k^3)$ time}
+        \State \Return $Q_A$
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+    \caption{\texttt{StiefelFromQR} (Stiefel matrix representation of columnspace of a matrix, computed through QR decomposition \citep[e.g.,][]{stewart}\label{alg:QR}}
+    \begin{algorithmic}
+        \Require $X\in\mathbb{R}^{n\times d}$, full-rank
+        \State $Q,R\gets\text{QR decomposition of }X$
+        \State \Return $Q$
+    \end{algorithmic}
+\end{algorithm}
+
+% \begin{algorithm}[t]
+%     \caption{\texttt{MANOPT\_log} (Riemannian logarithm implementation in MANOPT)}\label{alg:log}
+%     \begin{algorithmic}
+%         \Require $X,Y\in\mathbb{R}^{n\times d}$, full-rank \Comment{$X$ is base, $Y$ is tangent vector}
+%         \State $U,\Sigma,V^\top\gets\texttt{Thin\_SVD}\left(\left(I-X\left(X^\top X\right)^{-1}X^\top\right)Y\left(X^\top Y\right)^{-1}\right)$ \Comment{See page 4231 of \cite{chakraborty_gifme}}
+%         \State $\Theta\gets\arctan\Sigma$
+%         \State \Return $U\Theta V^\top$
+%     \end{algorithmic}
+% \end{algorithm}
+
+\subsection{Non-uniform sampling of the Grassmann manifold by geodesic power scaling}\label{sec:geodesic_power_distribution}
+For the Grassmann experiments, points for online sampling were generated by sampling randomly from the Grassmann manifold. To generate points from a distribution with a well-defined Fr\'echet mean, such as the uniform measure on balls of a fixed radius on the Grassmannian, we used the following method, which we call \textit{geodesic power scaling}. 
+
+Fix $p>1$ and $\mathcal{X}\in\mathbf{Gr}_{n,k}$. Points are sampled from the \textit{geodesic power distribution} $\mathbf{GPD}(\mathcal{X}, p)$ as follows:
+\begin{enumerate}
+    \setlength\itemsep{0em}
+    \item A point $\mathcal{Y}$ is sampled uniformly from $\mathbf{Gr}_{n,k}$.
+    \item The Grassmann distance $\delta$ between $\mathcal{X}$ and $\mathcal{Y}$ is computed.
+    \item A new point $\mathcal{Y}^\prime$ is computed as $\mathcal{Y}^\prime=\exp_\mathcal{X}\left(\left(\frac{\delta}{\delta_{\max}}\right)^p\log_\mathcal{X}\mathcal{Y}\right)$, where $\delta_{\max}$ is the largest possible Grassmann distance between two points on $\mathbf{Gr}_{n,k}$.\footnote{$\delta_{\max}=\frac{\pi}{2}\sqrt{\max\{k,n-k\}}$} 
+\end{enumerate}
+Increasing the scaling exponent $p$ reduces the entropy of the distribution by concentrating probability around $\mathcal{X}$; as $p\to\infty$, $\mathbf{GPD}(\mathcal{X},p)$ approaches the Dirac delta based at $\mathcal{X}$. Note that the distribution is invariant under action by the special orthogonal group, as long as the action fixes $\mathcal{X}$, giving the distribution ``rotational symmetry'' about $\mathcal{X}$. Moreover, $\mathbf{GPD}(\mathcal{X},p)$ has unique population Fr\'echet mean $\mathcal{X}$ for all $p>1$. We conjecture that geodesic power distributions can approximate the distribution of the top $k$ principal components induced by sub-Gaussian distributions of $n\times n$ random matrices. Hence we use sampling from $\mathbf{GPD}(\mathcal{X},p)$ as a sort of proxy for standard online subspace learning tasks.
+
+Whenever we sample from $\mathbf{GPD}(\mathcal{X},p)$, we assume that the sample takes the form of a matrix $X\in\mathbb{R}^{n\times d}$ such that $\mathcal{X}$ is the column space of $X$.
+
+% \subsection{Brute-force estimation of empirical Fr\'echet mean}
+% To our knowledge, there is no known algorithm for computing the Fr\'echet mean of a finite sample from the Grassmann manifold according to the Grassmann distance. Therefore, in our Grassmann experiments involving the empirical Fr\'echet mean of a finite sample, we use Algorithm \ref{alg:empirical_frechet}, which converges with high probability for distributions on the Grassmann manifold with well-defined, unimodal Fr\'echet mean and small variance.
+
+% \begin{algorithm}[t]
+%     \begin{algorithmic}
+%         \caption{Empirical Fr\'echet mean on $\mathbf{Gr}_{n,k}$}\label{alg:empirical_frechet}
+%         \Require samples $\mathcal{X}_1,\ldots,\mathcal{X}_m\in\mathbf{Gr}_{n,k}$
+%         \Require matrices $X_1,\ldots,X_m\in\mathbb{R}^{n\times k}$ such that $\mathbf{col}X_j=\mathcal{X}_j$ and $X_j^\top X_j=I_k$ for all $j$
+%         \Require stepsize parameter $\alpha>0$
+%         \State $\overline{X}\gets\frac{1}{m}\sum_{j=1}^mX_j$
+%         \State $\overline{\mathcal{X}}\gets\mathbf{col}\overline{X}$
+%         \While{not converged}
+%             \State $\vec{\xi}\gets\frac{1}{m}\sum_{j=1}^m\log_{\overline{\mathcal{X}}}\mathcal{X}_j$
+%             \State $\overline{\mathcal{X}}\gets\exp_{\overline{\mathcal{X}}}\left(\alpha\vec{\xi}\right)$
+%         \EndWhile
+%         \State \Return $\overline{\mathcal{X}}$
+%     \end{algorithmic}
+% \end{algorithm}
+
+
+\section{Atlas graph representation of high-contrast image patches}\label{sec:carlsson_computations}
+\begin{figure}[t]
+    \centering
+    \begin{overpic}[width=0.5\columnwidth]{carlsson_panes/polar_panes.jpg}\put(5,95){\textbf{A}}\end{overpic}\begin{overpic}[width=0.5\columnwidth]{carlsson_panes/klein_panes.jpg}\put(5,95){\textbf{B}}\end{overpic}
+    %\vspace{-1cm}
+    \caption{\textbf{Our approximate coordinate charts on the Carlsson manifold cover the entire manifold (Sec.~\ref{sec:atlas_graph_for_carlsson}).} (\textbf{A.}) Coordinate charts used in our atlas graph representation of the Carlsson manifold, depicted in polar coordinates. Blue denotes points belonging to the neighborhood from the point sample, while red denoted points not belonging to the neighorhood from the point sample. (\textbf{B.}) The same coordinate charts depicted on the Karcher representation of the Klein bottle.}
+    \label{fig:carlsson_atlas graph}
+\end{figure}
+
+\subsection{Persistence diagram computation (Sec.~\ref{sec:atlas_graph_for_carlsson}, Fig.~\ref{fig:h2_homology}A,\,B)}\label{sec:persistent_homology}
+We compute persistent homology on point clouds generated from our atlas graph representation of high-contrast image patches, as well as on points sampled from a parametrization from Sritharan \textit{et al.} \citep{sritharan} of the same manifold (Fig.~\ref{fig:h2_homology}).
+
+Point samples from the atlas graph were generated by performing the following process for each of the 64 charts $\left(\tilde{\mathcal{U}},\mathcal{V},\tilde{\varphi}\right)$ in our atlas graph representation (Sec.~\ref{sec:primitives}):
+\begin{itemize}
+    \setlength\itemsep{0em}
+    \item For chart $\mathcal{V}$ of radius $r$, a point $\tv$ is sampled uniformly from the ball of radius $r$ in $\mathcal{V}$;
+    \item $\tv$ is rejected if it does not belong to the coordinate chart according to the kernel SVM classifier given by Equation~\ref{eqn:simplified_quartic};
+    \item if $\tv$ is not rejected, return $\tilde{\varphi}^{-1}\left(\tv\right)\in\mathbb{R}^9$.  
+\end{itemize}
+For the Sritharan parametrization of the Klein bottle, a point is sampled by sampling coordinates $(\theta,\phi)$ from the uniform measure on $[0,\pi]\times [0,2\pi]$, mapping the coordinates into $\mathbb{R}^{3\times 3}$ by the restriction of the map $k_{\theta,\phi}$ to $\left\{-1,0,1\right\}\times\left\{-1,0,1\right\}$ (Sec.~\ref{sec:carlsson_example}), and reshaping the result as an element of $\mathbb{R}^9$. 
+
+Ten points were sampled for each of the 64 charts in the atlas graph, for a total of 640 points, and $640$ points were sampled from Sritharan's parametrization of the Klein bottle. Persistent homology was computed on the samples by Vietoris-Rips complex using the Python package Ripser \citep{ripser}.
+
+%For PCA, t-SNE, and UMAP, the transformation was computed on the points sampled from the Sritharan parametrization. The persistent homology was then computed on the transformed points by Vietoris-Rips complex using Ripser~\cite{ripser}.
+
+\subsection{Pairwise aggregate bottleneck distance computation (Sec.~\ref{sec:atlas_graph_for_carlsson}, Fig.~\ref{fig:h2_homology}C)}\label{app:bottleneck_heatmap}
+Let $P_0,P_1,P_2$ be persistence diagrams generated from data $X$ corresponding to $H_0$, $H_1$, and $H_2$ features, respectively. Let $Q_0,Q_1,Q_2$ be generated similarly from data $Y$. We define the  \textit{aggregate bottleneck distance} between diagram triplets $\left(P_0,P_1,P_2\right)$ and $\left(Q_0,Q_1,Q_2\right)$ as $\sqrt{\sum_{i=0}^2d_\text{B}\left(P_i,Q_i\right)}$, where $d_\text{B}$ denotes the bottleneck distance \citep[e.g.,][]{oudot}. This distance function grows roughly linearly with the bottleneck distance between persistence diagrams in each dimension, making it a natural way to measure the preservation of $H_0$, $H_1$, and $H_2$ features by different dimensionality reduction measures.
+
+\samnote{Double check this, Ryan} To create the heatmap in Fig.~\ref{fig:h2_homology}C, points were sampled from the atlas graph and the Sritharan parameterization, as in Appendix~\ref{sec:persistent_homology}. \samnote{Did you use the same samples in Fig. 5A/B and Fig. 5C, or did you create new samples? If the former, just say that.} PCA (restricted to the top five principal components) and a two-dimensional UMAP were each computed on the points sampled from the Sritharan parametrization. We excluded $t$-SNE from the bottleneck distance computations, due to its very high aggregate bottleneck distances to to all other methods.
+
+\subsection{Geodesic distance computations (Fig.~\ref{fig:dist_fig})}\label{sec:geodesic_distances}
+\samnote{Need to finish editing the SM from here...t}
+For the experiment comparing geodesic distances, we generated sample points from the Sritharan parametrization as follows: a $1000\times 1000$ grid of evenly spaced points in the set $[0,\pi]\times[0,2\pi]$ was mapped into $\mathbb{R}^{3\times3}$ through the restriction of $k_{\theta,\phi}$ to $\{-1,0,1\} \times \{-1,0,1\}$ (Sec.~\ref{sec:carlsson_example}), and reshaped as vectors in $\mathbb{R}^9$. These points were used to create a $5$-nearest-neighbors graph, with each edge weighted by the Euclidean distance between its endpoints. True geodesic distance between a given pair of points was then approximated by computing a shortest path on this graph. 
+
+For PCA, $t$-SNE, and UMAP, geodesic distances were computed using an analogous approach: the transformation was used to map the sampled grid points into three new, separate representations, on which $5$-nearest-neighbor graphs with distance-weighted edges were also constructed. Note that these graphs have one million nodes, while Algorithm~\ref{alg:dense_graph} results in a graph of only 28,700 nodes for the values of $\epsilon$ and $\delta$ specified; therefore, naively, one should expect geodesic distances to be better preserved by PCA, $t$-SNE, and UMAP in the transformed space than by the atlas graph. For a given transformation (i.e., PCA, $t$-SNE, and UMAP) and a pair of grid points, the geodesic distance between two points was approximated as the shortest path between them in the corresponding $5$-nearest-neighbor graph. 
+
+The atlas graph used in this experiment was generated %using Algorithm~\ref{alg:carlsson_atlas graph}.
+as described (Sec.~\ref{sec:atlas_graph_for_carlsson}). To assess how well geodesic distances were preserved by the atlas graph, the same 100 pairs of points were ingested into the atlas graph, and the geodesic distance between a pair of points was approximated as %by using a dense subgraph (as computed in Algorithm~\ref{alg:dense_graph}) to compute
+the na\"ive approximate distance between these points (Sec.~\ref{sec:app_naive_dist}).
+
+To investigate how well geodesic distances were preserved by PCA, $t$-SNE, and UMAP, 100 pairs of points were randomly sampled without replacement from the one million grid points in the Sritharan parametrization. For each pair, the points were added into the 5-nearest-neighbor graph as nodes connected solely to their closest point in the graph, and geodesic distances were approximated as described above.
+
+\subsection{Packages used for non-atlas-graph dimensionality reduction}\label{app:non_atlas_packages}
+PCA and t-SNE were implemented using scikit-learn, while UMAP was implemented using the official UMAP package for Python \citep{scikit-learn,mcinnes}. PCA was implemented with \texttt{n\_components=2} and otherwise default arguments. t-SNE was implemented with \texttt{perplexity=5.0} and otherwise default arguments. UMAP was implemented with \texttt{n\_neighbors=5} and otherwise default arguments.
+
+\section{Computing Riemannian principal boundaries (Sec.~\ref{sec:rpb})}\label{sec:exp_carlsson}
+% \begin{figure}[t]
+%     \centering
+%     \begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}\put(5,70){\textbf{A}}\end{overpic}\begin{overpic}[width=0.48\columnwidth, trim={2cm, 0, 1cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg}\put(5,70){\textbf{B}}\end{overpic}
+%     %\includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_cropped.jpg}
+%     %\includegraphics[width=0.48\columnwidth, trim={2cm, 0, 2cm, 0}]{grassmann_graphics_nuevo/iterations_empirical_cropped.jpg} \\
+%     \includegraphics[width=\columnwidth, trim={0cm, 2cm, 0cm, 2cm}]{grassmann_graphics_nuevo/legend.jpg}\vspace{0.5cm}
+%     \caption{\textbf{The accuracy loss from using quasi-Euclidean updates is negligible in comparison to other first-order update schemes on the Grassmann manifold.} (\textbf{A.}) The Grassmann distance between each iterate and the population Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. (\textbf{B.}) The Grassmann distance between each iterate and the empirical Fr\'echet mean of $\mathbf{GPD}(\mathcal{X},p)$ with respect to number of iterations, for all first-order implementations, for $n\leq1000$, $k\leq10$, $p\in\{2,3\}$. The observations constituting the empirical distribution are drawn from $\mathbf{GPD}(\mathcal{X},p)$ as in Appendix \ref{sec:geodesic_power_distribution}.}
+%     \label{fig:population_frechet_error}
+% \end{figure}
+
+\subsection{Parameter choices and modifications}\label{sec:params_and_mods}
+We implement the RPB algorithm as described in \citep{yao_2020}, with the exceptions described here. 
+
+In \citep[Sec.~2.2][]{yao_2020}, a univariate kernel $\kappa_h$ is used to define which points are included in the computation of the local covariance matrix $\Sigma_h$. For this kernel, we use the indicator function for the ball of radius $h$.
+
+The original algorithm computes a weighted average of the first derivatives of the principal flows, where $\lambda_\delta(t)$ is the weight at iteration $t$ \citep[Equation~10,][]{yao_2020}. In our implementation, we assume that $\lambda_\delta(t)=1/2$ for all $t$. This choice was motivated by both simplicity and practical considerations, i.e., it helped avoid issues where the boundary could collapse into one of the principal flows. 
+
+The differential equation for a principle flow $\gamma^+$ \citep[induced by Equation~5,]{yao_2020} effectively follows the vector field defined by the top eigenvector of the local covariance matrix $\Sigma_h$. This vector field can be nonsmooth in the case that the top eigenvalue has multiplicity greater than one on some set, even a set of measure zero, e.g., there are points at which the first and second eigenspaces ``switch places.'' %For this reason, we find integrating the differential equation for $\gamma^+$ as given expressly in the paper to be difficult due to such eigenspace degeneracies. 
+First of all, to avoid oscillations in the principle flow direction due to the insensitivity of eigenvector computations to multiplication by $-1$, we enforce a positive inner product between tangent vectors in adjacent iterates. % ; degenerate top eigenspaces can cause rotations in the vector field by ninety degrees, which precludes one from further integrating $\gamma^+$ in a meaningful way. 
+Second, due to inevitable nonuniformity from random sampling, if the support of the data is sufficiently sparse, in practice, the top eigenvector field for principle flow inevitably eventually causes the boundary curve to move away from the data, causing $\Sigma_h$ to become undefined. To prevent this from happening, we use a modification that corrects the principle flow solution by moving it towards the mean of the local data, to avoid a region where the local covariance matrix is undefined:
+
+Let $W$ be the top eigenvector field of the local covariance matrix $\Sigma_h$ \citep[as in Equation~4,][]{yao_2020}. Instead of following the update rule $\dot{\gamma}=W(\gamma),$ we instead follow the rule
+\begin{equation}\label{eqn:modified_yao}
+    \dot{\gamma}=W(\gamma)+\alpha\left(I-W(\gamma)W(\gamma)^\top\right)\left(\frac{1}{\sum_i\kappa_h\left(x_i,\gamma\right)}\sum_i\log_\gamma x_j\right),
+\end{equation}
+where $\alpha>0$ is a correction factor that moves $\dot{\gamma}$ toward the mean Riemannian logarithm of nearby sample points, projected onto the orthocomplement $I-W(\gamma)W(\gamma)^\top$ of the top eigenvector of the local covariance matrix. 
+
+% \begin{algorithm}[t]
+%     \begin{algorithmic}
+%         \caption{Approximate Fr\'echet mean using naive approximate distance}\label{alg:atlas_frechet}
+%         \Require chart indices $\{1,\ldots,k\}$; $\vec{x}_0,\ldots,\vec{x}_{n-1}\in\mathcal{M}$; $\epsilon>0$
+%         \State $\delta\gets\infty$
+%         \While{$\delta>\epsilon$}
+%             \For{$j\gets0,\ldots,n-1$}
+%                 \State $i_j\gets$ chart assignment for $\vec{x}_j$
+%                 \State $\delta_j\gets0$
+%                 \For{$j^\prime\gets0,\ldots,n-1$}
+%                     \State $\vec{\xi}_{jj^\prime}\gets\log_{i_j}\vec{x}_{j^\prime}$
+%                     \State $\delta_j\gets\max\left\{\delta_j,\tilde{d}_{i_j}\left(\vec{\xi}_{jj},\vec{\xi}_{jj^\prime}\right)\right\}$
+%                 \EndFor
+%                 \State $\vec{\xi}^\prime_j\gets\left(\sum_{j^\prime=0}^{n-1}\vec{\xi}_{jj^\prime}\right)/n$
+%             \EndFor
+%         \State $\delta\gets\max_j\delta_j$
+%         \For{$j\gets0,\ldots,n-1$}
+%             \State $\vec{x}_j\gets\exp_{i_j}\vec{\xi}^\prime_j$
+%         \EndFor
+%         \EndWhile
+%         \State \Return $\vec{x}_0$
+%     \end{algorithmic}
+% \end{algorithm}
+
+\subsection{Transition boundaries}\label{sec:transition_boundaries}
+Transition maps on our atlas graph representation of Carlsson's natural image patches are constructed using the methodology behind Expression (\ref{eqn:simplified_quartic}). Coordinate charts are constructed by a least-squares quadratic fit as in \citep{sritharan}. The points for the $i$th fit were those within radius\footnote{We found that $r_i=1.1$ for all $i$ was sufficient to cover the Carlsson manifold, whilst being small enough to maintain topological triviality for all $i$.} $r_i$ of center $\vec{p}_i$. To be pedantic: this is the set of all sample points $\vec{x}_j$ satisfying the quadratic $\vec{y}_j^\top\vec{y}_j<r_i^2$ under the change of coordinates $\vec{y}_j=\vec{x}_j-\vec{p}_j$. Within the $i$th coordinate chart, then, Expression (\ref{eqn:simplified_quartic}) yields the inequality
+\begin{equation}\label{eqn:transition_boundary_klein}
+    \frac{1}{4}\left(\tv\otimes\tv\right)^\top K_i^\top K_i\left(\tv\otimes\tv\right)+\vec{h}_i^\top K_i\left(\tv\otimes\tv\right)+\tv^\top\tv+\vec{h}_i^\top\vec{h}_i-r_i^2<0,
+\end{equation}
+where $L_i,M_i,K_i$ are as in Equation~\ref{eqn:quad_form_general}.
+
+\section{Theoretical results for the Grassmann manifold}
+
+\begin{claim}\label{clm:equiv_inv}
+    For $L\in\mathcal{U}_0$, let $A$ be the unique element of $\mathbb{R}^{(n-k)\times k}$ such that $L=\mathbf{col}\left(\frac{I_k}{A}\right)$. Then $L\in\mathcal{U}_0\cap\mathcal{U}_{2,\ldots,k+1}$ if and only if the bottom-right entry of $A$ is nonzero.
+    \end{claim}
+\begin{proof}
+    For convenience, we use the shorthand $Q=\left(\begin{array}{c|c}
+            \mathbf{0}_{n-1,1} & I_{n-1} \\
+             \hline
+            1 & \mathbf{0}_{1,n-1}
+        \end{array}\right)$ and $P=Q^\top$. We have that $L\in\mathcal{U}_{1,\ldots,k+1}$ if and only if $\left(\frac{I_k}{A}\right)$ can be reduced to $Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$ by elementary column operations. Using Formula~5 from \citep{neretin}, this is equivalent to saying that $U^{-1}WV^{-1}W^\top$ is invertible, where:
+        \begin{itemize}
+            \setlength\itemsep{0em}
+            \item $U=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$;
+            \item $V=\left(I_k\mid A^\top\right)\left(\frac{I_k}{A}\right)$; and
+            \item $W=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top\left(\frac{I_k}{A}\right)$
+        \end{itemize}
+        We take advantage of the following simplification:
+        \begin{align*}
+            U^{-1}WV^{-1}W^\top&=\left[\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)\right]^{-1}\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top\left(\frac{I_k}{A}\right) \\
+            &\hspace{1cm}\cdot\left[\left(I_k\mid A^\top\right)\left(\frac{I_k}{A}\right)\right]^{-1}\left(I_k\mid A^\top\right)Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right) \\
+            &=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top\left(\frac{I_k}{A}\right)\left(I_k+A^\top A\right)^{-1}\left(I_k\mid A^\top\right)Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)
+        \end{align*}
+        The matrix $I_k+A^\top A$ is positive-definite and therefore invertible, and the expression to the left of $\left(I_k+A^\top A\right)^{-1}$ (i.e., the matrix $\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top\left(\frac{I_k}{A}\right)$) is the transpose of the expression to the right. Therefore, $U^{-1}WV^{-1}W^\top$ is invertible if and only if $\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top\left(\frac{I_k}{A}\right)$ is invertible.
+        
+        Recall that $P=Q^\top$. We can rewrite $P$ as the block matrix $P=\left(\begin{array}{c|c}
+            P_{00} & P_{01} \\
+            \hline
+            P_{10} & P_{11}
+        \end{array}\right)$, where $P_{00},P_{01},P_{10}$, and $P_{11}$ are matrices of shape $k\times k$, $k\times (n-k)$, $(n-k)\times k$, and $(n-k)\times(n-k)$, respectively. We thus have the following series of deductions.
+        \begin{align*}
+            \left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top\left(\frac{I_k}{A}\right)&=\left(I_k\mid\mathbf{0}_{k,n-k}\right)\left(\begin{array}{c|c}
+                P_{00} & P_{01} \\
+                \hline
+                P_{10} & P_{11}
+            \end{array}\right)\left(\frac{I_k}{A}\right) \\
+            &=\left(P_{00}\mid P_{01}\right)\left(\frac{I_k}{A}\right) \\
+            &=P_{00}+P_{01}A
+        \end{align*}
+        Observe that
+        \begin{equation*}
+            P_{00}=\left(\begin{array}{c|c}
+                \mathbf{0}_{1,k-1} & 0 \\
+                \hline
+                I_{k-1} & \mathbf{0}_{k-1,1}
+            \end{array}\right),\hspace{2cm}P_{01}=\vec{e}_1\vec{e}_{n-k}^\top,
+        \end{equation*}
+        and thus the Claim is proved.
+    \end{proof}
+%\end{claim}
+
+\subsection{Ingesting columnspanning matrix into atlas graph of $\mathbf{Gr}_{n,k}$}\label{sec:ingestion}
+Say $X\in\mathbb{R}^{n\times k}$ has full rank. Thinking of $\mathbf{Gr}_{n,k}$ as the manifold of $n\times n$ orthogonal projection matrices of rank $k$, we know that the columnspace of $X$ is uniquely represented in $\mathbf{Gr}_{n,k}$ by $X\left(X^\top X\right)^{-1}X^\top$. Finding the chart to which $X$ belongs is tantamount to finding the ``centerpoint'' projection matrix to which $X\left(X^\top X\right)^{-1}X^\top$ is closest. This, in turn, is equivalent to finding the centerpoint projection matrix with which $X\left(X^\top X\right)^{-1}X^\top$ has the highest Frobenius inner product. This is accomplished by finding the $k$ largest diagonal entries of $X\left(X^\top X\right)^{-1}X^\top$, as demonstrated by the following series of deductions.
+\begin{align*}
+    \left\langle X\left(X^\top X\right)^{-1}X^\top,\sum_{j=1}^k\vec{e}_{i_j}\vec{e}_{i_j}^\top\right\rangle_{\text{Fr}}&=\mathbf{Tr}\left[X\left(X^\top X\right)^{-1}X^\top\sum_{j=1}^k\vec{e}_{i_j}\vec{e}_{i_j}^\top\right] \\
+    &=\sum_{j=1}^k\mathbf{Tr}\left[X\left(X^\top X\right)X^\top\left(\vec{e}_{i_j}\vec{e}_{i_j}^\top\right)\right] \\
+    &=\sum_{j=1}^k\left[X\left(X^\top X\right)^{-1}X^\top\right]_{i_ji_j}
+\end{align*}
+Note that the diagonal entries of $X\left(X^\top X\right)^{-1}X^\top$ are guaranteed to be nonnegative by the positive-semidefiniteness of $X\left(X^\top X\right)^{-1}X^\top$.
+
+More generally, let $Q$ and $P$ be orthogonal matrices such that
+\begin{equation*}
+    Q\left(\begin{array}{c|c}
+        I_k & \mathbf{0}_{k,n-k} \\
+        \hline
+        \mathbf{0}_{k,n-k} & \mathbf{0}_{n-k,n-k}
+    \end{array}\right)Q^\top=P.
+\end{equation*}
+We ingest a full-rank matrix $X\in\mathbb{R}^{n\times k}$ into the chart centered at $P$ by the map
+\begin{equation}\label{eqn:ingestion_general}
+    X\mapsto X_LX_U^{-1},
+\end{equation}
+where $X_U,X_L$ are given by
+\begin{equation*}
+    X_U=\left(I_k\mid\mathbf{0}_{k,n-k}\right)Q^\top X,\hspace{2cm}X_L=\left(\mathbf{0}_{n-k,k}\mid I_{n-k}\right)Q^\top X.
+\end{equation*}
+
+% \subsection{Local metric equivalence of coordinate charts}\label{sec:metric_equivalence}
+% We define
+% \begin{equation*}
+%     \alpha_t:=\text{dist}_{\mathbf{Gr}_{n,k}}\left(\varphi_0\left(\mathbf{0}_{n-k,k}\right),\varphi_0\left(tA\right)\right),
+% \end{equation*}
+% \begin{equation*}
+%     U:=\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right),\hspace{1cm}V_t:=\left(\frac{I_k}{tA}\right).
+% \end{equation*}
+% Lastly, we take the spectral decomposition $A^\top A=Q\Sigma^2Q^\top$.
+
+% \begin{align*}
+%     \alpha_t&=\sqrt{\mathbf{Tr}\left[\arccos\left(\left(U^\top U\right)^{-1}U^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U\right)^2\right]} \\
+%     &=\sqrt{\mathbf{Tr}\left[\arccos\left(\left(I_k+t^2A^\top A\right)^{-1}\right)^2\right]} \\
+%     &=\sqrt{\mathbf{Tr}\left[\arccos\left(\left(I_k+Q\Sigma^2Q^\top\right)^{-1}\right)^2\right]}
+% \end{align*}
+% Recalling the identity
+% \begin{equation}\label{eqn:arccos_scalar}
+%     \arccos\left(\frac{1}{1+x^2}\right)=\arctan(x)
+% \end{equation}
+% for scalar $x$, we can use the functional calculus to move the above series of deductions further.
+% \begin{align*}
+%     \alpha_t&=\sqrt{\mathbf{Tr}\left[Q\arctan\left(t\Sigma \right)^2Q^\top\right]} \\
+%     &=\sqrt{\mathbf{Tr}\left[\arctan\left(t\Sigma \right)^2\right]}
+% \end{align*}
+% Lastly, using the Taylor series expansion of $\arctan$, we can complete the proof as follows.
+% \begin{align*}
+%     \alpha_t&=\sqrt{\mathbf{Tr}\left[\left(t\Sigma-O(t^3)\right)^2\right]} \\
+%     &=\sqrt{\mathbf{Tr}\left[\left(t\left(\Sigma-O(t^2)\right)\right)^2\right]} \\
+%     &=\sqrt{\mathbf{Tr}\left[t^2\left(\Sigma^2-O(t^2)\right)\right]} \\
+%     &=t\sqrt{\mathbf{Tr}\left[\Sigma^2-O(t^2)\right]} \\
+%     &=t\sqrt{\mathbf{Tr}\Sigma^2}-O(t^2) \\
+%     &=t\left\lVert A\right\rVert_2-O(t^2)
+% \end{align*}
+
+% \subsubsection{Local equivalence of vector and parallel transports on the Grassmann manifold}\label{sec:transport_equivalence}
+% \textbf{We show the equivalence of our choice of vector transport on atlas graphs of $\mathbf{Gr}_{n,k}$ and parallel transport on $\mathbf{Gr}_{n,k}$.} We first create a series expansion for the actual parallel transport on $\mathbf{Gr}_{n,k}$, using Equation (4) from \cite{shrivastava_2014} and notation used therein. We then create a series expansion for the of vector transport outlined in \ref{sec:vector_transport}.
+
+% \textbf{We begin with the computation for parallel transport.} Let $n,k$ be fixed, and let $\left(\tilde{\mathcal{U}}_0,\mathcal{V}_0\tilde{\varphi}_0\right)$ be as in Sec.~\ref{sec:grass_example}. We have that $\tilde{\varphi}_0\left(\mathbf{0}_{n-j,k}\right)=\left(\begin{array}{c|c}
+%     I_{k,k} & \mathbf{0}_{k,n-k} \\
+%      \hline
+%     \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+% \end{array}\right)$ and that $C\in\mathcal{V}$ corresponds to the tangent vector $\Delta_C=\left(\begin{array}{c|c}
+%     \mathbf{0}_{k,k} & B^\top \\
+%      \hline
+%     -B & \mathbf{0}_{n-k,n-k}
+% \end{array}\right)$. Further, at $\tilde{\varphi}_0\left(\mathbf{0}_{n-k,k}\right)$, it holds that $Q_S=I_n$. For scalar $t_b$, we denote the parallel transport of $t_b\Delta$ from $\tilde{\varphi}_0\left(\mathbf{0}_{n-k,k}\right)$ along $\Psi_{t_aA}$ by
+% \begin{equation}\label{eqn:first_tau}
+%     \tau\Delta\left(t_a,t_b\right)=Q_S\exp\left(\begin{array}{c|c}
+%         \mathbf{0}_{k,k} & t_aA^\top \\
+%         \hline
+%         -t_aA & \mathbf{0}_{n-k,n-k}
+%     \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right).
+% \end{equation}
+% Substituting $I_n$ for $Q_S$, we get the following series of deductions.
+% \begin{align*}
+%     \tau\Delta\left(t_a,t_b\right)&=t_b\exp\left[t_a\left(\begin{array}{c|c}
+%         \mathbf{0}_{k,k} & A^\top \\
+%         \hline
+%         -A & \mathbf{0}_{n-k,n-k}
+%     \end{array}\right)\right]\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
+%     &=t_b\left(I_n+t_a\Bigg(\begin{array}{c|c}
+%         \mathbf{0}_{k,k} & A^\top \\
+%         \hline
+%         -A & \mathbf{0}_{n-k,n-k}
+%     \end{array}\right)+\frac{1}{2}t_a^2\left(\begin{array}{c|c}
+%         -A^\top A & \mathbf{0}_{k,n-k} \\
+%         \hline
+%         \mathbf{0}_{n-k,k} & -AA^\top
+%     \end{array}\right) \\
+%     &\hspace{1cm}+\sum_{j=2}^\infty\frac{1}{j!}\left(\begin{array}{c|c}
+%         \mathbf{0}_{k,k} & A^\top \\
+%         \hline
+%         -A & \mathbf{0}_{n-k,n-k}
+%     \end{array}\right)^j\Bigg)\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
+%     &=t_b\left(\left(\frac{\mathbf{0}_{k,k}}{B}\right)+t_a\left(\frac{A^\top B}{\mathbf{0}_{n-k,k}}\right)-\frac{1}{2}t_a^2\left(\frac{\mathbf{0}_{k,k}}{AA^\top B}\right)\right)+O(t_a^3t_b)
+% \end{align*}
+
+% \textbf{We now show that the vector transport outlined in Sec.~\ref{sec:vector_transport}} of the tangent vector $t_bB\in\mathcal{V}$ along the path
+% \begin{align*}
+%     \gamma:[0,1]&\to\mathcal{V} \\
+%     t_a&\mapsto t_aA
+% \end{align*}
+% agrees with the parallel transport up to terms of order $O(t_a^3t_b)$.  We begin by observing that, at $\tilde{\varphi}_0\left(t_aA\right)$, the matrices $S$ and $S_\perp$ are given by
+% \begin{equation}\label{eqn:esses}
+%     S=\left(\frac{\sqrt{\left(I_k+A^\top A\right)^{-1}}}{A\sqrt{\left(I_k+A^\top A\right)^{-1}}}\right),\hspace{2cm}S_\perp=\left(\frac{-A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}{\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}}\right).
+% \end{equation}
+% The vector transport of $t_bB$ along $\gamma$ encodes the tangent vector $\tilde{\tau}\Delta\left(t_a,t_b\right)$ given by
+% \begin{align*}
+%     \tilde{\tau}\Delta\left(t_a,t_b\right)&=Q_S\left(\frac{\mathbf{0}_{k,k}}{t_bB}\right) \\
+%     &=t_b\left(\begin{array}{c|c}
+%         \sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & t_aA^\top\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}} \\
+%         \hline
+%         -t_aA\sqrt{\left(I_k+t_a^2A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}
+%     \end{array}\right)\left(\frac{\mathbf{0}_{k,k}}{B}\right) \\
+%     &=t_b\left(\frac{t_aA^\top}{I_{n-k}}\right)\sqrt{\left(I_{n-k}+t_a^2AA^\top\right)^{-1}}B.
+% \end{align*}
+% We recall the series
+% \begin{equation}
+%     \frac{1}{\sqrt{1-z}}=\sum_{j=0}^\infty (-1)^j\binom{-1/2}{j}z^j.
+% \end{equation}
+% For matrices $X$ of sufficiently small Frobenius norm, this gives us the series expansion
+% \begin{equation}
+%     X^{-1/2}=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I-X\right)^j.
+% \end{equation}
+% It therefore holds that
+% \begin{align*}
+%     \left(I_{n-k}+t_a^2AA^\top\right)^{-1/2}&=\sum_{j=0}^\infty(-1)^j\binom{-1/2}{j}\left(I_{n-k}-I_{n-k}-t_a^2AA^\top\right)^j \\
+%     &=\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j.
+% \end{align*}
+% Plugging this into our expression for $\tilde{\tau}\Delta\left(t_a,t_b\right)$ above, we get the following series of deductions that completes the proof.
+% \begin{align*}
+%     \tilde{\tau}\Delta\left(t_a,t_b\right)&=t_b\left(\frac{t_aA^\top}{I_{n-k}}\right)\left(\sum_{j=0}^\infty\binom{-1/2}{j}\left(t_a^2AA^\top\right)^j\right)B \\
+%     &=t_b\left(\left(\frac{\mathbf{0}_{k,k}}{B}\right)+t_a\left(\frac{A^\top B}{\mathbf{0}_{n-k,k}}\right)-\frac{1}{2}t_a^2\left(\frac{\mathbf{0}_{k,k}}{AA^\top B}\right)\right)+O(t_a^3t_b)
+% \end{align*}
+
+\subsection{Miscellaneous Grassmann computations} \label{app:misc_grass_comp}
+\begin{claim}\label{clm:grass_dist_0}
+    For $t\in\mathbb{R}$, we define $V_t:=\left(\frac{I_k}{t\vec{e}_{n-k}\vec{e}_k^\top}\right)$. The Grassmann distance between $\mathbf{col}\left(V_t\right)$ and $\mathbf{col}(U)$, where $U=\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)$, is equal to $\left\lvert\arctan t\right\rvert$.
+    \end{claim}
+
+\begin{proof}
+        From Lemma 5 in \citep{neretin} on computing Grassman distances, we get:
+        \begin{align*}\mathbf{dist}_{\mathbf{Gr}}\big(\varphi_0\left((t\vec{e}_k\vec{e}_k^\top)\right),\varphi_0\left(\mathbf{0}_{n-k,k}\right)\big)&=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(U^\top U\right)^{-1}U^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U}\right)^2\right]} \\     &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{\left(I_k+t^2\vec{e}_k\vec{e}_k^\top\right)^{-1}}\right)^2\right]} \\
+            &=\sqrt{\mathbf{Tr}\left[\arccos\left(\sqrt{I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top}\right)^2\right]} \\
+            &=\sqrt{\mathbf{Tr}\left[\left(\begin{array}{c|c}
+                \mathbf{0}_{k-1,k-1} & \mathbf{0}_{k-1,1} \\
+                \hline
+                \mathbf{0}_{1,k-1} & \arccos\left(\sqrt{\frac{1}{1+t^2}}\right)
+            \end{array}\right)^2\right]} \\
+            &=\left\lvert\arctan t\right\rvert
+        \end{align*}
+    \end{proof}
+%\end{claim}
+
+\begin{claim}\label{clm:grass_dist_other}
+    Let $U,V_t$ be as in Claim~\ref{clm:grass_dist_0}, and let $U_\varnothing=QU$, where $Q$ is as in Claim~\ref{clm:equiv_inv}. The Grassmann distance between $\mathbf{col}\left(V_t\right)$ and $\mathbf{col}U_\varnothing$ is equal to $\lvert\arccot t\rvert$.
+\end{claim}
+
+\begingroup
+\allowdisplaybreaks
+\begin{proof}
+        Following from the discussion of Jordan angles in \citep{neretin}, we get:\\
+        
+        \begin{align*}\mathbf{dist}_{\mathbf{Gr}}\left(\mathbf{col}V_t,\mathbf{col}U_\varnothing\right)&=\left(\mathbf{Tr}\left[\arccos\left(\left[\left(U_\varnothing^\top U_\varnothing\right)^{-1}U_\varnothing^\top V_t\left(V_t^\top V_t\right)^{-1}V_t^\top U_\varnothing\right]^{1/2}\right)^2\right]\right)^{1/2} \\
+            &=\Bigg(\mathbf{Tr}\Bigg[\arccos\bigg(\bigg[\left(I_k\mid\mathbf{0}_{k,n-k}\right)P\left(\frac{I_k}{t\vec{e}_k\vec{e}_k^\top}\right)\left(I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top\right) \\
+            &\hspace{1cm}\cdot\left(I_k\mid t\vec{e}_k\vec{e}_k^\top\right)Q\left(\frac{I_k}{\mathbf{0}_{n-k,k}}\right)\bigg]^{1/2}\bigg)^2\Bigg]\Bigg)^{1/2} \\
+            &=\Bigg(\mathbf{Tr}\Bigg[\arccos\bigg(\bigg[\left(\begin{array}{c|c}
+                \mathbf{0}_{1,k-1} & t \\
+                \hline
+                I_{k-1} & \mathbf{0}_{k-1,1}
+            \end{array}\right)\left(I_k-\frac{t^2}{1+t^2}\vec{e}_k\vec{e}_k^\top\right) \\
+            &\hspace{1cm}\cdot\left(\begin{array}{c|c}
+                \mathbf{0}_{k-1.1} & I_{k-1} \\
+                \hline
+                t & \mathbf{0}_{1,k-1}
+            \end{array}\right)\bigg]^{1/2}\bigg)^2\Bigg]\Bigg)^{1/2} \\
+            &=\left(\mathbf{Tr}\left[\arccos\left(\left[\left(\begin{array}{c|c}
+                t^2 & \mathbf{0}_{1,k-1} \\
+                \hline
+                \mathbf{0}_{k-1,1} & I_{k-1}
+            \end{array}\right)-\frac{t^4}{1+t^2}\vec{e}_1\vec{e}_1^\top\right]^{1/2}\right)^2\right]\right)^{1/2} \\
+            &=\left(\mathbf{Tr}\left[\arccos\left(\left(\begin{array}{c|c}
+                \frac{t^2}{1+t^2} & \mathbf{0}_{1,k-1} \\
+                \hline
+                \mathbf{0}_{k-1,1} & I_{k-1}
+            \end{array}\right)^{1/2}\right)^2\right]\right)^{1/2} \\
+            &=\left(\mathbf{Tr}\left[\left(\begin{array}{c|c}
+                \arccos\left(\sqrt{\frac{t^2}{1+t^2}}\right) & \mathbf{0}_{1,k-1} \\
+                \hline
+                \mathbf{0}_{k-1,1} & \mathbf{0}_{k-1,k-1}
+            \end{array}\right)^2\right]\right)^{1/2} \\
+            &=\lvert\arccot t\rvert
+        \end{align*}
+    \end{proof}
+\endgroup
+
+\begin{proof}(of Claim~\ref{clm:Q_A}) 
+\label{prf:Q_A}
+%that an orthogonal matrix $Q_A$ which satisfies Equation %(\ref{eqn:qa_action}) is given by
+%    $$Q_A=\left(\begin{array}{c|c}
+ %       \sqrt{\left(I_k+A^\top A\right)^{-1}} & -A^\top\sqrt{\left(I_{n-k}+AA^\top\right)^{-1}} \\
+ %       \hline
+ %       A\sqrt{\left(I_k+A^\top A\right)^{-1}} & \sqrt{\left(I_{n-k}+AA^\top\right)^{-1}}
+  %  \end{array}\right).$$
+% \%begin{proof} 
+        We first show that $Q_A$ is orthogonal. Observe that $Q_AQ_A^\top$ is equal to
+        \begin{align*}
+            \left(\begin{array}{c|c}
+                \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A & \left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1} \\
+                \hline
+                A\left(I_k+A^\top A\right)^{-1}-\left(I_{n-k}+AA^\top\right)^{-1}A & A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}
+            \end{array}\right).
+        \end{align*}
+        To show $Q_A$ is orthogonal, then, it suffices to show that:
+        \begin{enumerate}[label=\arabic*)]
+            \setlength\itemsep{0em}
+            \item $\left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}$;
+            \item $\left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k$; and
+            \item $A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}$.
+        \end{enumerate}
+        These are shown in Lemmas, \ref{lem:Q_A_lem_2}, \ref{lem:Q_A_lem_1}, and \ref{lem:Q_A_lem_3}, respectively. \\
+        
+        It remains to show that $Q_A\left(\begin{array}{c|c}
+            I_k & \mathbf{0}_{k,n-k} \\
+            \hline
+            \mathbf{0}_{n-k,k} & \mathbf{0}_{n-k,n-k}
+        \end{array}\right)Q_A^\top=\tilde{\varphi}_0^{-1}(A)$. By the definition of $\varphi_0^{-1}$, it holds that
+        \begin{equation*}
+            \varphi_0^{-1}(A)=\left(\begin{array}{c|c}
+                \left(I+A^\top A\right)^{-1} & \left(I+A^\top A\right)^{-1}A^\top \\
+                \hline
+                A\left(I+A^\top A\right)^{-1} & A\left(I+A^\top A\right)^{-1}A^\top
+            \end{array}\right),
+        \end{equation*}
+        and so completing the proof is a straightforward computation.
+    %end{proof}
+\end{proof}
+
+\begin{lemma}\label{lem:Q_A_lem_2}
+    \begin{equation*}
+        \left(I_k+A^\top A\right)^{-1}A^\top-A^\top\left(I_{n-k}+AA^\top\right)^{-1}=\mathbf{0}_{k,n-k}
+    \end{equation*}
+    \end{lemma}
+    \begin{proof}
+        Using a Neumann series representation of the matrix inverse \citep[e.g.,][]{stewart}, the Lemma is proved by the following series of deductions.
+        \begin{align*}
+            A^\top\left(I_{n-k}+AA^\top\right)^{-1}&=A^\top\sum_{j=0}^\infty(-1)^j\left(AA^\top\right)^j \\
+            &=\left(\sum_{j=0}^\infty(-1)^j\left(A^\top A\right)^j\right)A^\top \\
+            &=\left(I_k+A^\top A\right)^{-1}A^\top
+        \end{align*}
+    \end{proof}
+
+\begin{lemma}\label{lem:Q_A_lem_1}
+    \begin{equation*}
+        \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A=I_k
+    \end{equation*}
+    \end{lemma}
+    \begin{proof}
+        By Lemma \ref{lem:Q_A_lem_2}, the following series of deductions holds.
+        \begin{align*}
+            \left(I_k+A^\top A\right)^{-1}+A^\top\left(I_{n-k}+AA^\top\right)^{-1}A&=\left(I_k+A^\top A\right)^{-1}+\left(I_k+A^\top A\right)^{-1}A^\top A \\
+            &=\left(I_k+A^\top A\right)\left(I_k+A^\top A\right)^{-1} \\
+            &=I_k
+        \end{align*}
+    \end{proof}
+
+
+\begin{lemma}\label{lem:Q_A_lem_3}
+    \begin{equation*}
+        A\left(I_k+A^\top A\right)^{-1}A^\top+\left(I_{n-k}+AA^\top\right)^{-1}=I_{n-k}
+    \end{equation*}
+    \begin{proof}
+        A proof for this Lemma is easily recreated from the method used to prove Lemma \ref{lem:Q_A_lem_1}.
+    \end{proof}
+\end{lemma}
+
+\begin{lemma}\label{len:A_commutes_with_root}
+    $A\sqrt{I_k+A^\top A}=\sqrt{I_{n-k}+AA^\top}A,\hspace{1.5cm}A^\top\sqrt{I_{n-k}+AA^\top}=\sqrt{I_k+A^\top A}A^\top$
+    \begin{proof}
+        This proof relies on a Neumann series representation of the square root of a matrix \citep[e.g.,][]{stewart}.
+        \begin{align*}
+            A\sqrt{I_k+A^\top A}&=A\left(I_k-\sum_{j=1}^\infty\left\lvert\binom{1/2}{j}\right\rvert\left(I_k-I_k-A^\top A\right)^j\right) \\
+            &=A\left(I_k-\sum_{j=1}^\infty\left\lvert\binom{1/2}{j}\right\rvert\left(-A^\top A\right)^j\right) \\
+            &=A-\sum_{j=1}^\infty\left\lvert\binom{1/2}{j}\right\rvert A\left(-A^\top A\right)^j \\
+            &=A-\sum_{j=1}^\infty\left\lvert\binom{1/2}{j}\right\rvert\left(-AA^\top\right)^jA \\
+            &=\left(I_{n-k}-\sum_{j=1}^\infty\left\lvert\binom{1/2}{j}\right\rvert\left(-AA^\top\right)^j\right)A \\
+            &=\sqrt{I_{n-k}+AA^\top}A
+        \end{align*}
+    \end{proof}
+\end{lemma}
+
+% \subsection{Manifold reconstruction from atlas graph}
+% \label{sec:Mbar}
+% Given an atlas graph $G$ of a manifold $\mathcal{M}$, we can reconstruct a manifold $\overline{\mathcal{M}}$ that is diffeomorphic to $\mathcal{M}$, defined as:
+% \begin{equation}\label{eqn:compressed_homeo}
+%     \overline{\mathcal{M}}=\left(\bigsqcup_{\alpha\in A}\mathcal{V}_\alpha\right)/\sim,
+% \end{equation}
+% where ``$\bigsqcup$'' denotes disjoint union, ``$/$'' denotes the topological quotient \cite{munkres}, and ``$\sim$'' denotes the equivalence relation
+% $$x\sim y\hspace{1cm}\iff\hspace{1cm}y=\psi_{\alpha\beta}(x)\text{ for some }(\alpha,\beta)\in A^*.$$
+
+% \subsection{Injectivity of Approximate Transition Maps}
+% Say we have a manifold $\mathcal{M}$ of dimension $d$ embedded in $\mathbb{R}^n$. Say further we have two coordinate charts $\varphi,\varphi^\prime$ that are homeomorphisms from neighborhoods in $\mathcal{M}$ to the unit ball in $\mathbb{R}^d$. We use the notation
+% $$\varphi:\mathcal{U}\to\mathcal{B},$$
+% $$\varphi^\prime:\mathcal{U}^\prime\to\mathcal{B},$$
+% and we assume that $\mathcal{U}\cap\mathcal{U}^\prime\neq\varnothing$.
+% Because $\mathcal{M}$ is embedded in $\mathbb{R}^n$, we can assume that for all $p\in\mathcal{M}$ there exists a unique $d$-dimensional hyperplane tangent to $\mathcal{M}$ at $p$. So, defining $x_0:=\varphi^{-1}(0),x_0^\prime:=\varphi^{\prime-1}(0)$, we can define homeomorphisms
+% $$\psi:=\varphi^{-1}\circ\alpha,$$
+% $$\psi^\prime:=\varphi^{\prime-1}\circ\alpha^\prime,$$
+% where $\alpha,\alpha^\prime$ are linear isomorphisms onto $\mathcal{B}$ from the tangent planes $\mathcal{V},\mathcal{V}^\prime$ at $x_0,x_0^\prime$. We assume that $\alpha^{-1},\alpha^{\prime-1}$ map the unit ball to the balls of radius $r,r^\prime$ (respectively) centered at $x_0,x_0^\prime$ (respectively).
+
+\section{Miscellanea on learning atlas graphs from point clouds}
+\subsection{Quadratic approximations of point clouds}
+~\label{sec:quad_approx_pt_cloud}
+For local quadratic approximation of point clouds, there exists a procedure \citep[Appendix~C.1,][]{sritharan}, which we include here for completeness, with minor modifications in notation. 
+
+Let $X\in\mathbb{R}^{N\times D}$ be a matrix whose rows are observations in $\mathbb{R}^D$. Further, for $\vec{c}\in\mathbb{R}^D$ and $r>0$, let $X_{\vec{c},r}\in\mathbb{R}^{N_{\vec{c},r}\times D}$ be the matrix of rows in $X$ that are within Euclidean distance $r$ of $\vec{c}$, where $N_{\vec{c},r}$ is the number of all such points. Lastly, let $\tilde{X}_{\vec{c},r}\in\mathbb{R}^{N_{\vec{c},r}\times D}$ be the matrix such that, if $\vec{x}_i$ is the $i$th row of $X_{\vec{c},r}$, then the $i$th row of $\tilde{X}_{\vec{c},r}$ is equal\footnote{$\vec{c}$ should be chosen to be the mean of the rows in $X_{\vec{c},r}$.} to $\vec{x}_i-\vec{c}$. From $\tilde{X}_{\vec{c},r}$, we can construct the local covariance matrix
+\begin{equation}\label{eqn:local_cov}
+    \Sigma_{\vec{c},r}=\frac{1}{N_{\vec{c},r}}\tilde{X}_{\vec{c},r}^\top\tilde{X}_{\vec{c},r}.
+\end{equation}
+We can get an eigendecomposition $V\Lambda V^\top=\Sigma_{\vec{c},r}$ such that the diagonal entries of $\Lambda$ are decreasing. Fixing $d<D$, we can define $L_{\vec{c},r}\in\mathbb{R}^{D\times d},M_{\vec{c},r}\in\mathbb{R}^{D\times (D-d)}$ satisfying $V=\left(L_{\vec{c},r}\mid M_{\vec{c},r}\right)$.
+
+\textbf{The decomposition $V=\left(L_{\vec{c},r}\mid M_{\vec{c},r}\right)$ allows us to decompose $\mathbb{R}^D$ into \textit{tangential coordinates} with basis given by the columns of $L_{\vec{c},r}$ and \textit{normal coordinates} with basis given by the columns of $M_{\vec{c},r}$.} The data $\tilde{X}_{\vec{c},r}$ similarly decompose into a \textit{tangential component} $\mathbf{\tau}=\tilde{X}_{\vec{c},r}L_{\vec{c},r}$ and a \textit{normal component} $\mathbf{n}=\tilde{X}_{\vec{c},r}M_{\vec{c},r}$. If the data $X$ are sampled from a $d$-dimensional manifold, $N_{\vec{c},r}$ is sufficiently large, and $r$ is within an appropriate range\footnote{Ranges of $r$ that interest us are described at length in \citep{little}.}, then the relationship between $\mathbf{n}$ and $\mathbf{\tau}$ should be that of a quadratic polynomial in terms of tangential coordinates. This relationship takes the form $\mathbf{n}\approx\mathbf{th}$, where $\mathbf{h}$ is a matrix of quadratic coefficients\footnote{By our definition of $L_{\vec{c},r}$, we assume that linear dependence of $\mathbf{n}$ on $\mathbf{t}$ is negligible.} and $\mathbf{t}$ is a matrix of ones and quadratic monomials given by
+\begin{equation}\label{eqn:quad_terms}
+    \mathbf{t}=\left(\begin{array}{ccccccc}
+        1 & \tau_1^{(1)}\tau_1^{(1)} & \ldots & \tau_1^{(1)}\tau_d^{(1)} & \tau_2^{(1)}\tau_1^{(1)} & \ldots & \tau_d^{(1)}\tau_d^{(1)} \\
+        \vdots & \vdots & \ddots & \vdots & \vdots & \ddots & \vdots \\
+        1 & \tau_1^{(N_{\vec{c},r})}\tau_1^{(N_{\vec{c},r})} & \ldots & \tau_1^{(N_{\vec{c},r})}\tau_d^{(N_{\vec{c},r})} & \tau_2^{(N_{\vec{c},r})}\tau_1^{(N_{\vec{c},r})} & \ldots & \tau_d^{(N_{\vec{c},r})}\tau_d^{(N_{\vec{c},r})}
+    \end{array}\right),
+\end{equation}
+as in \citep{sritharan}. Regression by least squares solves for $\mathbf{h}$ by $\hat{\mathbf{h}}=\left(\mathbf{t}^\top\mathbf{t}\right)^{-1}\mathbf{t}^\top\mathbf{n}$. Instead of storing quadratic coefficients and constant terms in the matrix $\hat{\mathbf{h}}$, we can represent the relationship between tangential coordinate vector $\tv$ and normal coordinate vector $\nv$ as
+\begin{equation}\label{eqn:quad_form_standard}
+    \nv\approx\frac{1}{2}K_{\vec{c},r}\left(\tv\otimes\tv\right)+\vec{a}_{\vec{c},r},
+\end{equation}
+where $K_{\vec{c},r}$ is a matrix of quadratic coefficients, $\vec{a}_{\vec{c},r}$ is a vector of constants, and ``$\otimes$'' is the Kronecker product. Accordingly, points $\vec{x}$ in the ambient space obey the relationship
+\begin{equation}\label{eqn:quad_form_general}
+    \vec{x}\approx\frac{1}{2}M_{\vec{c},r}K_{\vec{c},r}\left(\tv\otimes\tv\right)+L_{\vec{c},r}\tv+\vec{x}_{\vec{c},r},
+\end{equation}
+where $\vec{x}_{\vec{c},r}=\vec{c}+\vec{a}_{\vec{c},r}$.
+
+\subsection{Injectivity of na\"ive transition maps}\label{app:injectivity}
+\begin{claim}\label{clm:lipschitz}
+    For a function $f:X\to Y$, let $\overline{f}:X\to X\times Y$ denote the function $\overline{f}:x\mapsto(x,f(x))$. Let $\mathcal{V},\mathcal{V}^\prime\subset\mathbb{R}^N$ be $d$-dimensional affine spaces with angle $\theta$ between them, and $\psi,\psi^\prime$ be the affine projections onto $\mathcal{V}$ and $\mathcal{V}^\prime$, respectively. If $F:\mathcal{V}\to\mathcal{V}^\perp$ is $K$-Lipschitz for $K<\tan\left(\frac{\pi}{2}-\theta\right)$, then $\psi^\prime\circ\overline{F}$ is injective.
+    \begin{proof}
+        Assume to the contrary that there exist distinct $a,b\in\mathcal{V}$ such that $(\psi^\prime\circ\overline{F})(a)=(\psi^\prime\circ\overline{F})(b)$. The map $\overline{F}$ is injective, so $\alpha:=\overline{F}(a),\beta:=\overline{F}(b)$ are distinct, and $\psi^\prime$ maps the line $l_{\alpha\beta}$ passing through $\alpha,\beta$ to a single point $p$. The line $l_{\alpha\beta}$ is the graph of some affine function $\varphi:\psi(l_{\alpha\beta})\to\mathcal{V}^\perp$ obeying the relation
+        \begin{equation*}
+            \frac{\left\lVert\varphi(x)-\varphi(y)\right\rVert_{\mathbb{R}^{N-d}}}{\left\lVert x-y\right\rVert_{\mathbb{R}^d}}=\tan\left(\frac{\pi}{2}-\theta\right)
+        \end{equation*}
+        for distinct $x,y\in\psi(l_{\alpha\beta})$. So
+        \begin{equation*}
+            \frac{\left\lVert F(a)-F(b)\right\rVert_{\mathbb{R}^{N-d}}}{\left\lVert a-b\right\rVert_{\mathbb{R}^d}}=\tan\left(\frac{\pi}{2}-\theta\right),
+        \end{equation*}
+        which contradicts our assumption that $F$ is $K$-Lipschitz.
+    \end{proof}
+\end{claim}
+
+\subsection{A computation involving the SVM ``kernel trick''}\label{sec:kernel_trick}
+Here, we present a computation that is used to formalize transition boundaries in approximate atlas graphs in Sec.~\ref{sec:chart_boundaries}. Say we want to create a discriminating boundary between two classes which is the locus of a quadric. Consider the feature map
+\begin{align*}
+    \varphi:\mathbb{R}^d&\to\mathbb{R}^{d+\frac{d(d+1)}{2}} \\
+    \vec{x}&\mapsto\left(\vec{x}\mid x_1^2\mid x_1x_2\mid\ldots\mid x_1x_d\mid x_2^2\mid\ldots\mid x_d^2\right)^\top
+\end{align*}
+Let $\vec{a}$ be an element of $\mathbb{R}^{d+\frac{d(d+1)}{2}}$, and let $b$ be some real number. Then the locus of the equation $\vec{a}^\top\vec{y}=b$ is a hyperplane $H$ in $\mathbb{R}^{d+\frac{d(d+1)}{2}}$. We can express $H\cap\mathbf{im}\varphi$ as the locus of the equation $\vec{a}^\top\varphi\left(\vec{x}\right)=b$. Defining $\vec{\lambda}\in\mathbb{R}^d,\vec{\mu}\in\mathbb{R}^{\frac{d(d+1)}{2}}$ by the equation $\vec{a}=\left(\frac{\vec{\lambda}}{\vec{\mu}}\right)$, we get the following, simplifying series of deductions.
+\begin{align*}
+    \vec{a}^\top\varphi\left(\vec{x}\right)&=b \\
+    \vec{\lambda}^\top\vec{x}+\sum_{i=1}^d\sum_{j=i}^d\mu_{ij}x_ix_j&=b \\
+    \vec{\lambda}^\top\vec{x}+\sum_{i=1}^d\sum_{j=i}^d\mu_{ij}x_ix_j-b&=0
+\end{align*}
+If we observe that $\sum_{i=1}^d\sum_{j=i}^d\mu_{ij}x_ix_j$ is equal to $\vec{x}^\top M\vec{x}$ for some symmetric matrix $M$ and define $b^\prime:=-b$, we get the equation
+\begin{equation*}
+    \vec{x}^\top M\vec{x}+\vec{\lambda}^\top\vec{x}+b^\prime=0,
+\end{equation*}
+and we are done. \\
+
+Recall that solutions to hard-margin SVMs are invariant under linear isomorphism of the feature space. For this reason, we have as much expressive power with the feature map $\varphi$ used above as with the feature map
+\begin{equation*}
+    \varphi^\prime:\vec{x}\mapsto\left(\vec{x}\mid x_1^2\mid 2x_1x_2\mid\ldots\mid 2x_1x_d\mid x_2^2\mid\ldots\mid x_d^2\right)^\top
+\end{equation*}
+(observe that this is simply the result of multiplying coordinate values corresponding to mixed quadratic terms by 2). The kernel $k$ associated with $\varphi$ has the same expressive power as the kernel $k^\prime$ associated with $\varphi^\prime$; however, $k^\prime$ has a concise form, given by the following series of deductions.
+\begin{align*}
+    k^\prime\left(\vec{x},\vec{y}\right)&=\varphi^\prime\left(\vec{x}\right)\cdot\varphi^\prime\left(\vec{y}\right) \\
+    &=\left(\vec{x}\mid x_1^2\mid 2x_1x_2\mid\ldots\mid x_2^2\mid\ldots\mid x_d^2\right)\cdot\left(\vec{y}\mid y_1^2\mid 2y_1y_2\mid\ldots\mid y_2^2\mid\ldots\mid y_d^2\right) \\
+    &=\vec{x}^\top\vec{y}+\mathbf{vec}\left(\vec{x}\vec{x}^\top\right)\cdot\mathbf{vec}\left(\vec{y}\vec{y}^\top\right) \\
+    &=\vec{x}^\top\vec{y}+\mathbf{Tr}\left(\vec{x}\vec{x}^\top\vec{y}\vec{y}^\top\right) \\
+    &=\vec{x}^\top\vec{y}+\left(\vec{x}^\top\vec{y}\right)^2
+\end{align*}
+
+\begin{lemma}\label{lem:quad_linear_vanish}
+    For a (multivariate, not necessarily homogeneous) polynomial of degree 2, there exists (under a general position assumption) a translation of coordinates such that the linear term vanishes.
+    \begin{proof}
+        For arbitrary $\vec{\lambda}\in\mathbb{R}^d$, we can perform the translation of coordinates $\vec{x}\mapsto\vec{y}-\vec{\lambda}$. This allows us to rewrite the polynomial $\vec{x}^\top A\vec{x}+\vec{b}^\top\vec{x}+c$ as $\vec{y}^\top A\vec{y}-2\vec{\lambda}^\top A\vec{y}+\vec{\lambda}^\top A\vec{\lambda}+\vec{b}^\top\vec{y}-\vec{b}^\top\vec{\lambda}+c$ (recall that $A$ is symmetric without loss of generality). The linear term vanishes if and only if $\vec{b}=2A\vec{\lambda}$. Such a $\vec{\lambda}$ is guaranteed to exist when $A$ is invertible. Given $A$ is learned by soft-margin support vector machine with the kernel given in Sec.~\ref{sec:kernel_trick}, and given a general position assumption on the data, this can be taken for granted.
+    \end{proof}
+\end{lemma}
+
+\subsection{Approximate path-lengths of quasi-Euclidean updates}\label{app:naive_app_dist}
+In this section, we compute closed forms for the na\"ive approximate distance defined in Equation~\ref{eqn:naive_approx_dist}.
+\begin{claim}\label{clm:naive_approx_dist}
+    Let $\tilde{d}_i$ denote the na\"ive approximate distance on chart $i$, let $K_{ij}$ denote the matrix of quadratic coefficients for chart $i$, and let $\tv_0,\tv_1$ be representative tangent vectors on chart $i$. We define
+    \begin{equation*}
+        \begin{array}{ccc}
+            \lambda:=\left(\tv_1-\tv_0\right)^\top\left(\tv_1-\tv_0\right), & \kappa_{ij0}:=\left(\tv_1-\tv_0\right)^\top K_{ij}\tv_0, & \kappa_{ij1}:=\left(\tv_1-\tv_0\right)^\top K_{ij}\tv_1, \\
+            \ & \ & \ \\
+            \mu_{i00}:=\sum_{j=1}^{n-d}\kappa_{ij0}^2 & \mu_{i01}:=\sum_{j=1}^{n-d}\kappa_{ij0}\kappa_{ij1}, & \mu_{i11}:=\sum_{j=1}^{n-d}\kappa_{ij1}^2, \\
+            \ & \ & \ \\
+            a_i:=\frac{\mu_{i01}-\mu_{i00}}{\mu_{i00}+\mu_{i11}-2\mu_{i01}} & b_i:=\frac{\lambda+\mu_{i00}}{\mu_{i00}+\mu_{i11}-2\mu_{i01}} & c_i:=\sqrt{\mu_{i00}+\mu_{i11}-2\mu_{i01}}.
+        \end{array}
+    \end{equation*}
+    \begin{enumerate}[label=\alph*)]
+        \item If $\mu_{i00}+\mu_{i11}-2\mu_{i01}>0$, then
+        \begin{align*}
+            \tilde{d}_i\left(\tv_0,\tv_1\right)&=\frac{1}{2}c_i\left(1+a_i\right)\sqrt{1+a_i+a_i^2+b_i}-\frac{1}{2}c_ia_i\sqrt{a_i^2-a_i+b_i} \\
+            &\hspace{1cm}+\frac{1}{2}c_i\left(b_i-a_i\right)\ln\left(\frac{1+a_i}{\sqrt{b_i-a_i}}+\sqrt{\frac{\left(1+a_i\right)^2}{b_i-a_i}+1}\right) \\
+            &\hspace{1cm}-\frac{1}{2}c_i\left(b_i-a_i\right)\ln\left(\frac{a_i}{\sqrt{b_i-a_i}}+\sqrt{\frac{a_i^2}{b_i-a_i}+1}\right).
+        \end{align*}
+        \item If $\mu_{i00}+\mu_{i11}-2\mu_{i01}=0$, then
+        \begin{equation*}
+            \tilde{d}_i\left(\tv_0,\tv_1\right)=\frac{1}{3\left(\mu_{i01}-\mu_{i00}\right)}\left(\left(\lambda+2\mu_{i01}-\mu_{i00}\right)^{3/2}-\left(\lambda+\mu_{i00}\right)^{3/2}\right)
+        \end{equation*}
+    \end{enumerate}
+
+    \begin{proof}
+        We begin with the following series of deductions.
+        \begin{align*}
+            \tilde{d}_i\left(\tv_0,\tv_1\right)&=\int_0^1\sqrt{\lambda+\sum_{j=1}^{n-d}\left(\left(\tv_1-\tv_0\right)^\top K_{ij}\left[(1-t)\tv_0+t\tv_1\right]\right)^2}dt \\
+            &=\int_0^1\sqrt{\lambda+\sum_{j=1}^{n-d}\left((1-t)\kappa_{ij0}+t\kappa_{ij1}\right)^2}dt \\
+            &=\int_0^1\sqrt{\lambda+\sum_{j=1}^{n-d}\left((1-t)^2\kappa_{ij0}^2+2t(1-t)\kappa_{ij0}\kappa_{ij1}+t^2\kappa_{ij1}^2\right)}dt \\
+            &=\int_0^1\sqrt{\lambda+(1-t)^2\mu_{i00}+2t(1-t)\mu_{i01}+t^2\mu_{i11}}dt \\
+            &=\int_0^1\sqrt{\lambda+\mu_{i00}+2\left(\mu_{i01}-\mu_{i00}\right)t+\left(\mu_{i00}+\mu_{i11}-2\mu_{i01}\right)t^2}dt
+        \end{align*}
+        \begin{enumerate}[label=\alph*)]
+            \item Say $\mu_{i00}+\mu_{i11}-2\mu_{i01}>0$.
+            \begin{align*}
+                \tilde{d}_i\left(\tv_0,\tv_1\right)&=\sqrt{\mu_{i00}+\mu_{i11}-2\mu_{i01}}\int_0^1\sqrt{t^2+\frac{2\left(\mu_{i01}-\mu_{i00}\right)}{\mu_{i00}+\mu_{i11}-2\mu_{i01}}t+\frac{\lambda+\mu_{i00}}{\mu_{i00}+\mu_{i11}-2\mu_{i01}}}dt \\
+                &=c_i\int_0^1\sqrt{t^2+2a_it+b_i}dt \\
+                &=c_i\int_{a_i}^{1+a_i}\sqrt{t^2+b_i-a_i}dt \\
+                &=c_i\left.\frac{1}{2}\left(t\sqrt{t^2+b_i-a_i}+\left(b_i-a_i\right)\sinh^{-1}\left(\frac{t}{\sqrt{b_i-a_i}}\right)\right)\right\rvert_{a_i}^{1+a_i} \\
+                &=\frac{1}{2}c_i\left(1+a_i\right)\sqrt{1+a_i+a_i^2+b_i}-\frac{1}{2}c_ia_i\sqrt{a_i^2-a_i+b_i} \\
+                &\hspace{1cm}+\frac{1}{2}c_i\left(b_i-a_i\right)\ln\left(\frac{1+a_i}{\sqrt{b_i-a_i}}+\sqrt{\frac{\left(1+a_i\right)^2}{b_i-a_i}+1}\right) \\
+                &\hspace{1cm}-\frac{1}{2}c_i\left(b_i-a_i\right)\ln\left(\frac{a_i}{\sqrt{b_i-a_i}}+\sqrt{\frac{a_i^2}{b_i-a_i}+1}\right)
+            \end{align*}
+            \item Say instead $\mu_{i00}+\mu_{i11}-2\mu_{i01}=0$. We assume that $\mu_{i01}-\mu_{i00}\neq0$; otherwise, $\lambda+\mu_{i00}=0$, and $\tilde{d}_i\left(\tv_0,\tv_1\right)=0$.
+            \begin{align*}
+                \tilde{d}_i\left(\tv_0,\tv_1\right)&=\int_0^1\sqrt{\lambda+\mu_{i00}+2\left(\mu_{i01}-\mu_{i00}\right)t}dt \\
+                % &=\left.\frac{1}{3\left(\mu_{i01}-\mu_{i00}\right)}\left(\lambda+\mu_{i00}+2\left(\mu_{i01}-\mu_{i00}\right)t\right)^{3/2}\right\rvert_0^1 \\
+                &=\frac{1}{3\left(\mu_{i01}-\mu_{i00}\right)}\left(\left(\lambda+2\mu_{i01}-\mu_{i00}\right)^{3/2}-\left(\lambda+\mu_{i00}\right)^{3/2}\right)
+            \end{align*}
+        \end{enumerate}
+    \end{proof}
+\end{claim}
 
 \bibliographystyle{siamplain}
 \bibliography{references}
