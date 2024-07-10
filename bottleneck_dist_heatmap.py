@@ -75,8 +75,8 @@ def get_diagrams(filenames, prefix="", maxdim=2, tol=1e-6,
 	# for computing persistent homology
 	np.random.seed(494)
 
-	#n_pts = 64*10
-	n_pts = 320
+	n_pts = 64*10
+	#n_pts = 320
 
 	n_pts_old, _ = X.shape
 	to_keep = np.random.choice(n_pts_old, size=n_pts, replace=False)
@@ -280,12 +280,12 @@ def make_bottleneck_heatmap(labels, to_keep, prefix=""):
 
 	plt.show()
 
-#get_diagrams_for_atlas(prefix="data/dim_red_outputs/")
-#get_diagrams_for_klein(prefix="data/dim_red_outputs/")
+get_diagrams_for_atlas(prefix="data/dim_red_outputs/")
+get_diagrams_for_klein(prefix="data/dim_red_outputs/")
 
 filenames = ["pca_2.npy", "pca_5.npy", "tsne_2.npy", "umap_2.npy", "umap_5.npy"]
-#get_diagrams(filenames, prefix="data/dim_red_outputs/")
-#make_bottleneck_dist_mat(filenames, prefix="data/dim_red_outputs/")
+get_diagrams(filenames, prefix="data/dim_red_outputs/")
+make_bottleneck_dist_mat(filenames, prefix="data/dim_red_outputs/")
 
 labels = ["Actual", "Atlas-2", "PCA-2", "PCA-5", "TSNE-2", "UMAP-2", "UMAP-5"]
 to_keep = [1, 1, 1, 1, 0, 1, 1]
