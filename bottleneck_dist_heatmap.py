@@ -283,10 +283,11 @@ def make_bottleneck_heatmap(labels, to_keep, prefix=""):
 get_diagrams_for_atlas(prefix="data/dim_red_outputs/")
 get_diagrams_for_klein(prefix="data/dim_red_outputs/")
 
-filenames = ["pca_2.npy", "pca_5.npy", "tsne_2.npy", "umap_2.npy", "umap_5.npy"]
+#filenames = ["pca_2.npy", "pca_5.npy", "tsne_2.npy", "umap_2.npy", "umap_5.npy"]
+filenames = ["pca_2.npy", "pca_5.npy", "umap_2.npy", "umap_5.npy"]
 get_diagrams(filenames, prefix="data/dim_red_outputs/")
 make_bottleneck_dist_mat(filenames, prefix="data/dim_red_outputs/")
 
-labels = ["Actual", "Atlas-2", "PCA-2", "PCA-5", "TSNE-2", "UMAP-2", "UMAP-5"]
-to_keep = [1, 1, 1, 1, 0, 1, 1]
+labels = ["Actual", "Atlas-2", "PCA-2", "PCA-5", "UMAP-2", "UMAP-5"]
+to_keep = [1, 1, 1, 0, 1, 1]
 make_bottleneck_heatmap(labels, to_keep, prefix="data/dim_red_outputs/")
