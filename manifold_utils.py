@@ -1,7 +1,7 @@
 from collections import OrderedDict
 
+import matplotlib.pyplot as plt
 import numpy as np
-import jax.numpy as jnp
 from pymanopt import Problem
 from pymanopt.function import jax as fjax
 import pymanopt.manifolds as mflds
@@ -216,6 +216,66 @@ def sample_from_d_ball(n_points, d):
 
     return np.einsum("ij,i->ij", ang_coors, radii)
 
+def plot_quad_shell_3D(x_0, L, M, H, rad, ax=None,
+                        n_rad=20, n_theta=20, rad_eps=1e-2):
+    """
+    Plot a local quadratic approximation in...3D!!!
+
+    Inputs:
+        x_0 (np.ndarray):   "center" of chart in ambient space,
+                            usually just the mean of the points
+                            used to learn the chart. Has shape
+                            (3,)
+        L (np.ndarray):     Stiefel matrix for mapping from tangential
+                            coordinates to ambient coordinates. Has
+                            shape (3, 2)
+        M (np.ndarray):     Stiefel matrix for mapping from normal
+                            coordinates to ambient coordinates. Has
+                            shape (3, 1) (NOT A VECTOR!!!)
+        H (np.ndarray):     Symmetric matrix of quadratic fit, of shape
+                            (2, 2)
+        rad (float):        Radius of the shell to draw.
+        ax (Matplotlb Axes, projection="3d", optional)
+        n_rad (int, optional): # radii at which to plot points, goes from
+                            rad_eps to rad in even spacing
+        n_theta (int, optional): # angles in tangetial coordinates at
+                            which to plot points, evenly spaced
+        rad_eps (float, optional): smallest radius at which to plot
+                            point in tangential coordinates
+    """
+    if isinstance(ax, type(None)):
+        fig = plt.figure(figsize=(8, 8))
+        ax = fig.add_subplot(projection="3d")
+    # Get points in tangential polar coordinates
+    radii = np.linspace(rad_eps, rad, num=n_rad)
+    thetas = np.linspace(0, 2*np.pi, num=n_theta,
+                    endpoint=False)
+    Radii, Thetas = np.meshgrid(radii, thetas)
+    cosT = np.cos(Thetas)
+    sinT = np.sin(Thetas)
+    # Get points in tangential Cartesian
+    # coordinates
+    Xi_1 = Radii * cosT
+    Xi_2 = Radii * sinT
+    # Get points in ambient coordinates
+    pts = []
+    n_rows, n_cols = Xi_1.shape
+    for row in range(n_rows):
+        for col in range(n_cols):
+            xi_1 = Xi_1[row, col]
+            xi_2 = Xi_2[row, col]
+            xi_vec = np.array([xi_1, xi_2])
+            # linear term
+            lin = L @ xi_vec
+            # quadratic term
+            quad = M.reshape(-1) * np.dot(xi_vec, H @ xi_vec)
+            pt = x_0 + lin + quad
+            pts.append(pt)
+    pts = np.vstack(pts)
+
+    # Plot the shell
+    ax.scatter(pts[:, 0], pts[:, 1], pts[:, 2], color="r")
+
 def solve_shrinking_quadratic(x, cp, Sigma_p):
     x_norm_sqr = np.inner(x, Sigma_p @ x)
     cp_norm_sqr = np.inner(cp, Sigma_p @ cp)
@@ -427,53 +487,3 @@ def rooted_tan_plane_conformity(L, L_prime, p, p_prime):
     conformity["membership"] = membership
     conformity["membership_prime"] = membership_prime
     return conformity
-
-class AtlasGraph:
-    def __init__(self, X: np.ndarray, nbhds: OrderedDict):
-        """
-        X : NumPy array of shape (n_pts, d_ambient) of data observations
-        nbhds: OrderedDict instance with keys 0, .., (n_nbhds-1) that
-                identifies to which chart each point belongs (a priori;
-                the AtlasGraph class may effectively assign the point
-                to a different chart). That is, the items of nbhds should
-                be integers in the range 1, ..., (n_pts-1)
-        """
-        self.X = X.copy()
-        self.n_pts, self.d_amb = self.X.shape
-        self.nbhds = nbhds
-
-    def identify_transition_boundaries(self, max_time=np.inf, max_iterations=np.inf,
-                                                max_cost_evaluations=np.inf):
-        """
-        For each neighborhood, find the ellipsoid in ambient coordinates
-        which best discriminates between points of the neighborhood and
-        points of other neighborhoods
-        """
-        ### Look at product manifold of symmetric, positive-definite
-        ### matrices of shape (d_amb, d_amb) and R^d_amb
-#        mfld = mflds.Product([mflds.SymmetricPositiveDefinite(self.d_amb),
-#                                mflds.Euclidean(self.d_amb)])
-        mfld = mflds.SymmetricPositiveDefinite(self.d_amb)
-        I_amb = np.eye(self.d_amb)
-        for chart_ind, pt_ind_list in self.nbhds.items():
-            # Keep track of points belonging to the chart of interest,
-            # versus those belonging to other charts
-            belongs_nbhd = np.zeros(self.n_pts, dtype=int)
-            for pt_ind in pt_ind_list:
-                belongs_nbhd[pt_ind] = 1
-            X_nbhd = self.X[belongs_nbhd, :]
-            # Find optimal discriminatory ellipsoid and centerpoint
-            ### Perform optimization
-            @fjax(mfld)
-            def cost(A):
-                # TODO: finish this
-                pass
-            problem = Problem(cost, A_0)
-            optimizer = SteepestDescent(max_time=max_time,
-                                        max_iterations=max_iterations,
-                                        max_cost_evaluations=max_cost_evaluations)
-            A = optimizer.run()
-
-
-class RATSNeighborhoods:
-
