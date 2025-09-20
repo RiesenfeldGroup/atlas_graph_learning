@@ -53,6 +53,9 @@ for j, clus in enumerate(clusters_uniq):
 ax_leg.legend(handles=legend_elements, loc="center")
 
 with open("hmp_colors.json", "w") as file:
+    json.dump(colors, file, indent=4)
+
+with open("hmp_cmaplist.json", "w") as file:
     json.dump(cmaplist, file, indent=4)
 
 plt.show()

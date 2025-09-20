@@ -311,7 +311,7 @@ class AtlasGeneral:
 		return self.ingest_ambient_point_given_ind(x, ind), ind
 
 def load_atlas(dirpath, d, D):
-	atlas_obj = atlas_general(d, D)
+	atlas_obj = AtlasGeneral(d, D)
 
 	n_charts = len(os.listdir(dirpath))
 	for j in range(n_charts):
