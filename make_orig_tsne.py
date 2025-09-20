@@ -22,6 +22,9 @@ clusters_uniq = np.unique(clusters)
 cluster_to_ind = dict((clus, j) for j, clus in enumerate(clusters_uniq))
 inds = [cluster_to_ind[val] for val in clusters]
 
+with open("hmp_clusters_uniq.json", "w") as file:
+    json.dump(clusters_uniq.tolist(), file, indent=4)
+
 cmap = plt.cm.tab10
 n_colors = cmap.N
 cmaplist = [cmap(j) for j in range(n_colors)]
