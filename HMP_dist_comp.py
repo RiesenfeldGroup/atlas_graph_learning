@@ -88,8 +88,10 @@ def draw_dist_violins(X, filename_pre,
         plt.close(fig)
 
 #mat_path = "HMP/Curvature.mat"
-mat_path = "HMP_50/Curvature.mat"
+#mat_path = "HMP_50/Curvature.mat"
+mat_path = "HMP_30/Curvature.mat"
 X = read_HMP_data(mat_path)
 
-filename_pre = "HMP_50"
+#filename_pre = "HMP_50"
+filename_pre = "HMP_30"
 draw_dist_violins(X, filename_pre)

@@ -20,7 +20,8 @@ def read_HMP_data(mat_path):
     return data
 
 def draw_knn_embeddings(X, filename_pre,
-                        ks=[5, 8, 10]):
+#                        ks=[5, 8, 10]):
+                        ks=[30, 50]):
     dist_mat = euclidean_distances(X, X)
     n_pts = X.shape[0]
 
@@ -64,8 +65,10 @@ def draw_knn_embeddings(X, filename_pre,
         print("\n\n")
 
 #mat_path = "HMP/Curvature.mat"
-mat_path = "HMP_50/Curvature.mat"
+#mat_path = "HMP_50/Curvature.mat"
+mat_path = "HMP_gentle/Curvature.mat"
 X = read_HMP_data(mat_path)
 
 #draw_knn_embeddings(X, "hmp_12")
-draw_knn_embeddings(X, "hmp_50")
+#draw_knn_embeddings(X, "hmp_50")
+draw_knn_embeddings(X, "hmp_gentle")

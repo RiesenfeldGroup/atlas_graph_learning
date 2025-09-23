@@ -58,4 +58,6 @@ with open("hmp_colors.json", "w") as file:
 with open("hmp_cmaplist.json", "w") as file:
     json.dump(cmaplist, file, indent=4)
 
-plt.show()
+fig.savefig("orig_tsne_recolored.png", dpi=300)
+plt.close(fig)
+#plt.show()

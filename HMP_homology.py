@@ -56,7 +56,8 @@ def draw_dendrogram(X, filename):
     plt.close(fig)
 
 def draw_knn_graphs_fdl(X, filename,
-                        ks=[5, 8, 10]):
+#                        ks=[5, 8, 10]):
+                        ks=[30, 50]):
     dist_mat = euclidean_distances(X, X)
     n_pts = X.shape[0]
 
@@ -87,7 +88,8 @@ def draw_knn_graphs_fdl(X, filename,
     plt.close(fig)
 
 def draw_vr_ph_knn(X, filename,
-                        ks=[5, 8, 10]):
+#                        ks=[5, 8, 10]):
+                        ks=[30, 50]):
     dist_mat = euclidean_distances(X, X)
     n_pts = X.shape[0]
 
@@ -131,7 +133,8 @@ def draw_vr_ph_knn(X, filename,
     plt.close(fig)
 
 def draw_vr_ph_knn_h2(X, filename,
-                        ks=[5, 8, 10],
+#                        ks=[5, 8, 10],
+                        ks=[30, 50],
                         subsample_size=640,
                         seed=493):
     dist_mat = euclidean_distances(X, X)
@@ -182,32 +185,51 @@ def draw_vr_ph_knn_h2(X, filename,
     plt.close(fig)
 
 #mat_path = "HMP/Curvature.mat"
-mat_path = "HMP_50/Curvature.mat"
+#mat_path = "HMP_50/Curvature.mat"
+#mat_path = "HMP_30/Curvature.mat"
+mat_path = "HMP_gentle/Curvature.mat"
 X = read_HMP_data(mat_path)
 
 #figtitle_euc = "HMP, 12 PCs, Euclidean"
 #filename_h1_euc = "hmp_12_euc_h1.png"
-figtitle_euc = "HMP, 50 PCs, Euclidean"
-filename_h1_euc = "hmp_50_euc_h1.png"
+#figtitle_euc = "HMP, 50 PCs, Euclidean"
+#filename_h1_euc = "hmp_50_euc_h1.png"
+#figtitle_euc = "HMP, 30 PCs, Euclidean"
+#filename_h1_euc = "hmp_30_euc_h1.png"
+figtitle_euc = "HMP, lenient, Euclidean"
+filename_h1_euc = "hmp_gentle_euc_h1.png"
 draw_vr_ph(X, figtitle_euc, filename_h1_euc)
 
 #filename_h2_euc = "hmp_12_euc_h2.png"
-filename_h2_euc = "hmp_50_euc_h2.png"
+#filename_h2_euc = "hmp_50_euc_h2.png"
+#filename_h2_euc = "hmp_30_euc_h2.png"
+filename_h2_euc = "hmp_gentle_euc_h2.png"
 draw_vr_ph(X, figtitle_euc, filename_h2_euc,
                 maxdim=2)
 
 #filename_dendro = "hmp_12_dendro.png"
-filename_dendro = "hmp_50_dendro.png"
+#filename_dendro = "hmp_50_dendro.png"
+#filename_dendro = "hmp_30_dendro.png"
+filename_dendro = "hmp_gentle_dendro.png"
 draw_dendrogram(X, filename_dendro)
 
 #filename_knn = "hmp_12_knn.png"
-filename_knn = "hmp_50_knn.png"
+#filename_knn = "hmp_50_knn.png"
+#filename_knn = "hmp_30_knn.png"
+#filename_knn = "hmp_30_knn_large.png"
+filename_knn = "hmp_gentle_knn_large.png"
 draw_knn_graphs_fdl(X, filename_knn)
 
 #filename_h1_knn = "hmp_12_knn_h1.png"
-filename_h1_knn = "hmp_50_knn_h1.png"
+#filename_h1_knn = "hmp_50_knn_h1.png"
+#filename_h1_knn = "hmp_30_knn_h1.png"
+#filename_h1_knn = "hmp_30_knn_large_h1.png"
+filename_h1_knn = "hmp_gentle_knn_large_h1.png"
 draw_vr_ph_knn(X, filename_h1_knn)
 
 #filename_h2_knn = "hmp_12_knn_h2.png"
-filename_h2_knn = "hmp_50_knn_h2.png"
+#filename_h2_knn = "hmp_50_knn_h2.png"
+#filename_h2_knn = "hmp_30_knn_h2.png"
+#filename_h2_knn = "hmp_30_knn_large_h2.png"
+filename_h2_knn = "hmp_gentle_knn_large_h2.png"
 draw_vr_ph_knn_h2(X, filename_h2_knn)
