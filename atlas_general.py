@@ -246,7 +246,7 @@ class AtlasGeneral:
 		n_brute = X.shape[0]
 		G = nx.Graph()
 		for j in tqdm(range(n_brute)):
-			X_j = X[j, :].reshape(1, 9)
+			X_j = X[j, :].reshape(1, self.D)
 			G.add_node(j)
 			dist_vec = euclidean_distances(X_j, X)[0, :]
 			for k in range(j+1, n_brute):
@@ -280,7 +280,7 @@ class AtlasGeneral:
 		"""Find the closest point to x in self.X_brute. This method
 		should only be called after calling the method
 		construct_dense_graph """
-		X = x.reshape(1, 9)
+		X = x.reshape(1, self.D)
 		dists = euclidean_distances(X, self.X_brute)[0, :]
 		return np.argmin(dists)
 
