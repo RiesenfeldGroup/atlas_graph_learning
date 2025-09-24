@@ -9,7 +9,8 @@ import networkx as nx
 from sklearn.metrics.pairwise import euclidean_distances
 from tqdm import tqdm
 
-from manifold_utils import LazyNeretinConvolution, quad_fit_full, \
+from manifold_utils import LazyNeretinConvolution, h_mat_to_trilinear, \
+				quad_fit_full, \
 				get_quadratic_terms, \
 				get_quadratic_and_const_terms, \
 				NeretinSmallError, \
@@ -77,6 +78,9 @@ class AtlasGeneral:
 		# Store maps for transition boundaries
 		self.boundary_fun_dict = OrderedDict()
 
+		# Save trilinear forms from h_mat for convenience
+		self.K_dict = {}
+
 	def chart_to_fun(self, X, x_0, L, M, h_mat):
 		"""
 		X should be of shape (P, D), where D is the
@@ -106,6 +110,11 @@ class AtlasGeneral:
 		# Sometimes, origin of learned chart falls slightly
 		# out of boundary
 		self.boundary_fun_dict[self.n_charts] = boundary_fun
+
+		# Save trilinear form for convenience
+		K = h_mat_to_trilinear(h_mat)
+		self.K_dict[self.n_charts] = K
+
 		self.n_charts += 1
 
 	def save_atlas(self, dirpath):
@@ -303,12 +312,55 @@ class AtlasGeneral:
 		path = path_pre.copy()
 		return dist_0, dist_1, path, path_len
 
-
 	def ingest_ambient_point(self, x):
 		# Identify best chart
 		ind = self.identify_chart(x)
 		# Ingest point
 		return self.ingest_ambient_point_given_ind(x, ind), ind
+
+	def xi_chart_to_L_meta(self, xi, chart):
+		"""Compute tangent plane in ambient space at a
+		point of the atlas-graph with respect to the local
+		quadratic approximation. See project writeup."""
+		# Compute gradient of normal components
+		normal_grads = []
+		_, L, M, _, _, _, _ = self.chart_dict[chart]
+		K = self.K_dict[chart]
+		for j in range(self.D - self.d):
+			K_mat = K[:, :, j]
+			normal_grads.append(K_mat @ xi)
+		normal_mat_pre = np.vstack(normal_grads)
+		normal_mat = 2*M @ normal_mat_pre
+		return normal_mat + L
+
+	def xi_xi_prime_chart_to_meta_tan_plane(self, xi, xi_prime,
+						chart):
+		"""Takes point in coordinate chart of atlas-graph, together
+		with tangent vector at that point, and returns the
+		representation of the tangent vector in ambient space with
+		respect to the local quadratic approximation."""
+		mat = self.xi_chart_to_L_meta(xi, chart)
+		return mat @ xi_prime
+
+	def ambient_vec_to_xi_prime(self, xi, chart, v):
+		mat = self.xi_chart_to_L_meta(xi, chart)
+		return mat.T @ v
+
+	def forward_euler_iter(self, xi, chart, xi_prime,
+				stepsize=1.0):
+		xi += stepsize * xi_prime
+		boundary_fun = self.boundary_fun_dict[chart]
+		f = boundary_fun(xi)
+		if f >= 0:
+			xi, chart = self.transition_map(xi, chart)
+
+		return xi, chart
+
+	def transition_map(self, xi, chart):
+		x = self.xi_chart_to_ambient(xi, chart)
+		xi, chart = self.ingest_ambient_point(x)
+
+		return xi, chart
 
 def load_atlas(dirpath, d, D):
 	atlas_obj = AtlasGeneral(d, D)
