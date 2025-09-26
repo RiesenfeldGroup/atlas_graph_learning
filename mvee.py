@@ -38,7 +38,6 @@ def mvee(X):
     ##### Ellipsoid constraints: ||P @ X[j] - c||_2 <= 1
     for j in range(n):
         constraints.append(cp.norm(P @ X[j] - c, 2) <= 1)
-#        constraints.append(cp.quad_form(X[j]- c, P) <= 1)
     ##### PD constraint
     constraints.append(P >> 0)
     ##### Z lower-triangular
@@ -48,14 +47,11 @@ def mvee(X):
 
     # Create and solve problem
     problem = cp.Problem(objective, constraints)
-    problem.solve()
+    problem.solve(solver="SCS")
 
     # Return solution
-#    Pinv = np.linalg.inv(P.value)
-#    A = Pinv.T @ Pinv
     A = P.value.T @ P.value
     b = -2 * P.value.T @ c.value
-#    b = -2 * P.value @ c.value
     c = np.dot(c.value, c.value) - 1
 
     return A, b, c
