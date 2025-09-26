@@ -143,7 +143,12 @@ def quad_fit_full(points, d, L=None, M=None):
 		## Tangent plane
 		L = pca.components_[:d, :].T
 		## Normal plane
-		M = pca.components_[d:, :].T
+		if pca.components_.shape[0] == n:
+			M = pca.components_[d:, :].T
+		else:
+			proj_mat = np.eye(n) - L @ L.T
+			M_pre = proj_mat @ np.random.randn(n, n-d)
+			M, _ = np.linalg.qr(M_pre)
 
 	# Project points onto tangent and normal planes
 	X_par = X @ L
