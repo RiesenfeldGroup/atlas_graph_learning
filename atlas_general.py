@@ -61,7 +61,7 @@ class MemoryFIFOEnumeration:
 			self.dequeue()
 
 class AtlasGeneral:
-	def __init__(self, d, D):
+	def __init__(self, d, D, identify_chart_from_brute=False):
 		# basic assertions
 		assert isinstance(d, int)
 
@@ -80,6 +80,8 @@ class AtlasGeneral:
 
 		# Save trilinear forms from h_mat for convenience
 		self.K_dict = {}
+
+		self.identify_chart_from_brute = identify_chart_from_brute
 
 	def chart_to_fun(self, X, x_0, L, M, h_mat):
 		"""
@@ -230,41 +232,51 @@ class AtlasGeneral:
 
 		return np.argmin(losses)
 
+	def identify_chart_from_nearest_brute_point(self, x):
+		# TODO; add documentation
+		"""
+		Must first run construct_dense_graph
+		"""
+		return self.charts_brute[self.find_closest_brute_point(x)]
+
 	def ingest_ambient_point_given_ind(self, x, ind):
 		x_0, L_p, _, _, _, _, _ = self.chart_dict[ind]
 		x_trans = x_0 - x
 		xi = L_p.T @ x_trans
 		return xi
 
-	def construct_dense_graph(self, delta=0.1, eps=1.0):
+	def construct_dense_graph(self, delta=0.1, eps=1.0, add_edges=True):
 		"""Construct a fine mesh of the manifold by sampling from each
 		coordinate chart. Edge weights determined by ambient distance.
 		This graph is used to compute graph shortest-paths between points,
 		which are used as a proxy for geodesic paths and path-lengths."""
 		# Get points for graph vertices
 		X_pre = []
+		self.charts_brute = []
 		for chart in tqdm(range(self.n_charts)):
 			x_0, L, M, h_mat, A, b, c = self.chart_dict[chart]
 			boundary_fun = self.boundary_fun_dict[chart]
 			X_smol = self.sample_uniformly_from_chart_by_ind(chart,
 						eps=delta)
 			X_pre.append(X_smol)
+			self.charts_brute += X_smol.shape[0] * [chart]
 		X = np.vstack(X_pre)
 
 		# Generate graph
-		n_brute = X.shape[0]
-		G = nx.Graph()
-		for j in tqdm(range(n_brute)):
-			X_j = X[j, :].reshape(1, self.D)
-			G.add_node(j)
-			dist_vec = euclidean_distances(X_j, X)[0, :]
-			for k in range(j+1, n_brute):
-				dist = dist_vec[k]
-				if dist <= eps:
-					G.add_edge(j, k, weight=dist)
+		if add_edges:
+			n_brute = X.shape[0]
+			G = nx.Graph()
+			for j in tqdm(range(n_brute)):
+				X_j = X[j, :].reshape(1, self.D)
+				G.add_node(j)
+				dist_vec = euclidean_distances(X_j, X)[0, :]
+				for k in range(j+1, n_brute):
+					dist = dist_vec[k]
+					if dist <= eps:
+						G.add_edge(j, k, weight=dist)
+			self.G_brute = G
 
 		self.X_brute = X
-		self.G_brute = G
 		# Cache shortest paths between points in self.X_brute
 		self.shortest_path_cache = {}
 
@@ -314,7 +326,10 @@ class AtlasGeneral:
 
 	def ingest_ambient_point(self, x):
 		# Identify best chart
-		ind = self.identify_chart(x)
+		if self.identify_chart_from_brute:
+			ind = self.identify_chart_from_nearest_brute_point(x)
+		else:
+			ind = self.identify_chart(x)
 		# Ingest point
 		return self.ingest_ambient_point_given_ind(x, ind), ind
 
@@ -343,8 +358,11 @@ class AtlasGeneral:
 		return mat @ xi_prime
 
 	def ambient_vec_to_xi_prime(self, xi, chart, v):
-		mat = self.xi_chart_to_L_meta(xi, chart)
-		return mat.T @ v
+		# TODO: properly comment
+#		mat = self.xi_chart_to_L_meta(xi, chart)
+#		return mat.T @ v
+		_, L, _, _, _, _, _ = self.chart_dict[chart]
+		return L.T @ v
 
 	def forward_euler_iter(self, xi, chart, xi_prime,
 				stepsize=1.0):
@@ -362,8 +380,9 @@ class AtlasGeneral:
 
 		return xi, chart
 
-def load_atlas(dirpath, d, D):
-	atlas_obj = AtlasGeneral(d, D)
+def load_atlas(dirpath, d, D, identify_chart_from_brute=False):
+	atlas_obj = AtlasGeneral(d, D,
+				identify_chart_from_brute=identify_chart_from_brute)
 
 	n_charts = len(os.listdir(dirpath))
 	for j in range(n_charts):
