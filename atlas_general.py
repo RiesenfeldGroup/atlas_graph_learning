@@ -61,7 +61,8 @@ class MemoryFIFOEnumeration:
 			self.dequeue()
 
 class AtlasGeneral:
-	def __init__(self, d, D, identify_chart_from_brute=False):
+	def __init__(self, d, D, identify_chart_from_brute=False,
+			linear_to_ambient=False):
 		# basic assertions
 		assert isinstance(d, int)
 
@@ -82,6 +83,7 @@ class AtlasGeneral:
 		self.K_dict = {}
 
 		self.identify_chart_from_brute = identify_chart_from_brute
+		self.linear_to_ambient = linear_to_ambient
 
 	def chart_to_fun(self, X, x_0, L, M, h_mat):
 		"""
@@ -157,7 +159,10 @@ class AtlasGeneral:
 		xi_quad = get_quadratic_and_const_terms(xi)
 		quad_term = M @ h_mat.T @ xi_quad
 		lin_term = L @ xi
-		return quad_term + lin_term + x_0
+		if self.linear_to_ambient:
+			return x_0 + lin_term
+		else:
+			return quad_term + lin_term + x_0
 
 	def xi_ind_to_ambient(self, xi, ind):
 		# Get chart from ind
@@ -167,6 +172,8 @@ class AtlasGeneral:
 	def construct_boundary_fun(self, x_0, L, M, h_mat, A, b, c):
 		h_vec = h_mat[0, :]
 		H = h_mat[1:, :].T
+		if self.linear_to_ambient:
+			H = np.zeros(H.shape)
 
 		a = c + np.dot(x_0, A @ x_0) + np.dot(b, x_0)
 		a_1 = 2 * L.T @ A.T @ x_0 + L.T @ b
@@ -380,9 +387,11 @@ class AtlasGeneral:
 
 		return xi, chart
 
-def load_atlas(dirpath, d, D, identify_chart_from_brute=False):
+def load_atlas(dirpath, d, D, identify_chart_from_brute=False,
+			linear_to_ambient=False):
 	atlas_obj = AtlasGeneral(d, D,
-				identify_chart_from_brute=identify_chart_from_brute)
+				identify_chart_from_brute=identify_chart_from_brute,
+				linear_to_ambient=linear_to_ambient)
 
 	n_charts = len(os.listdir(dirpath))
 	for j in range(n_charts):
