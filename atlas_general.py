@@ -4,6 +4,7 @@ import pickle
 import itertools as it
 import json
 
+from numba import float32, float64, jit
 import numpy as np
 import networkx as nx
 from sklearn.metrics.pairwise import euclidean_distances
@@ -11,12 +12,26 @@ from tqdm import tqdm
 
 from manifold_utils import LazyNeretinConvolution, h_mat_to_trilinear, \
 				quad_fit_full, \
-				get_quadratic_terms, \
 				get_quadratic_and_const_terms, \
 				NeretinSmallError, \
 				sample_from_ellipsoid_individual
 
 NoneType = type(None)
+
+@jit([float64[:](float64[:]), float64[:](float32[:])], nopython=True,
+		cache=True)
+def get_quadratic_terms(x):
+	x = x.astype(np.float64)
+	d = len(x)
+	n_terms = d * (d + 1) // 2
+	# np.empty creates contiguous arrays by default
+	result = np.empty(n_terms, dtype=x.dtype)
+	idx = 0
+	for j in range(d):
+		for k in range(j, d):
+			result[idx] = x[j] * x[k]
+			idx += 1
+	return result
 
 class MemoryFIFOEnumeration:
 	def __init__(self, start, eps, boundary_fun):
@@ -182,14 +197,25 @@ class AtlasGeneral:
 		A_3 = 2 * L.T @ A @ M @ H
 		A_4 = H.T @ M.T @ A @ M @ H
 
+		a_1 = np.ascontiguousarray(a_1)
+		a_2 = np.ascontiguousarray(a_2)
+		A_2 = np.ascontiguousarray(A_2)
+		A_3 = np.ascontiguousarray(A_3)
+		A_4 = np.ascontiguousarray(A_4)
+
+		@jit([float64(float64[:]), float64(float32[:])], nopython=True,
+				cache=True)
 		def boundary_fun(tau):
+			tau = tau.astype(np.float64)
 			tau_quad = get_quadratic_terms(tau)
+			tau_quad = np.ascontiguousarray(tau_quad)
 
 			quart = np.dot(tau_quad, np.dot(A_4, tau_quad))
 			cubic = np.dot(tau, A_3 @ tau_quad)
 			quad = np.dot(tau, A_2 @ tau)
 			quad_long = np.dot(a_2, tau_quad)
 			lin = np.dot(a_1, tau)
+
 			return quart + cubic + quad + quad_long + lin + a
 		return boundary_fun
 

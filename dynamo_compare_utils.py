@@ -19,6 +19,63 @@ def min_distances_from_pt_clouds(X, Ys_list):
         min_dists.append(np.min(dist_mat, axis=1))
     return min_dists
 
+def min_dist_aggregate_graphic(X, Ys_list_1, Ys_list_2,
+                        ax=None):
+    Ys_lists = [Ys_list_1, Ys_list_2]
+    min_dists_list = []
+    for Ys_list in Ys_lists:
+        Y_agg = []
+        for j in range(Ys_list.shape[0]):
+            Y_agg.append(Ys_list[j, :, :])
+        Y_agg = np.vstack(Y_agg)
+        dist_mat = euclidean_distances(X, Y_agg)
+        min_dists = np.min(dist_mat, axis=1)
+        min_dists_list.append(min_dists)
+
+    if ax is None:
+        fig = plt.figure(figsize=(10, 5))
+        ax = fig.add_subplot()
+
+    colors = ["r", "b"]
+    for min_dists, color in zip(min_dists_list, colors):
+        ax.hist(min_dists, color=color, alpha=0.5,
+                bins=100)
+
+#def min_dist_aggregate_graphic(X, Ys_list_1, Ys_list_2,
+#                        ax, ax_a, ax_b):
+#    Ys_lists = [Ys_list_1, Ys_list_2]
+#    min_dists_list = []
+#    for Ys_list in Ys_lists:
+#        Y_agg = []
+#        for j in range(Ys_list.shape[0]):
+#            Y_agg.append(Ys_list[j, 30:, :])
+#        Y_agg = np.vstack(Y_agg)
+#        dist_mat = euclidean_distances(X, Y_agg)
+#        min_dists = np.min(dist_mat, axis=1)
+#        min_dists_list.append(min_dists)
+#
+#    min_dists_1, min_dists_2 = min_dists_list
+#    violin_parts_1 = ax.violinplot(min_dists_1,
+#                    showmeans=True)
+#    violin_parts_2 = ax.violinplot(min_dists_2,
+#                    showmeans=True)
+#
+#    violin_parts_list = [violin_parts_1, violin_parts_2]
+#    colors_edge = ["r", "b"]
+#    errbar_lines = ["cmeans", "cmaxes", "cmins", "cbars"]
+#    for violin_parts, ce in zip(violin_parts_list,
+#                                    colors_edge):
+#        for pc in violin_parts["bodies"]:
+#            pc.set_facecolor(ce)
+#            pc.set_alpha(0.5)
+#            pc.set_edgecolor(ce)
+#        for errbar_line in errbar_lines:
+#            violin_parts[errbar_line].set_edgecolor(ce)
+#
+#    ax_a.hist(min_dists_1, bins=100)
+#
+#    ax_b.hist(min_dists_2, bins=100)
+
 def mean_distances_from_pt_clouds_rev(X, Ys_list):
     mean_dists = []
 #    for Y in tqdm(Ys_list):
