@@ -48,7 +48,7 @@ k9_fun = sp.lambdify([t, p], k9)
 # Cmaps
 cmap_gray = plt.get_cmap("gray")
 
-def draw_klein_bottle(ax, show_mesh=False):
+def draw_klein_bottle(ax, show_mesh=False, alpha=0.3):
 	if show_mesh:
 		edgecolor = "k"
 	else:
@@ -77,8 +77,8 @@ def draw_klein_bottle(ax, show_mesh=False):
 	Y_2 = b*sinU_2
 	Z_2 = r_2*sinV_2
 
-	ax.plot_surface(X_1, Y_1, Z_1, alpha=0.3, color="grey", edgecolor=edgecolor)
-	ax.plot_surface(X_2, Y_2, Z_2, alpha=0.3, color="grey", edgecolor=edgecolor)
+	ax.plot_surface(X_1, Y_1, Z_1, alpha=alpha, color="grey", edgecolor=edgecolor)
+	ax.plot_surface(X_2, Y_2, Z_2, alpha=alpha, color="grey", edgecolor=edgecolor)
 
 def draw_image_patch(patch, ax):
 	# Draw patch
