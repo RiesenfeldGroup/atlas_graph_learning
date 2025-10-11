@@ -3,12 +3,13 @@ import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from pstats import Stats
 
-plt.rcParams.update({"text.usetex": True})
+#plt.rcParams.update({"text.usetex": True})
 
 data_dir = "data/grass_data"
 fig_dir = "graphics/grass_tables"
 
-ps = [2, 3, 5, 7]
+#ps = [2, 3, 5, 7]
+ps = [2, 3]
 n_ps = len(ps)
 
 def draw_table_low(p):
@@ -146,13 +147,15 @@ def draw_time_curves(p):
 	str_p = str(p)
 
 	nk_pairs_1000 = [(1000, 100), (1000, 200), (1000, 300), (1000, 400), (1000, 500)]
-	nk_pairs_2000 = [(2000, 200), (2000, 400), (2000, 600), (2000, 800), (2000, 1000)]
-	nk_pairz = [nk_pairs_1000, nk_pairs_2000]
+#	nk_pairs_2000 = [(2000, 200), (2000, 400), (2000, 600), (2000, 800), (2000, 1000)]
+#	nk_pairz = [nk_pairs_1000, nk_pairs_2000]
+	nk_pairz = [nk_pairs_1000]
 	n_pairs = len(nk_pairs_1000)
 
 	k_vals_1000 = [100, 200, 300, 400, 500]
-	k_vals_2000 = [200, 400, 600, 800, 1000]
-	k_valz = [k_vals_1000, k_vals_2000]
+#	k_vals_2000 = [200, 400, 600, 800, 1000]
+#	k_valz = [k_vals_1000, k_vals_2000]
+	k_valz = [k_vals_1000]
 
 	#pairs_str = [str(pair) for pair in nk_pairs]
 	impps = ["quasi", "manopt_tru_ret", "opca"]
@@ -161,8 +164,9 @@ def draw_time_curves(p):
 
 	cols = ["r", "grey", "purple"]
 	fig_1000 = plt.figure(figsize=(14, 10))
-	fig_2000 = plt.figure(figsize=(14, 10))
-	figs = [fig_1000, fig_2000]
+#	fig_2000 = plt.figure(figsize=(14, 10))
+#	figs = [fig_1000, fig_2000]
+	figs = [fig_1000]
 
 	for fig, nk_pairs, k_vals in zip(figs, nk_pairz, k_valz):
 		time_val_dict = {}
@@ -194,17 +198,17 @@ def draw_time_curves(p):
 		#ax.legend(impps_cap, fontsize=24)
 
 	ax_1000 = fig_1000.axes[0]
-	ax_2000 = fig_2000.axes[0]
+#	ax_2000 = fig_2000.axes[0]
 	ax_1000.set_title(r"$n=1000$, $p="+str_p+"$", fontsize=32)
 	#ax_2000.set_title(r"$n=2000$, $p="+str_p+"$", fontsize=32)
-	ax_2000.set_title(r"$n=2000$", fontsize=32)
+#	ax_2000.set_title(r"$n=2000$", fontsize=32)
 	fig_1000.savefig(fig_dir+"/curves_1000_"+str_p+".jpg")
-	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".jpg")
+#	fig_2000.savefig(fig_dir+"/curves_2000_"+str_p+".jpg")
 	plt.close(fig_1000)
-	plt.close(fig_2000)
+#	plt.close(fig_2000)
 
 for p in ps:
-	draw_table_low(p)
-	draw_table_high(p)
+#	draw_table_low(p)
+#	draw_table_high(p)
 	draw_time_curves(p)
-	draw_bars_low(p)
+#	draw_bars_low(p)

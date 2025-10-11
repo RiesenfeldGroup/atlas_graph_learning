@@ -88,7 +88,15 @@ def get_diagrams(filenames, prefix="", maxdim=2, tol=1e-6,
 	for filename in filenames:
 		print(filename)
 		Y = np.load(prefix+filename)
-		Y_trim = Y[to_keep, :]
+		try:
+			Y_trim = Y[to_keep, :]
+		except IndexError:
+			np.random.seed(494)
+			n_pts_old_temp, _ = Y.shape
+			to_keep_temp = np.random.choice(n_pts_old_temp,
+						size=n_pts,
+						replace=False)
+			Y_trim = Y[to_keep_temp, :]
 		print(X.shape)
 		print(X_trim.shape)
 		print(Y.shape)
@@ -108,8 +116,16 @@ def get_diagrams(filenames, prefix="", maxdim=2, tol=1e-6,
 		print(filename)
 		filename_pre = filename.split(".")[0]+"_dgm"
 		Y = np.load(prefix+filename)
+		try:
+			Y_trim = Y[to_keep, :]
+		except IndexError:
+			np.random.seed(494)
+			n_pts_old_temp, _ = Y.shape
+			to_keep_temp = np.random.choice(n_pts_old_temp,
+						size=n_pts,
+						replace=False)
+			Y_trim = Y[to_keep_temp, :]
 		#Y_trim = np.exp(alpha) * Y[to_keep, :]
-		Y_trim = Y[to_keep, :]
 		del Y
 		rips_dict = ripser(Y_trim, maxdim=maxdim)
 		dgms = rips_dict["dgms"]
@@ -254,7 +270,8 @@ def make_bottleneck_heatmap(labels, to_keep, prefix=""):
 	cbar = fig.colorbar(handle, ax=ax)
 	cbar.set_label("Aggregate Bottleneck Distance", fontsize=16, labelpad=7)
 
-	labels_kept = [labels[j] for j, kept in enumerate(to_keep) if kept]
+#	labels_kept = [labels[j] for j, kept in enumerate(to_keep) if kept]
+	labels_kept = labels
 	labels_dummy = [""] + labels_kept
 
 	temp = ax.get_yticks()
@@ -276,18 +293,23 @@ def make_bottleneck_heatmap(labels, to_keep, prefix=""):
 	#			rotation_mode="anchor", fontsize=12)
 	ax.set_xticklabels(labels_kept, rotation=315, ha="right",
 				rotation_mode="anchor", fontsize=12)
-	fig.savefig(prefix+"bottleneck_heatmap.jpg")
+	fig.savefig(prefix+"bottleneck_heatmap.jpg", dpi=300)
 
-	plt.show()
+#	plt.show()
 
 get_diagrams_for_atlas(prefix="data/dim_red_outputs/")
 get_diagrams_for_klein(prefix="data/dim_red_outputs/")
 
 #filenames = ["pca_2.npy", "pca_5.npy", "tsne_2.npy", "umap_2.npy", "umap_5.npy"]
-filenames = ["pca_2.npy", "pca_5.npy", "umap_2.npy", "umap_5.npy"]
+#filenames = ["pca_2.npy", "pca_5.npy", "umap_2.npy", "umap_5.npy"]
+#filenames = ["isomap_2.npy", "isomap_5.npy", "lle_2.npy", "lle_5.npy",
+#		"pca_2.npy", "pca_5.npy", "umap_2.npy", "umap_5.npy"]
+filenames = ["isomap_2.npy", "lle_2.npy",
+		"pca_2.npy", "umap_2.npy"]
 get_diagrams(filenames, prefix="data/dim_red_outputs/")
 make_bottleneck_dist_mat(filenames, prefix="data/dim_red_outputs/")
 
-labels = ["Actual", "Atlas-2", "PCA-2", "PCA-5", "UMAP-2", "UMAP-5"]
-to_keep = [1, 1, 1, 0, 1, 1]
+labels = ["Actual", "Atlas", "Isomap", "LLE",
+		"PCA", "UMAP"]
+to_keep = [1, 1, 1, 1, 1, 1]
 make_bottleneck_heatmap(labels, to_keep, prefix="data/dim_red_outputs/")

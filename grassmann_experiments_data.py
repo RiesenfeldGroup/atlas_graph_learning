@@ -6,10 +6,10 @@ from tqdm import tqdm
 from atlas_grassmann import *
 
 # Delete pre-existing files
-data_dirs = ["grassmann_data_new", "grassmann_data_newer", "grassmann_data_pairwise"]
-for data_dir in data_dirs:
-    for filename in os.listdir(data_dir):
-        os.remove(data_dir + "/" + filename)
+#data_dirs = ["grassmann_data_new", "grassmann_data_newer", "grassmann_data_pairwise"]
+#for data_dir in data_dirs:
+#    for filename in os.listdir(data_dir):
+#        os.remove(data_dir + "/" + filename)
 
 #ps = [1, 5, 10, 30, 70, 100]
 #ps = [5, 10, 30]
@@ -381,20 +381,20 @@ def generate_data_pairwise(n, k, ps, n_iters=1000,
                     np.save(prefix_extra+"pairwise_"+str(jj)+"-"+str(kk), pairwise_dists[(jj, kk)])
 
 # Experiments involving geodesic power scaling
-generate_data_new(10, 2, ps)
-generate_data_new(30, 5, ps)
-generate_data_new(100, 5, ps)
-generate_data_new(100, 10, ps)
-generate_data_new(300, 5, ps)
-generate_data_new(300, 10, ps)
+#generate_data_new(10, 2, ps)
+#generate_data_new(30, 5, ps)
+#generate_data_new(100, 5, ps)
+#generate_data_new(100, 10, ps)
+#generate_data_new(300, 5, ps)
+#generate_data_new(300, 10, ps)
 generate_data_new(1000, 5, ps)
 generate_data_new(1000, 10, ps)
-generate_data_newer(10, 2, ps)
-generate_data_newer(30, 5, ps)
-generate_data_newer(100, 5, ps)
-generate_data_newer(100, 10, ps)
-generate_data_newer(300, 5, ps)
-generate_data_newer(300, 10, ps)
+#generate_data_newer(10, 2, ps)
+#generate_data_newer(30, 5, ps)
+#generate_data_newer(100, 5, ps)
+#generate_data_newer(100, 10, ps)
+#generate_data_newer(300, 5, ps)
+#generate_data_newer(300, 10, ps)
 generate_data_newer(1000, 5, ps)
 generate_data_newer(1000, 10, ps)
 
