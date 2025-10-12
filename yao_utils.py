@@ -211,92 +211,81 @@ class klein_atlas:
             for j_phi, _ in enumerate(self.phis):
                 self.list_of_charts.append((j_theta, j_phi))
 
-        # Set up attributes respective of data
+        # Saving attributes related to positive (convex)
+	# and concave (black) patches
         print("Setting up attributes respective of data.")
         self.X_pos = X_pos
         self.X_neg = X_neg
         self.N_pos = X_pos.shape[0]
         self.N_neg = X_neg.shape[0]
+	### Conjoin positive and negative points
         self.X = np.vstack([self.X_pos, self.X_neg])
         self.N = self.X.shape[0]
+	### Save the best chart assignment for each point
+	### in the convex and concave patches
         self.chart_assignments_pos = self.assign_charts(self.X_pos)
         self.chart_assignments_neg = self.assign_charts(self.X_neg)
 
-        ### Dicts of coordinate chart representations
+        ### Cache coordinate chart representations of convex and
+	### concave points in all charts
         self.Xi_pos_dict = {}
         self.Xi_neg_dict = {}
-        for j_theta, theta in enumerate(self.thetas):
+        for j_theta, theta in enumerate(self.thetas):	# Iterate over all charts
             for j_phi, phi in enumerate(self.phis):
-                key = (j_theta, j_phi)
-                center = self.center_dict[key]
-                L = self.L_dict[key]
-                self.Xi_pos_dict[key] = (self.X_pos - center) @ L
-                self.Xi_neg_dict[key] = (self.X_neg - center) @ L
+                key = (j_theta, j_phi)			# Get chart key
+                center = self.center_dict[key]		# Get center of chart
+                L = self.L_dict[key]			# Get projection onto tangential coordinates
+                self.Xi_pos_dict[key] = (self.X_pos - center) @ L	# Coordinate representation of convex patches
+                self.Xi_neg_dict[key] = (self.X_neg - center) @ L	# Coordinate representation of concave patches
 
-        ### Cache quadratic terms
+        ### Cache quadratic images of positive and negative points
         self.T_pos_dict = {}
         self.T_neg_dict = {}
-        for j_theta, theta in enumerate(self.thetas):
+        for j_theta, theta in enumerate(self.thetas):	# Iterate over all charts
             for j_phi, theta in enumerate(self.phis):
-                key = (j_theta, j_phi)
+                key = (j_theta, j_phi)			# Get chart key
                 Xi_pos = self.Xi_pos_dict[key]
                 Xi_neg = self.Xi_neg_dict[key]
+		# Save quadratic images of tangential coordinates
+		### positive points
                 self.T_pos_dict[key] = get_quadratic_and_const_terms(Xi_pos)
+		### negative points
                 self.T_neg_dict[key] = get_quadratic_and_const_terms(Xi_neg)
 
-        # Create overlap graph of charts (not necessary for PRB
-        # implementation)
-        ### Populate nodes and node labels
-        self.chart_graph = nx.Graph()
-        for j_theta in range(self.n_flags):
-            for j_phi in range(self.n_flags):
-                node = (j_theta, j_phi)
-                self.chart_graph.add_node(node)
-
-        ### Populate edges and edge weights
-        for j_theta in range(self.n_flags):
-            for j_phi in range(self.n_flags):
-                node_1 = (j_theta, j_phi)
-                center_1 = self.center_dict[node_1]
-                rad_1 = self.rad_dict[node_1]
-                L_1 = self.L_dict[node_1]
-                for j_theta_prime in range(self.n_flags):
-                    for j_phi_prime in range(self.n_flags):
-                        node_2 = (j_theta_prime, j_phi_prime)
-                        if node_1 != node_2:
-                            center_2 = self.center_dict[node_2]
-                            rad_2 = self.rad_dict[node_2]
-                            L_2 = self.L_dict[node_2]
-                            if overlap_oracle(center_1, center_2, rad_1, rad_2):
-                                weight = weight_fun(L_1, L_2)
-                                self.chart_graph.add_edge(node_1, node_2, weight=weight)
-        # Create enormous graph that comprises a fine mesh of the union
+        # Create a radius-based graph that comprises a fine mesh of the union
         # of the images of the coordinate charts
-        print("Constructing enormous graph for brute-force geodesic approximation.")
-        cond = False
-        eps = 0.6
-        while not cond:
+        print("Constructing graph for brute-force geodesic approximation.")
+        cond = False	# This is a condition to make sure graph is connected
+        eps = 0.6	# Define a radius within which nodes should have an edge
+        while not cond:		# Try until graph is connected (eps = 0.6 suffices)
             print("Trying eps = " + str(eps))
-            self.X_brute, self.G_brute = self.construct_enormous_graph(eps=eps)
+            self.X_brute, self.G_brute = self.construct_mesh_graph(eps=eps)
             if nx.is_connected(self.G_brute):
                 cond = True
-            eps += 0.1
-        self.chart_assignments_brute = self.assign_charts(self.X_brute)
-        self.Xi_brute_dict = {}
-        for j_theta in range(self.n_flags):
-            for j_phi in range(self.n_flags):
-                chart = (j_theta, j_phi)
-                L = self.L_dict[chart]
-                center = self.center_dict[chart]
-                self.Xi_brute_dict[chart] = (self.X_brute - center) @ L
+            eps += 0.1		# Incremement eps up until graph is connected
 
-        # Creating cache of shortest paths
+	# Assign points in mesh graph to charts
+        self.chart_assignments_brute = self.assign_charts(self.X_brute)
+
+	# Save chart coordinate of points in mesh graph
+        self.Xi_brute_dict = {}
+        for j_theta in range(self.n_flags):		# Iterate over all charts
+            for j_phi in range(self.n_flags):
+                chart = (j_theta, j_phi)		# Get chart key
+                center = self.center_dict[chart]	# Get center of chart
+                L = self.L_dict[chart]			# Get projection onto tangential coordinates
+                self.Xi_brute_dict[chart] = (self.X_brute - center) @ L		# Coordinate representation of point in meshgraph
+
+        # Creating cache of shortest paths between points in self.X_brute
         self.shortest_path_cache = {}
 
     def assign_charts(self, X):
-        """X is a NumPy array of shape (N, 9).
-        returns a NumPy array of shape (N, 2);
-        each row encodes a 2-tuple denoting
+        """Assing points in R^9 to a chart in the atlas structure
+
+	X is a NumPy array of shape (N, 9).
+
+	Returns a NumPy array of shape (N, 2);
+        Each row is an int 2-tuple denoting
         a coordinate chart"""
         chart_assignments = np.zeros((X.shape[0], 2))
         # For each datapoint...
@@ -632,7 +621,7 @@ class klein_atlas:
         normal_mat = 2 * M @ normal_mat_pre
         return (normal_mat + L) @ xi_prime
 
-    def construct_enormous_graph(self, delta=0.1, eps=0.1):
+    def construct_mesh_graph(self, delta=0.1, eps=0.1):
         """Construct fine mesh of the K9 parametrization of
         the Klein bottle. Edge weights determined by ambient
         distance. This graph is used to compute graph
@@ -1026,12 +1015,6 @@ def weight_fun(L_1, L_2):
     Lam = np.sqrt(Lam_sqr)
     arccos = np.arccos(Lam)
     return np.dot(arccos, arccos)
-
-
-def overlap_oracle(p_1, p_2, r_1, r_2):
-    norm_dif = np.linalg.norm(p_2 - p_1)
-    quad_term = (norm_dif - r_1) ** 2
-    return (quad_term - r_2**2) < 0
 
 
 def naive_approximate_dist(xi_0, xi_1, K):
