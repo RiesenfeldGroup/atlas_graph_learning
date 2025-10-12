@@ -18,8 +18,7 @@ from manifold_utils import LazyNeretinConvolution, h_mat_to_trilinear, \
 
 NoneType = type(None)
 
-@jit([float64[:](float64[:]), float64[:](float32[:])], nopython=True,
-		cache=True)
+@jit([float64[:](float64[:]), float64[:](float32[:])], nopython=True)
 def get_quadratic_terms(x):
 	x = x.astype(np.float64)
 	d = len(x)
@@ -203,8 +202,7 @@ class AtlasGeneral:
 		A_3 = np.ascontiguousarray(A_3)
 		A_4 = np.ascontiguousarray(A_4)
 
-		@jit([float64(float64[:]), float64(float32[:])], nopython=True,
-				cache=True)
+		@jit([float64(float64[:]), float64(float32[:])], nopython=True)
 		def boundary_fun(tau):
 			tau = tau.astype(np.float64)
 			tau_quad = get_quadratic_terms(tau)

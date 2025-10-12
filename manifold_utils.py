@@ -5,7 +5,10 @@ import numpy as np
 from sklearn.decomposition import PCA, TruncatedSVD
 from sklearn.metrics.pairwise import euclidean_distances
 import networkx as nx
+<<<<<<< HEAD
 from scipy.linalg import sqrtm
+=======
+>>>>>>> Atlas-Graph-SIMODS/revisit_cleanup
 from scipy.spatial import Delaunay
 
 cached_triu_indices = {}
@@ -143,12 +146,16 @@ def quad_fit_full(points, d, L=None, M=None):
 		## Tangent plane
 		L = pca.components_[:d, :].T
 		## Normal plane
+<<<<<<< HEAD
 		if pca.components_.shape[0] == n:
 			M = pca.components_[d:, :].T
 		else:
 			proj_mat = np.eye(n) - L @ L.T
 			M_pre = proj_mat @ np.random.randn(n, n-d)
 			M, _ = np.linalg.qr(M_pre)
+=======
+		M = pca.components_[d:, :].T
+>>>>>>> Atlas-Graph-SIMODS/revisit_cleanup
 
 	# Project points onto tangent and normal planes
 	X_par = X @ L
@@ -242,6 +249,7 @@ def curvatures_from_trilinear(H):
 		eig_decomps.append(np.linalg.eigh(H[:, :, alpha]))
 	return eig_decomps
 
+<<<<<<< HEAD
 def vector_to_quad_vector(vec):
 	d = len(vec)
 	quad_list = vec.tolist()
@@ -280,6 +288,8 @@ def quad_covector_to_covector_and_inner(quad_covector, d):
 	return covector, inner_mat
 
 
+=======
+>>>>>>> Atlas-Graph-SIMODS/revisit_cleanup
 def generate_equilateral_simplex(d):
 	"""Return the vertices of the 'beta-double-star' triangulation of S^d."""
 	# Standard basis
@@ -322,6 +332,7 @@ def lexsort_list_of_tuples(list_o_t):
 	# Revert to list of tuples
 	return [tuple(arr[ind, :]) for ind in sorted_inds]
 
+<<<<<<< HEAD
 def sample_from_ball_individual(d):
 	# Do this by rejection sampling
 	while True:
@@ -363,6 +374,8 @@ def sample_from_ellipsoid(A, b, c, n):
 
 	return X
 
+=======
+>>>>>>> Atlas-Graph-SIMODS/revisit_cleanup
 class EmptyGeodeError(Exception):
 	pass
 
@@ -2127,6 +2140,7 @@ def rooted_tan_plane_conformity(L, L_prime, p, p_prime):
 	conformity["membership"] = membership
 	conformity["membership_prime"] = membership_prime
 	return conformity
+<<<<<<< HEAD
 
 def naive_approximate_dist(xi_0, xi_1, K):
 	# Initial parameters
@@ -2170,3 +2184,5 @@ def naive_approximate_dist(xi_0, xi_1, K):
 			return (summand_a + summand_b) / denom
 		else:
 			return 0.0
+=======
+>>>>>>> Atlas-Graph-SIMODS/revisit_cleanup
