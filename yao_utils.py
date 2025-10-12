@@ -22,16 +22,30 @@ twopi = 2 * np.pi
 # (theta, phi) at all xy-tuples made from values in vals
 vals = [-1, 0, 1]
 NoneType = type(None)
-atan2 = np.arctan(2)
 # Directory for loading precomputed terms (mostly for local
 # quadratic fits
 data_dir = "data/klein_synthetic"
 
 
 def k_from_theta_phi(theta, phi):
-    """Return the polynomial representing (theta, phi)
-    according to the K9 representation of the Klein
-    bottle."""
+    """
+    Generate the K9 polynomial for the Klein bottle at coordinates (theta, phi).
+
+    Computes the polynomial representation using combinations of sine and cosine,
+    following the K9 construction found in geometric manifold literature.
+
+    Parameters
+    ----------
+    theta : float
+            Angular coordinate, range [0, pi).
+    phi : float
+            Angular coordinate, range [0, 2*pi).
+
+    Returns
+    -------
+    k : function
+            Function k(x, y) representing the Klein bottle polynomial evaluated at (x, y).
+    """
     sint = np.sin(theta)
     cost = np.cos(theta)
     sinp = np.sin(phi)
@@ -46,8 +60,19 @@ def k_from_theta_phi(theta, phi):
 
 
 def k_to_vec(k):
-    """Evaluates the K9 polynomial of a (theta, phi)-
-    tuple at the points in vals"""
+    """
+    Evaluate the K9 polynomial at the 3x3 grid of (x, y) in `vals`.
+
+    Parameters
+    ----------
+    k : function
+            Polynomial function k(x, y).
+
+    Returns
+    -------
+    vector : ndarray, shape (9,)
+            Flattened vector of polynomial evaluations at all grid points.
+    """
     patch = np.zeros((3, 3))
     for jx, x in enumerate(vals):
         for jy, y in enumerate(vals):
@@ -56,7 +81,19 @@ def k_to_vec(k):
 
 
 def kernel(x):
-    """Guassian kernel"""
+    """
+    Gaussian kernel function exp(-x^2).
+
+    Parameters
+    ----------
+    x : float
+            Input value (typically a distance).
+
+    Returns
+    -------
+    k : float
+            Kernel evaluation at x.
+    """
     return np.exp(-(x**2))
 
 
@@ -95,29 +132,149 @@ k9_p_fun = sp.lambdify([t, p], k9_p)
 bias_vec_amb = k9_t_fun(0, 0).reshape(9)
 
 
-class klein_atlas:
-    """This is the class whose attributes and methods are
-    used for both the integration of the Yao ODEs and the
-    implementation of Yao's principal Riemannian boundary
-    (PRB) algorithm"""
+def theta_phi_grad_from_sympy(theta, phi):
+    """
+    Compute gradients of the Klein bottle embedding wrt theta and phi.
 
-    def __init__(
-        self, X_pos, X_neg, dist=1.0, kernel_fun=kernel
-    ):
-        """
-        X_pos: NumPy array of shape (N, 9) whose rows
-                correspond to points from the positive
-                class (it is assumed that X_pos and X_neg
-                are of the same shape)
-        X_neg: NumPy array of shape (N, 9) whose rows
-                correspond to points from the negative
-                class (it is assumed that X_pos and X_neg
-                are of the same shape)
-        dist: distance used for cutoff in computing local
-                covariance matrix
-        kernel_fun: callable used for the kernel function in
-                Section 2.2 of Yao and Zhang
-        """
+    Parameters
+    ----------
+    theta : float
+            Theta coordinate.
+    phi : float
+            Phi coordinate.
+
+    Returns
+    -------
+    grad : ndarray, shape (2, 9)
+            Gradients w.r.t. theta and phi stacked vertically.
+    """
+    df_dt = k9_t_fun(theta, phi).reshape(9)
+    df_dp = k9_p_fun(theta, phi).reshape(9)
+    return np.vstack([df_dt, df_dp])
+
+
+def find_closest_theta_phi(x, n_iters=1000, eps=1e-8, alpha=0.1, theta_0=0, phi_0=0):
+    """
+    Brute-force search for (theta, phi) that minimizes ambient distance to x.
+
+    Parameters
+    ----------
+    x : ndarray, shape (9,)
+            Target point (in R^9).
+
+    Returns
+    -------
+    theta : float
+            Closest theta.
+    phi : float
+            Closest phi.
+    """
+    theta = theta_0
+    phi = phi_0
+    for _ in range(n_iters):
+        pos = k9_fun(theta, phi).reshape(9)
+        grad_pos = theta_phi_grad_from_sympy(theta, phi)
+        grad_dist = grad_pos @ (pos - x)
+        jump = -alpha * grad_dist
+        del_theta, del_phi = jump
+        theta += del_theta
+        phi += del_phi
+        # modular equivalence
+        theta = theta % np.pi
+        phi = phi % twopi
+        if np.linalg.norm(grad_dist) <= eps:
+            break
+    return theta, phi
+
+
+# Matrix of points on K9 for brute determination of
+# closest point
+N = int(1e4)
+rtN = 100
+thetas = np.linspace(0, np.pi, rtN)
+phis = np.linspace(0, twopi, rtN)
+theta_phi = np.zeros((N, 2))
+k9_pts = np.zeros((N, 9))
+ind = 0
+print("Computing brute matrix...")
+for theta in tqdm(thetas):
+    for phi in phis:
+        theta_phi[ind, 0] = theta
+        theta_phi[ind, 1] = phi
+        k9_pts[ind, :] = k9_fun(theta, phi).reshape(9)
+        ind += 1
+print("Done")
+
+
+def find_closest_theta_phi_brute(x):
+    """
+    Brute-force search for (theta, phi) that minimizes ambient distance to x.
+
+    Parameters
+    ----------
+    x : ndarray, shape (9,)
+            Target point (in R^9).
+
+    Returns
+    -------
+    theta : float
+            Closest theta.
+    phi : float
+            Closest phi.
+    """
+    X = x.reshape(1, 9)
+    dist_vec = euclidean_distances(X, k9_pts)[0, :]
+    ind = np.argmin(dist_vec)
+    theta, phi = theta_phi[ind, :]
+    return theta, phi
+
+
+def get_jacobian(theta, phi):
+    """
+    Compute Jacobian (gradient matrix) of the Klein bottle embedding at (theta, phi).
+
+    Parameters
+    ----------
+    theta : float
+            Theta coordinate.
+    phi : float
+            Phi coordinate.
+
+    Returns
+    -------
+    jac : ndarray, shape (9, 2)
+            Jacobian for transformation wrt theta, phi.
+    """
+    grad_t = k9_t_fun(theta, phi).reshape(9)
+    grad_p = k9_p_fun(theta, phi).reshape(9)
+    grad = np.vstack([grad_t, grad_p]).T
+    return grad
+
+
+class klein_atlas:
+    """
+    Manifold atlas and algorithms for the K9 Klein bottle principal boundary computation.
+
+    Handles chart parameterization, transition mappings, tangent/normal coordinates, local fit caching,
+    chart assignment, principal flow algorithms, and graph-based geodesic approximation.
+
+    This class enables integration of Yao ODEs and the implementation of Yao's principal
+    Riemannian boundary (PRB) algorithm, supporting convex/concave class separation and
+    differential geometry computations through local fits and connectivity graphs.
+
+    Parameters
+    ----------
+    X_pos : ndarray, shape (N, 9)
+            Positive class points in R^9 (assumed to be shape-matched to X_neg).
+    X_neg : ndarray, shape (N, 9)
+            Negative class points in R^9.
+    dist : float, optional
+            Distance cutoff for local covariance.
+    kernel_fun : function, optional
+            Kernel function to use for weighting in covariance computations (default: Gaussian).
+    """
+
+    def __init__(self, X_pos, X_neg, dist=1.0, kernel_fun=kernel):
         # Get 8 x 8 grid of centerpoints in polar coordinates
         print("Setting up attributes agnostic to data.")
         self.n_flags = n_flags
@@ -139,45 +296,45 @@ class klein_atlas:
         for j_theta, theta in enumerate(self.thetas):
             for j_phi, phi in enumerate(self.phis):
                 key = (j_theta, j_phi)
-		# Load h_mat learned from samples on Klein bottle
+                # Load h_mat learned from samples on Klein bottle
                 h_mat = np.load(
                     data_dir + "/8_h_mat_" + str(j_theta) + "-" + str(j_phi) + ".npy"
                 )
                 h_mat.setflags(write=False)
                 self.h_mat_dict[key] = h_mat
 
-		# Isolate constant term from h_mat
+                # Isolate constant term from h_mat
                 h_vec = h_mat[0, :]
                 h_vec.setflags(write=False)
                 self.h_vec_dict[key] = h_vec
 
-		# Isolate quadratic terms from h_mat
+                # Isolate quadratic terms from h_mat
                 h_mat_clip = h_mat[1:, :]
                 h_mat_clip.setflags(write=False)
                 self.h_mat_clip_dict[key] = h_mat_clip
 
-		# Load tangential Stiefel matrix learned from
-		# samples on Klein bottle
+                # Load tangential Stiefel matrix learned from
+                # samples on Klein bottle
                 L = np.load(
                     data_dir + "/8_L_" + str(j_theta) + "-" + str(j_phi) + ".npy"
                 )
                 L.setflags(write=False)
                 self.L_dict[key] = L
 
-		# Load normal Stiefel matrix learned from
-		# samples on Klein bottle
+                # Load normal Stiefel matrix learned from
+                # samples on Klein bottle
                 M = np.load(
                     data_dir + "/8_M_" + str(j_theta) + "-" + str(j_phi) + ".npy"
                 )
                 M.setflags(write=False)
                 self.M_dict[key] = M
 
-		# Cache K9 representation of chart centers
+                # Cache K9 representation of chart centers
                 k = k_from_theta_phi(theta, phi)
                 self.k_dict[key] = k
                 self.center_dict[key] = k_to_vec(k)
 
-		# Cache trilinear representation of h_mat
+                # Cache trilinear representation of h_mat
                 K = h_mat_to_trilinear(h_mat)
                 K.setflags(write=False)
                 self.K_dict[key] = K
@@ -194,13 +351,13 @@ class klein_atlas:
         self.boundary_fun_dict = {}
         for j_theta, theta in enumerate(self.thetas):
             for j_phi, phi in enumerate(self.phis):
-		# Access chart parameters
+                # Access chart parameters
                 chart = (j_theta, j_phi)
                 h_vec = self.h_vec_dict[chart]
                 h_mat_clip = self.h_mat_clip_dict[chart]
                 rad = self.rad_dict[chart]
                 M = self.M_dict[chart]
-		# Cache boundary function
+                # Cache boundary function
                 self.boundary_fun_dict[chart] = self.construct_boundary_fun(
                     rad, h_vec, h_mat_clip
                 )
@@ -212,81 +369,93 @@ class klein_atlas:
                 self.list_of_charts.append((j_theta, j_phi))
 
         # Saving attributes related to positive (convex)
-	# and concave (black) patches
+        # and concave (black) patches
         print("Setting up attributes respective of data.")
         self.X_pos = X_pos
         self.X_neg = X_neg
         self.N_pos = X_pos.shape[0]
         self.N_neg = X_neg.shape[0]
-	### Conjoin positive and negative points
+        ### Conjoin positive and negative points
         self.X = np.vstack([self.X_pos, self.X_neg])
         self.N = self.X.shape[0]
-	### Save the best chart assignment for each point
-	### in the convex and concave patches
+        ### Save the best chart assignment for each point
+        ### in the convex and concave patches
         self.chart_assignments_pos = self.assign_charts(self.X_pos)
         self.chart_assignments_neg = self.assign_charts(self.X_neg)
 
         ### Cache coordinate chart representations of convex and
-	### concave points in all charts
+        ### concave points in all charts
         self.Xi_pos_dict = {}
         self.Xi_neg_dict = {}
-        for j_theta, theta in enumerate(self.thetas):	# Iterate over all charts
+        for j_theta, theta in enumerate(self.thetas):  # Iterate over all charts
             for j_phi, phi in enumerate(self.phis):
-                key = (j_theta, j_phi)			# Get chart key
-                center = self.center_dict[key]		# Get center of chart
-                L = self.L_dict[key]			# Get projection onto tangential coordinates
-                self.Xi_pos_dict[key] = (self.X_pos - center) @ L	# Coordinate representation of convex patches
-                self.Xi_neg_dict[key] = (self.X_neg - center) @ L	# Coordinate representation of concave patches
+                key = (j_theta, j_phi)  # Get chart key
+                center = self.center_dict[key]  # Get center of chart
+                L = self.L_dict[key]  # Get projection onto tangential coordinates
+                self.Xi_pos_dict[key] = (
+                    self.X_pos - center
+                ) @ L  # Coordinate representation of convex patches
+                self.Xi_neg_dict[key] = (
+                    self.X_neg - center
+                ) @ L  # Coordinate representation of concave patches
 
         ### Cache quadratic images of positive and negative points
         self.T_pos_dict = {}
         self.T_neg_dict = {}
-        for j_theta, theta in enumerate(self.thetas):	# Iterate over all charts
+        for j_theta, theta in enumerate(self.thetas):  # Iterate over all charts
             for j_phi, theta in enumerate(self.phis):
-                key = (j_theta, j_phi)			# Get chart key
+                key = (j_theta, j_phi)  # Get chart key
                 Xi_pos = self.Xi_pos_dict[key]
                 Xi_neg = self.Xi_neg_dict[key]
-		# Save quadratic images of tangential coordinates
-		### positive points
+                # Save quadratic images of tangential coordinates
+                ### positive points
                 self.T_pos_dict[key] = get_quadratic_and_const_terms(Xi_pos)
-		### negative points
+                ### negative points
                 self.T_neg_dict[key] = get_quadratic_and_const_terms(Xi_neg)
 
         # Create a radius-based graph that comprises a fine mesh of the union
         # of the images of the coordinate charts
         print("Constructing graph for brute-force geodesic approximation.")
-        cond = False	# This is a condition to make sure graph is connected
-        eps = 0.6	# Define a radius within which nodes should have an edge
-        while not cond:		# Try until graph is connected (eps = 0.6 suffices)
+        cond = False  # This is a condition to make sure graph is connected
+        eps = 0.6  # Define a radius within which nodes should have an edge
+        while not cond:  # Try until graph is connected (eps = 0.6 suffices)
             print("Trying eps = " + str(eps))
             self.X_brute, self.G_brute = self.construct_mesh_graph(eps=eps)
             if nx.is_connected(self.G_brute):
                 cond = True
-            eps += 0.1		# Incremement eps up until graph is connected
+            eps += 0.1  # Incremement eps up until graph is connected
 
-	# Assign points in mesh graph to charts
+        # Assign points in mesh graph to charts
         self.chart_assignments_brute = self.assign_charts(self.X_brute)
 
-	# Save chart coordinate of points in mesh graph
+        # Save chart coordinate of points in mesh graph
         self.Xi_brute_dict = {}
-        for j_theta in range(self.n_flags):		# Iterate over all charts
+        for j_theta in range(self.n_flags):  # Iterate over all charts
             for j_phi in range(self.n_flags):
-                chart = (j_theta, j_phi)		# Get chart key
-                center = self.center_dict[chart]	# Get center of chart
-                L = self.L_dict[chart]			# Get projection onto tangential coordinates
-                self.Xi_brute_dict[chart] = (self.X_brute - center) @ L		# Coordinate representation of point in meshgraph
+                chart = (j_theta, j_phi)  # Get chart key
+                center = self.center_dict[chart]  # Get center of chart
+                L = self.L_dict[chart]  # Get projection onto tangential coordinates
+                self.Xi_brute_dict[chart] = (
+                    self.X_brute - center
+                ) @ L  # Coordinate representation of point in meshgraph
 
         # Creating cache of shortest paths between points in self.X_brute
         self.shortest_path_cache = {}
 
     def assign_charts(self, X):
-        """Assing points in R^9 to a chart in the atlas structure
+        """
+        Assign each point in R^9 to its nearest coordinate chart.
 
-	X is a NumPy array of shape (N, 9).
+        Parameters
+        ----------
+        X : ndarray, shape (N, 9)
+                Point cloud (positive or negative class).
 
-	Returns a NumPy array of shape (N, 2);
-        Each row is an int 2-tuple denoting
-        a coordinate chart"""
+        Returns
+        -------
+        chart_assignments : ndarray, shape (N, 2)
+                Nearest chart indices for each point.
+        """
         chart_assignments = np.zeros((X.shape[0], 2))
         # For each datapoint...
         for j in range(X.shape[0]):
@@ -307,21 +476,25 @@ class klein_atlas:
         return chart_assignments
 
     def evaluate_pos_flow_spectrum(self, xi_0, chart, dist_max=1.0):
-        """Compute Riemannian logarithms based at xi_0 of all positive
-        points within (naive-approximate) distance of dist_max of xi_0,
-        and returns weighted covariance matrix of these logarithms, as
-        well as weighted mean.
+        """
+        Compute Riemannian logarithms based at xi_0 of all positive points within (naive-approximate) distance of dist_max of xi_0, and returns weighted covariance matrix of these logarithms, as well as weighted mean.
 
-        xi_0: NumPy array of shape (2,); tangential coordinates
-        chart: 2-tuple of ints used to represent coordinate chart
-        dist_max: largest distance for which to allow a point to
-                              be considered in covariance computation
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                Base point in chart coordinates.
+        chart : tuple
+                Chart indices.
+        dist_max : float
+                Ambient cutoff for selection.
 
-        Returns:
-        V: NumPy array of shape (2, 2); weighted covariance matrix
-                of Riemannian logarithms
-        (unnamed): NumPy array of shape (2,); average Riemannian
-                logarithm"""
+        Returns
+        -------
+        V : ndarray, shape (2, 2)
+                Weighted covariance matrix of logarithms.
+        mean_log : ndarray, shape (2,)
+                Weighted mean of logarithms.
+        """
         # Prune away points too far by ambient metric
         x_0 = self.xi_chart_to_ambient(xi_0, chart)
         X_0 = x_0.reshape(1, 9)
@@ -346,21 +519,25 @@ class klein_atlas:
         return V, np.mean(Xi_prime, axis=0)
 
     def evaluate_neg_flow_spectrum(self, xi_0, chart, dist_max=1.0):
-        """Compute Riemannian logarithms based at xi_0 of all negative
-        points within (naive-approximate) distance of dist_max of xi_0,
-        and returns weighted covariance matrix of these logarithms, as
-        well as weighted mean.
+        """
+        Analogous to `evaluate_pos_flow_spectrum`, for negative points.
 
-        xi_0: NumPy array of shape (2,); tangential coordinates
-        chart: 2-tuple of ints used to represent coordinate chart
-        dist_max: largest distance for which to allow a point to
-                              be considered in covariance computation
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                Base point in chart coordinates.
+        chart : tuple
+                Chart indices.
+        dist_max : float
+                Ambient cutoff for selection.
 
-        Returns:
-        V: NumPy array of shape (2, 2); weighted covariance matrix
-                of Riemannian logarithms
-        (unnamed): NumPy array of shape (2,); average Riemannian
-                logarithm"""
+        Returns
+        -------
+        V : ndarray, shape (2, 2)
+                Weighted covariance matrix of logarithms.
+        mean_log : ndarray, shape (2,)
+                Weighted mean of logarithms.
+        """
         # Prune away points too far by ambient metric
         x_0 = self.xi_chart_to_ambient(xi_0, chart)
         X_0 = x_0.reshape(1, 9)
@@ -385,16 +562,23 @@ class klein_atlas:
         return V, np.mean(Xi_prime, axis=0)
 
     def construct_boundary_fun(self, rad, h_vec, H):
-        """Construct a boundary function: a quartic
-        polynomial in tangential coordinates that is
-        negative when a point belongs to the chart and
-        is positive otherwise. Quartic is described in
-        project writeup.
+        """
+        Create quartic polynomial boundary function for chart membership.
 
-        rad (float): radius of the ball in tangential
-                coordinates
-        h_vec: parameter from local quadratic approximation
-        H: parameter from local quadratic approximation"""
+        Parameters
+        ----------
+        rad : float
+                Radius of chart's region.
+        h_vec : ndarray
+                Constant-term vector (from quadratic fit).
+        H : ndarray
+                Quadratic component matrix.
+
+        Returns
+        -------
+        boundary_fun : function
+                Function evaluating chart boundary for given coordinates.
+        """
         HtH = H @ H.T
         hth = np.dot(h_vec, h_vec)
         Hth = H @ h_vec
@@ -414,24 +598,33 @@ class klein_atlas:
     def principal_flow_pos_mod_iter(
         self, xi, chart, stepsize, amb_prev=None, dist_max=1.0
     ):
-        """Single Euler iteration.
+        """
+        Advance positive principal flow by one step using an Euler method.
 
-        xi: NumPy array of shape (2,); tangential coordinates of
-                current iterate
-        chart: 2-tuple of ints, denoting chart of current iterate
-        stepsize (float): size of stepsize for Euler iteration
-        amb_prev: ambient representation of tangent vector of
-                previous iterate. If amb_prev is None, then no
-                information of the previous iterate is used to
-                maintain direction. Otherwise, this is a NumPy
-                array of shape (9,)
-        dist_max (float); largest distance for which to allow a
-                point to be considered in covariance computation
+        Parameters
+        ----------
+        xi : ndarray, shape (2,)
+                Current chart coordinates.
+        chart : tuple
+                Chart indices.
+        stepsize : float
+                Euler step size.
+        amb_prev : ndarray or None, shape (9,)
+                Previous ambient tangent vector (None if not available).
+        dist_max : float
+                Maximum metric cutoff for considered neighbors.
 
-        Returns:
-        xi: NumPy array of shape (2,); tangential coordinates of
-                new iterate
-        chart: 2-tuple of ints; chart of new iterate"""
+        Returns
+        -------
+        xi : ndarray, shape (2,)
+                Updated chart coordinates.
+        chart : tuple
+                (Possibly new) chart indices.
+        amb_prev : ndarray, shape (9,)
+                Updated ambient tangent vector.
+        xi_prime : ndarray, shape (2,)
+                Chosen tangent direction.
+        """
         V, xi_prime_mean = self.evaluate_pos_flow_spectrum(xi, chart, dist_max=dist_max)
         if isinstance(amb_prev, NoneType):
             xi_prime = V[:, 1]
@@ -496,24 +689,33 @@ class klein_atlas:
     def principal_flow_neg_mod_iter(
         self, xi, chart, stepsize, amb_prev=None, dist_max=1.0
     ):
-        """Single Euler iteration.
+        """
+        Advance negative principal flow by one step using an Euler method.
 
-        xi: NumPy array of shape (2,); tangential coordinates of
-                current iterate
-        chart: 2-tuple of ints, denoting chart of current iterate
-        stepsize (float): size of stepsize for Euler iteration
-        amb_prev: ambient representation of tangent vector of
-                previous iterate. If amb_prev is None, then no
-                information of the previous iterate is used to
-                maintain direction. Otherwise, this is a NumPy
-                array of shape (9,)
-        dist_max (float); largest distance for which to allow a
-                point to be considered in covariance computation
+        Parameters
+        ----------
+        xi : ndarray, shape (2,)
+                Current chart coordinates.
+        chart : tuple
+                Chart indices.
+        stepsize : float
+                Euler step size.
+        amb_prev : ndarray or None, shape (9,)
+                Previous ambient tangent vector (None if not available).
+        dist_max : float
+                Maximum metric cutoff for considered neighbors.
 
-        Returns:
-        xi: NumPy array of shape (2,); tangential coordinates of
-                new iterate
-        chart: 2-tuple of ints; chart of new iterate"""
+        Returns
+        -------
+        xi : ndarray, shape (2,)
+                Updated chart coordinates.
+        chart : tuple
+                (Possibly new) chart indices.
+        amb_prev : ndarray, shape (9,)
+                Updated ambient tangent vector.
+        xi_prime : ndarray, shape (2,)
+                Chosen tangent direction.
+        """
         V, xi_prime_mean = self.evaluate_neg_flow_spectrum(xi, chart, dist_max=dist_max)
         if isinstance(amb_prev, NoneType):
             xi_prime = V[:, 1]
@@ -576,9 +778,21 @@ class klein_atlas:
         return xi, chart, amb_prev, xi_prime
 
     def xi_chart_to_ambient(self, xi, chart):
-        """Takes coordinate-chart representation of point
-        on atlas-graph representation of manifold to ambient
-        space (see Sritharan et al.)"""
+        """
+        Convert chart coordinates to ambient R^9 using local quadratic fit.
+
+        Parameters
+        ----------
+        xi : ndarray, shape (2,)
+                Chart coordinates.
+        chart : tuple
+                Chart indices.
+
+        Returns
+        -------
+        ambient : ndarray, shape (9,)
+                Corresponding ambient space point.
+        """
         L = self.L_dict[chart]
         M = self.M_dict[chart]
         center = self.center_dict[chart]
@@ -589,9 +803,21 @@ class klein_atlas:
         return quad_term + lin_term + center
 
     def xi_chart_to_L_meta(self, xi, chart):
-        """Compute tangent plane in ambient space at a
-        point of the atlas-graph with respect to the local
-        quadratic approximation. See project writeup."""
+        """
+        Compute tangent plane in ambient space at chart point.
+
+        Parameters
+        ----------
+        xi : ndarray, shape (2,)
+                Chart coordinates.
+        chart : tuple
+                Chart indices.
+
+        Returns
+        -------
+        tangent_plane : ndarray, shape (9, 2)
+                Matrix with tangent directions in ambient.
+        """
         # Compute gradient of normal components
         normal_grads = []
         L = self.L_dict[chart]
@@ -605,10 +831,23 @@ class klein_atlas:
         return normal_mat + L
 
     def xi_xi_prime_chart_to_meta_tan_plane(self, xi, xi_prime, chart):
-        """Takes point in coordinate chart of atlas-graph, together
-        with tangent vector at that point, and returns the
-        representation of the tangent vector in ambient space with
-        respect to the local quadratic approximation."""
+        """
+        Lift tangent vector to ambient under quadratic expansion.
+
+        Parameters
+        ----------
+        xi : ndarray, shape (2,)
+                Chart coordinates.
+        xi_prime : ndarray, shape (2,)
+                Tangent vector.
+        chart : tuple
+                Chart indices.
+
+        Returns
+        -------
+        tangent : ndarray, shape (9,)
+                Ambient tangent vector.
+        """
         # Compute gradient of normal components
         normal_grads = []
         L = self.L_dict[chart]
@@ -622,11 +861,23 @@ class klein_atlas:
         return (normal_mat + L) @ xi_prime
 
     def construct_mesh_graph(self, delta=0.1, eps=0.1):
-        """Construct fine mesh of the K9 parametrization of
-        the Klein bottle. Edge weights determined by ambient
-        distance. This graph is used to compute graph
-        shortest-paths between points, which are used as a
-        proxy for geodesic paths and path-lengths."""
+        """
+        Build mesh graph of chart images; connect vertices within threshold.
+
+        Parameters
+        ----------
+        delta : float
+                Grid step.
+        eps : float
+                Edge threshold.
+
+        Returns
+        -------
+        X : ndarray, shape (N, 9)
+                Mesh points.
+        G : networkx.Graph
+                Adjacency graph with edge weights.
+        """
         # Get points for graph vertices
         X_pre = []
         for j_theta, theta in tqdm(enumerate(self.thetas)):
@@ -657,13 +908,41 @@ class klein_atlas:
         return X, G
 
     def find_closest_brute_point(self, x):
+        """
+        Find mesh vertex closest to a given ambient point.
+
+        Parameters
+        ----------
+        x : ndarray, shape (9,)
+                Target ambient point.
+
+        Returns
+        -------
+        ind : int
+                Index of closest mesh vertex.
+        """
         X = x.reshape(1, 9)
         dists = euclidean_distances(X, self.X_brute)[0, :]
         return np.argmin(dists)
 
     def shortest_path_cached(self, ind_0, ind_1):
-        """Return shortest path as list of nodes; memoized
-        to improve performance."""
+        """
+        Memoized shortest path between mesh vertices.
+
+        Parameters
+        ----------
+        ind_0 : int
+                Index of source.
+        ind_1 : int
+                Index of target.
+
+        Returns
+        -------
+        path : list
+                Node sequence of shortest path.
+        path_len : float
+                Path length.
+        """
         key = (ind_0, ind_1)
         try:
             return self.shortest_path_cache[key]
@@ -679,7 +958,31 @@ class klein_atlas:
             return value
 
     def approximate_shortest_path(self, xi_0, chart_0, xi_1, chart_1):
-        """Graph-shortest-path between two points in the atlas-graph."""
+        """
+        Compute shortest path geodesic between two chart points (via mesh graph).
+
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                Start chart coordinates.
+        chart_0 : tuple
+                Start chart index.
+        xi_1 : ndarray, shape (2,)
+                End chart coordinates.
+        chart_1 : tuple
+                End chart index.
+
+        Returns
+        -------
+        dist_0 : float
+                Distance from start to graph vertex.
+        dist_1 : float
+                Distance from end to graph vertex.
+        path : list
+                Sequence of node indices.
+        path_len : float
+                Total path length (approximate geodesic).
+        """
         x_0 = self.xi_chart_to_ambient(xi_0, chart_0)
         x_1 = self.xi_chart_to_ambient(xi_1, chart_1)
         ind_0 = self.find_closest_brute_point(x_0)
@@ -693,6 +996,27 @@ class klein_atlas:
         return dist_0, dist_1, path, path_len
 
     def approximate_frechet_mean(self, xi_0, chart_0, xi_1, chart_1):
+        """
+        Compute midpoint (approximate Fréchet mean) between two points via graph geodesic.
+
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                First chart point.
+        chart_0 : tuple
+                Chart index.
+        xi_1 : ndarray, shape (2,)
+                Second chart point.
+        chart_1 : tuple
+                Chart index.
+
+        Returns
+        -------
+        xi_mean : ndarray, shape (2,)
+                Approximated mean coordinates.
+        chart_mean : tuple
+                Chart index for mean.
+        """
         dist_0, dist_1, path, path_len = self.approximate_shortest_path(
             xi_0, chart_0, xi_1, chart_1
         )
@@ -734,6 +1058,27 @@ class klein_atlas:
         n_iters=500,
         dist_max=1.0,
     ):
+        """
+        Integrate convex/concave principal flows and compute separating principal boundary.
+
+        Parameters
+        ----------
+        xi_init_pos, xi_init_neg : ndarray, shape (2,)
+                Initial chart tangent coordinates for positive/negative.
+        chart_init_pos, chart_init_neg : tuple
+                Chart indices for positive/negative.
+        stepsize : float
+                Euler step.
+        n_iters : int
+                Number of boundary iterations.
+        dist_max : float
+                Maximum metric cutoff for neighbors.
+
+        Returns
+        -------
+        tuple of lists
+                Trajectory logs for positive, negative, and boundary points and vectors.
+        """
         # Initialization for ideal flows
         ### Positive flow
         xi_pos = xi_init_pos.copy()
@@ -863,6 +1208,23 @@ class klein_atlas:
         )
 
     def x_amb_vec_chart_to_meta_tan_project(self, x, amb_vec, chart):
+        """
+        Project ambient tangent vector back to chart tangent coordinates.
+
+        Parameters
+        ----------
+        x : ndarray, shape (9,)
+                Ambient point.
+        amb_vec : ndarray, shape (9,)
+                Ambient tangent vector.
+        chart : tuple
+                Chart indices.
+
+        Returns
+        -------
+        xi_prime : ndarray, shape (2,)
+                Tangent vector in chart coordinates.
+        """
         L = self.L_dict[chart]
         center = self.center_dict[chart]
         xi = L.T @ (x - center)
@@ -879,6 +1241,25 @@ class klein_atlas:
         return jac_mat_pinv @ amb_vec
 
     def logarithm_through_graph(self, xi_0, chart_0, xi_1, chart_1, show=False):
+        """
+        Construct Riemannian logarithm from xi_0 to xi_1 using mesh graph proxy.
+
+        Parameters
+        ----------
+        xi_0, xi_1 : ndarray, shape (2,)
+                Start and end chart coordinates.
+        chart_0, chart_1 : tuple
+                Chart indices.
+        show : bool, optional
+                Display diagnostic output (default: False).
+
+        Returns
+        -------
+        xi_prime : ndarray, shape (2,)
+                Logarithm vector in tangent coordinates.
+        dist : float
+                Geodesic distance accumulated.
+        """
         dist_0, dist_1, path, path_length = self.approximate_shortest_path(
             xi_0, chart_0, xi_1, chart_1
         )
@@ -916,6 +1297,27 @@ class klein_atlas:
         return xi_prime, dist
 
     def vector_transport_through_graph(self, xi_0, chart_0, xi_1, chart_1, xi_prime):
+        """
+        Transport a vector to a new chart, using mesh graph path as proxy.
+
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                Start chart coordinates.
+        chart_0 : tuple
+                Chart indices.
+        xi_1 : ndarray, shape (2,)
+                Destination chart coordinates.
+        chart_1 : tuple
+                Chart indices.
+        xi_prime : ndarray, shape (2,)
+                Initial tangent vector.
+
+        Returns
+        -------
+        xi_prime_transported : ndarray, shape (2,)
+                Tangent vector after transport.
+        """
         dist_0, dist_1, path, path_length = self.approximate_shortest_path(
             xi_0, chart_0, xi_1, chart_1
         )
@@ -937,6 +1339,27 @@ class klein_atlas:
         return xi_prime_temp
 
     def vector_transport_hop(self, xi_0, chart_0, xi_1, chart_1, xi_prime):
+        """
+        Transport a vector for a single hop between charts (not true parallel transport).
+
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                Current chart coordinates.
+        chart_0 : tuple
+                Chart indices.
+        xi_1 : ndarray, shape (2,)
+                Next chart coordinates.
+        chart_1 : tuple
+                Chart indices.
+        xi_prime : ndarray, shape (2,)
+                Current tangent vector.
+
+        Returns
+        -------
+        xi_prime_next : ndarray, shape (2,)
+                Vector after local transport.
+        """
         # TODO: try to make this actual parallel transport; currently
         # is just a general vector transport
         if chart_0 == chart_1:
@@ -948,6 +1371,25 @@ class klein_atlas:
             return to_return
 
     def construct_geo_dist_mat(self, X, N, chart_assignments, Xi_dict):
+        """
+        Build matrix of geodesic distances between all pairs of points using mesh graph.
+
+        Parameters
+        ----------
+        X : ndarray, shape (N, 9)
+                Point cloud.
+        N : int
+                Number of points.
+        chart_assignments : ndarray, shape (N, 2)
+                Chart assignment indices.
+        Xi_dict : dict
+                Dictionary of tangent coordinates in all charts.
+
+        Returns
+        -------
+        dist_mat : ndarray, shape (N, N)
+                Matrix of pairwise geodesic distances.
+        """
         dist_mat = np.zeros((N, N))
         for j in tqdm(range(N)):
             chart = tuple(chart_assignments[j, :])
@@ -966,6 +1408,25 @@ class klein_atlas:
         return dist_mat
 
     def riem_inner_prod(self, xi_prime_a, xi_prime_b, xi, chart):
+        """
+        Compute Riemannian inner product of tangent vectors at a chart location.
+
+        Parameters
+        ----------
+        xi_prime_a : ndarray, shape (2,)
+                First tangent vector.
+        xi_prime_b : ndarray, shape (2,)
+                Second tangent vector.
+        xi : ndarray, shape (2,)
+                Base chart coordinates.
+        chart : tuple
+                Chart indices.
+
+        Returns
+        -------
+        prod : float
+                Riemannian inner product.
+        """
         K = self.K_dict[chart]
         d, _, nmd = K.shape
         mat = np.eye(d)
@@ -977,20 +1438,42 @@ class klein_atlas:
 
     def get_optimal_lambda(self, xi, xi_prime_0, xi_prime_1, xi_prime_2, chart):
         """
-        a11 = self.riem_inner_prod(xi_prime_1, xi_prime_1,
-                        xi, chart)
-        a12 = self.riem_inner_prod(xi_prime_1, xi_prime_2,
-                        xi, chart)
-        a22 = self.riem_inner_prod(xi_prime_2, xi_prime_2,
-                        xi, chart)
-        diff = xi_prime_1 - xi_prime_2
-        eta = self.riem_inner_prod(xi_prime_0, diff, xi, chart)
-        lam = (eta + a22 - a12) / (a11 + a22 - 2*a12)
-        print(lam)
+        Compute optimal mixing parameter (lambda) for principal boundary direction.
+
+        Parameters
+        ----------
+        xi : ndarray, shape (2,)
+                Base chart coordinates.
+        xi_prime_0, xi_prime_1, xi_prime_2 : ndarray, shape (2,)
+                Tangent vectors.
+        chart : tuple
+                Chart indices.
+
+        Returns
+        -------
+        lam : float
+                Optimal mixing coefficient (currently returns 0.5 for reasons described in paper).
         """
         return 0.5
 
     def get_points_for_spectrum(self, xi_0, chart, dist_max=1.0):
+        """
+        Identify points within radius for boundary flow spectrum evaluation.
+
+        Parameters
+        ----------
+        xi_0 : ndarray, shape (2,)
+                Base chart coordinates.
+        chart : tuple
+                Chart indices.
+        dist_max : float
+                Maximum ambient cutoff.
+
+        Returns
+        -------
+        to_keep_fr : ndarray, shape (N,)
+                Boolean mask for selected points.
+        """
         # Prune away points too far by ambient metric
         x_0 = self.xi_chart_to_ambient(xi_0, chart)
         X_0 = x_0.reshape(1, 9)
@@ -1009,15 +1492,24 @@ class klein_atlas:
         return to_keep_fr
 
 
-def weight_fun(L_1, L_2):
-    inner = L_1.T @ L_2
-    Lam_sqr, _ = np.linalg.eigh(inner @ inner.T)
-    Lam = np.sqrt(Lam_sqr)
-    arccos = np.arccos(Lam)
-    return np.dot(arccos, arccos)
-
-
 def naive_approximate_dist(xi_0, xi_1, K):
+    """
+    Approximate geodesic distance between two chart coordinates using quadratic expansion.
+
+    Parameters
+    ----------
+    xi_0 : ndarray, shape (2,)
+            Starting chart coordinates.
+    xi_1 : ndarray, shape (2,)
+            Ending chart coordinates.
+    K : ndarray
+            Quadratic terms tensor for the chart's local expansion.
+
+    Returns
+    -------
+    dist : float
+    Approximate geodesic distance.
+    """
     # Initial parameters
     d, _, nmd = K.shape
     xi_dot = xi_1 - xi_0
@@ -1061,80 +1553,3 @@ def naive_approximate_dist(xi_0, xi_1, K):
             return (summand_a + summand_b) / denom
         else:
             return 0.0
-
-    def get_points_for_spectrum(self, xi_0, chart, dist_max=1.0):
-        # Prune away points too far by ambient metric
-        x_0 = self.xi_chart_to_ambient(xi_0, chart)
-        X_0 = x_0.reshape(1, 9)
-        dist_vec = euclidean_distances(X_0, self.X_neg)[0, :]
-        to_keep = dist_vec <= dist_max
-        to_keep_fr = to_keep.copy()
-        for j in range(self.N_neg):
-            if to_keep[j]:
-                chart_otra = tuple(self.chart_assignments_neg[j, :])
-                xi_otra = self.Xi_neg_dict[chart_otra][j, :]
-                xi_prime, dist = self.logarithm_through_graph(
-                    xi_0, chart, xi_otra, chart_otra
-                )
-                if dist >= dist_max:
-                    to_keep_fr[j] = False
-        return to_keep_fr
-
-
-def theta_phi_grad_from_sympy(theta, phi):
-    df_dt = k9_t_fun(theta, phi).reshape(9)
-    df_dp = k9_p_fun(theta, phi).reshape(9)
-    return np.vstack([df_dt, df_dp])
-
-
-def find_closest_theta_phi(x, n_iters=1000, eps=1e-8, alpha=0.1, theta_0=0, phi_0=0):
-    theta = theta_0
-    phi = phi_0
-    for _ in range(n_iters):
-        pos = k9_fun(theta, phi).reshape(9)
-        grad_pos = theta_phi_grad_from_sympy(theta, phi)
-        grad_dist = grad_pos @ (pos - x)
-        jump = -alpha * grad_dist
-        del_theta, del_phi = jump
-        theta += del_theta
-        phi += del_phi
-        # modular equivalence
-        theta = theta % np.pi
-        phi = phi % twopi
-        if np.linalg.norm(grad_dist) <= eps:
-            break
-    return theta, phi
-
-
-# Matrix of points on K9 for brute determination of
-# closest point
-N = int(1e4)
-rtN = 100
-thetas = np.linspace(0, np.pi, rtN)
-phis = np.linspace(0, twopi, rtN)
-theta_phi = np.zeros((N, 2))
-k9_pts = np.zeros((N, 9))
-ind = 0
-print("Computing brute matrix...")
-for theta in tqdm(thetas):
-    for phi in phis:
-        theta_phi[ind, 0] = theta
-        theta_phi[ind, 1] = phi
-        k9_pts[ind, :] = k9_fun(theta, phi).reshape(9)
-        ind += 1
-print("Done")
-
-
-def find_closest_theta_phi_brute(x):
-    X = x.reshape(1, 9)
-    dist_vec = euclidean_distances(X, k9_pts)[0, :]
-    ind = np.argmin(dist_vec)
-    theta, phi = theta_phi[ind, :]
-    return theta, phi
-
-
-def get_jacobian(theta, phi):
-    grad_t = k9_t_fun(theta, phi).reshape(9)
-    grad_p = k9_p_fun(theta, phi).reshape(9)
-    grad = np.vstack([grad_t, grad_p]).T
-    return grad
