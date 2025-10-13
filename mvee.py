@@ -42,7 +42,7 @@ def mvee(X):
     constraints.append(P >> 0)
     ##### Z lower-triangular
     for j in range(d):
-        for k in range(j+1, d):
+        for k in range(j + 1, d):
             constraints.append(Z[j, k] == 0)
 
     # Create and solve problem
