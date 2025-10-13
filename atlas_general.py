@@ -1,8 +1,5 @@
 from collections import OrderedDict
 import os
-import pickle
-import itertools as it
-import json
 
 from numba import float32, float64, jit
 import numpy as np
@@ -10,426 +7,884 @@ import networkx as nx
 from sklearn.metrics.pairwise import euclidean_distances
 from tqdm import tqdm
 
-from manifold_utils import LazyNeretinConvolution, h_mat_to_trilinear, \
-				quad_fit_full, \
-				get_quadratic_and_const_terms, \
-				NeretinSmallError, \
-				sample_from_ellipsoid_individual
+from manifold_utils import h_mat_to_trilinear, get_quadratic_and_const_terms
 
 NoneType = type(None)
 
+
 @jit([float64[:](float64[:]), float64[:](float32[:])], nopython=True)
 def get_quadratic_terms(x):
-	x = x.astype(np.float64)
-	d = len(x)
-	n_terms = d * (d + 1) // 2
-	# np.empty creates contiguous arrays by default
-	result = np.empty(n_terms, dtype=x.dtype)
-	idx = 0
-	for j in range(d):
-		for k in range(j, d):
-			result[idx] = x[j] * x[k]
-			idx += 1
-	return result
+    """
+    Compute all unique quadratic monomials (including squares and cross terms) of entries in the input vector.
+
+    Parameters
+    ----------
+    x : np.ndarray (float32 or float64)
+            Input vector of shape (d,). Should represent local coordinates.
+
+    Returns
+    -------
+    result : np.ndarray
+            A contiguous array containing all unique quadratic terms (x_i * x_j for i <= j).
+
+    Notes
+    -----
+    Efficiently used for constructing higher-order polynomial features or for modeling quadratic approximations in local charts.
+    The number of terms is d * (d + 1) // 2 for dimension d.
+    """
+    x = x.astype(np.float64)
+    d = len(x)
+    n_terms = d * (d + 1) // 2
+    # np.empty creates contiguous arrays by default
+    result = np.empty(n_terms, dtype=x.dtype)
+    idx = 0
+    for j in range(d):
+        for k in range(j, d):
+            result[idx] = x[j] * x[k]
+            idx += 1
+    return result
+
 
 class MemoryFIFOEnumeration:
-	def __init__(self, start, eps, boundary_fun):
-		# Dimensionaliity of the grid
-		self.d = len(start)
-		# Width of the grid
-		self.eps = eps
-		# FIFO queue
-		self.candidates = []
-		self.candidates.append(tuple(start))
-		# Set of points already visited
-		self.visited = set()
-		self.visited.add(tuple(start.astype(int)))
-		# Grid displacements for generating new observations
-		self.generators = []
-		for j in range(self.d):
-			for sign in [-1, 1]:
-				dx = np.zeros(self.d, dtype=int)
-				dx[j] = sign
-				self.generators.append(dx)
-		# Boundary function for determining whether to
-		# generate children
-		self.boundary_fun = boundary_fun
+    """
+    FIFO-based enumerator for discovering grid points in a discrete neighborhood, given boundary criteria.
 
-	def enqueue(self, obj):
-		if not (obj in self.visited):
-			self.candidates.append(obj)
+    Used to explore all epsilon-multiples of integer grid points within a region specified by a boundary function.
+    Useful for systematic sampling in local parameter spaces of a manifold chart.
 
-	def dequeue(self):
-		candidate = self.candidates.pop(0)
-		cand_vec = np.array(candidate, dtype=int)
-		b_val = self.boundary_fun(self.eps * cand_vec)
-		if b_val < 0:
-			for gen_vec in self.generators:
-				child_vec = cand_vec + gen_vec
-				child = tuple(child_vec)
-				self.enqueue(child)
-				self.visited.add(child)
+    Attributes
+    ----------
+    d : int
+            Dimensionality of the grid (usually that of the chart).
+    eps : float
+            Grid scaling parameter; spacing between points.
+    boundary_fun : Callable
+            Function (vector -> scalar) to determine if further expansion should occur.
+    candidates : list of tuple
+            Points pending expansion.
+    visited : set of tuple
+            Points already discovered and marked.
 
-	def enumerate(self):
-		while len(self.candidates) > 0:
-			self.dequeue()
+    Methods
+    -------
+    enqueue(obj):
+            Add a point to the exploration queue if not yet visited.
+    dequeue():
+            Expand current point, enqueue children if within boundary.
+    enumerate():
+            Run full exploration until no new grid points are found.
+
+    Example usage
+    -------------
+    Used by AtlasGeneral to sample points within a chart neighborhood satisfying the chart's boundary function.
+    """
+
+    def __init__(self, start, eps, boundary_fun):
+        # Dimensionaliity of the grid
+        self.d = len(start)
+        # Width of the grid
+        self.eps = eps
+        # FIFO queue
+        self.candidates = []
+        self.candidates.append(tuple(start))
+        # Set of points already visited
+        self.visited = set()
+        self.visited.add(tuple(start.astype(int)))
+        # Grid displacements for generating new observations
+        self.generators = []
+        for j in range(self.d):
+            for sign in [-1, 1]:
+                dx = np.zeros(self.d, dtype=int)
+                dx[j] = sign
+                self.generators.append(dx)
+        # Boundary function for determining whether to
+        # generate children
+        self.boundary_fun = boundary_fun
+
+    def enqueue(self, obj):
+        if obj not in self.visited:
+            self.candidates.append(obj)
+
+    def dequeue(self):
+        candidate = self.candidates.pop(0)
+        cand_vec = np.array(candidate, dtype=int)
+        b_val = self.boundary_fun(self.eps * cand_vec)
+        if b_val < 0:
+            for gen_vec in self.generators:
+                child_vec = cand_vec + gen_vec
+                child = tuple(child_vec)
+                self.enqueue(child)
+                self.visited.add(child)
+
+    def enumerate(self):
+        while len(self.candidates) > 0:
+            self.dequeue()
+
 
 class AtlasGeneral:
-	def __init__(self, d, D, identify_chart_from_brute=False,
-			linear_to_ambient=False):
-		# basic assertions
-		assert isinstance(d, int)
+    """
+    Data structure for representing an approximation to a Riemannian manifold embedded in Euclidean space
+    using a collection of local quadratic charts.
 
-		# save input parameters
-		self.d = d
-		self.D = D
+    Stores neighborhoods ('charts'), local mappings, and transition functions, supporting sampling, chart
+    identification, geodesic approximations, and saving/loading operations.
 
-		# coordinate chart storage
-		self.chart_dict = OrderedDict()
+    Parameters
+    ----------
+    d : int
+            Intrinsic dimension of the manifold.
+    D : int
+            Dimension of the ambient Euclidean space.
+    identify_chart_from_brute : bool, optional
+            Whether to use brute-force nearest-neighbor method for chart identification (default: False).
+    linear_to_ambient : bool, optional
+            If True, only uses the linear map when computing ambient coordinates.
 
-		# auxiliary parameters
-		self.n_charts = 0
+    Attributes
+    ----------
+    chart_dict : OrderedDict
+            Stores chart parameters for all charts.
+    boundary_fun_dict : OrderedDict
+            Stores callable boundary functions for each chart.
+    K_dict : dict
+            Trilinear forms derived from chart quadratic terms.
+    n_charts : int
+            Active chart count.
 
-		# Store maps for transition boundaries
-		self.boundary_fun_dict = OrderedDict()
+    Methods (selected)
+    ------------------
+    chart_to_fun(...)
+            Evaluates how well a set of ambient points are described by a chart.
+    add_new_chart(...)
+            Add a new chart with specified parameters.
+    save_atlas(dirpath)
+            Saves all charts to a directory.
+    construct_dense_graph(...)
+            Constructs a graph of the manifold for shortest-path approximation.
+    shortest_path_cached(...)
+            Efficient shortest path retrieval between two sampled points.
+    identify_chart(...)
+            Choose best-fit chart index for a given ambient observation.
+    ingest_ambient_point(...)
+            Converts an ambient point to chart coordinates and chart index.
 
-		# Save trilinear forms from h_mat for convenience
-		self.K_dict = {}
+    Usage scenario
+    --------------
+    - Fit local charts to data sampled from a manifold.
+    - Use charts for local-to-global coordinate transforms, sampling, and pathfinding.
+    - Perform first-order Riemannian optimization routines
+    - Serialize atlas for persistent storage, and reload via `load_atlas`.
+    """
 
-		self.identify_chart_from_brute = identify_chart_from_brute
-		self.linear_to_ambient = linear_to_ambient
+    def __init__(self, d, D, identify_chart_from_brute=False, linear_to_ambient=False):
+        # basic assertions
+        assert isinstance(d, int)
 
-	def chart_to_fun(self, X, x_0, L, M, h_mat):
-		"""
-		X should be of shape (P, D), where D is the
-		ambient dimension and P is some positive integer
-		"""
-		# Translate such that x_0 is origin
-		X_trans = X - x_0
-		# Get tangential coordinates
-		Tau = X_trans @ L
-		# Get normal coordinates
-		Nu = X_trans @ M
-		# Get constant and quadratic monomials of
-		# tangential coordinates
-		Tau_sqr = get_quadratic_and_const_terms(Tau)
+        # save input parameters
+        self.d = d
+        self.D = D
 
-		# Compute distance between actual and computed
-		# normal coordinates
-		Nu_prime = Tau_sqr @ h_mat
-		return -np.linalg.norm(Nu - Nu_prime, axis=1)**2
+        # coordinate chart storage
+        self.chart_dict = OrderedDict()
 
-	def add_new_chart(self, x_0, L, M, h_mat, A, b, c):
-		self.chart_dict[self.n_charts] = (x_0, L, M, h_mat,
-							A, b, c)
-		boundary_fun = self.construct_boundary_fun(x_0, L, M,
-							h_mat, A, b, c)
-		b_0 = boundary_fun(np.zeros(self.d))
-		# Sometimes, origin of learned chart falls slightly
-		# out of boundary
-		self.boundary_fun_dict[self.n_charts] = boundary_fun
+        # auxiliary parameters
+        self.n_charts = 0
 
-		# Save trilinear form for convenience
-		K = h_mat_to_trilinear(h_mat)
-		self.K_dict[self.n_charts] = K
+        # Store maps for transition boundaries
+        self.boundary_fun_dict = OrderedDict()
 
-		self.n_charts += 1
+        # Save trilinear forms from h_mat for convenience
+        self.K_dict = {}
 
-	def save_atlas(self, dirpath):
-		"""
-		Save self using pickle module
-		"""
-		os.system(f"rm -rf {dirpath}")
-		os.system(f"mkdir {dirpath}")
-		for j in range(self.n_charts):
-			subdirpath = f"{dirpath}/chart_{j}"
-			os.system(f"mkdir {subdirpath}")
+        self.identify_chart_from_brute = identify_chart_from_brute
+        self.linear_to_ambient = linear_to_ambient
 
-			x_0, L, M, h_mat, A, b, c = self.chart_dict[j]
-			np.save(f"{subdirpath}/x_0.npy", x_0)
-			np.save(f"{subdirpath}/L.npy", L)
-			np.save(f"{subdirpath}/M.npy", M)
-			np.save(f"{subdirpath}/h_mat.npy", h_mat)
-			np.save(f"{subdirpath}/A.npy", A)
-			np.save(f"{subdirpath}/b.npy", b)
-			np.save(f"{subdirpath}/c.npy", c)
+    def chart_to_fun(self, X, x_0, L, M, h_mat):
+        """
+        Evaluate the log-probability (negative squared error in normal directions) that a set of ambient points X are modeled by a local chart.
 
-	def get_ind_to_chart(self):
-		assert self.n_charts > 0, "self.n_charts must be greater than zero."
-		# Collect logprobs associated with each chart as a list
-		Logprobs_pre = []
-		for j in range(self.n_charts):
-			x_0, L_p, M_p, h_mat, _, _, _ = self.chart_dict[j]
-			Logprobs_pre.append(self.chart_to_fun(self.X, x_0, L_p, M_p, h_mat))
+        Parameters
+        ----------
+        X : np.ndarray, shape (P, D)
+                Array of ambient points to evaluate.
+        x_0 : np.ndarray, shape (D,)
+                Chart origin in ambient space.
+        L : np.ndarray
+                Matrix mapping tangential directions.
+        M : np.ndarray
+                Matrix mapping to normal space.
+        h_mat : np.ndarray
+                Matrix of quadratic coefficients describing the chart.
 
-		# Reformat collection of logprobs as matrix
-		Logprobs = np.stack(Logprobs_pre).T
+        Returns
+        -------
+        scores : np.ndarray, shape (P,)
+                Negative squared norm error for each point, interpreted as log-probabilities.
+        """
+        # Translate such that x_0 is origin
+        X_trans = X - x_0
+        # Get tangential coordinates
+        Tau = X_trans @ L
+        # Get normal coordinates
+        Nu = X_trans @ M
+        # Get constant and quadratic monomials of
+        # tangential coordinates
+        Tau_sqr = get_quadratic_and_const_terms(Tau)
 
-		# Return index with highest log-probability
-		return np.argmin(Logprobs, axis=1)
+        # Compute distance between actual and computed
+        # normal coordinates
+        Nu_prime = Tau_sqr @ h_mat
+        return -(np.linalg.norm(Nu - Nu_prime, axis=1) ** 2)
 
-	def xi_chart_to_ambient(self, xi, chart):
-		x_0, L, M, h_mat, _, _, _ = self.chart_dict[chart]
-		xi_quad = get_quadratic_and_const_terms(xi)
-		quad_term = M @ h_mat.T @ xi_quad
-		lin_term = L @ xi
-		if self.linear_to_ambient:
-			return x_0 + lin_term
-		else:
-			return quad_term + lin_term + x_0
+    def add_new_chart(self, x_0, L, M, h_mat, A, b, c):
+        """
+        Add a new chart to the atlas with explicitly provided local model and boundary parameters.
 
-	def xi_ind_to_ambient(self, xi, ind):
-		# Get chart from ind
-		x_0, L_p, M_p, _, h_mat = self.chart_dict[ind]
-		return self.xi_chart_to_ambient(xi, x_0, L_p, M_p, h_mat)
+        Parameters
+        ----------
+        x_0 : np.ndarray, shape (D,)
+                Centerpoint of the chart in ambient (Euclidean) space. This serves as the origin for local coordinates.
+        L : np.ndarray, shape (D, d)
+                Stiefel matrix whose columns span the tangent space approximation at x_0. Used to project ambient points into chart coordinates.
+        M : np.ndarray, shape (D, D-d)
+                Orthogonal complement of L; columns span the normal space at x_0, orthogonal to the tangent space.
+        h_mat : np.ndarray, shape (number_quadratic_terms, D-d)
+                Matrix of constant and quadratic coefficients defining the quadratic polynomial mapping coordinates in the tangent space (columnspan of L) to normal coordinates (columnspan of M).
+        A : np.ndarray, shape (D, D)
+                Symmetric matrix, quadratic part of standard ellipsoid equation in ambient coordinates.
+        b : np.ndarray, shape (D,)
+                Linear part of standard ellipsoid equation.
+        c : float
+                Constant offset in ellipsoid equation.
 
-	def construct_boundary_fun(self, x_0, L, M, h_mat, A, b, c):
-		h_vec = h_mat[0, :]
-		H = h_mat[1:, :].T
-		if self.linear_to_ambient:
-			H = np.zeros(H.shape)
+        Notes
+        -----
+        The boundary of a chart neighborhood is defined by the quadratic form a*x^2 + b*x + c, describing an ellipsoid in the ambient space.
+        Quadratic maps relate tangent coordinates to normal coordinates for locally approximating the manifold geometry.
+        """
+        self.chart_dict[self.n_charts] = (x_0, L, M, h_mat, A, b, c)
+        boundary_fun = self.construct_boundary_fun(x_0, L, M, h_mat, A, b, c)
+        # Sometimes, origin of learned chart falls slightly
+        # out of boundary
+        self.boundary_fun_dict[self.n_charts] = boundary_fun
 
-		a = c + np.dot(x_0, A @ x_0) + np.dot(b, x_0)
-		a_1 = 2 * L.T @ A.T @ x_0 + L.T @ b
-		a_2 = 2 * H.T @ M.T @ A.T @ x_0 + H.T @ M.T @ b
-		A_2 = L.T @ A @ L
-		A_3 = 2 * L.T @ A @ M @ H
-		A_4 = H.T @ M.T @ A @ M @ H
+        # Save trilinear form for convenience
+        K = h_mat_to_trilinear(h_mat)
+        self.K_dict[self.n_charts] = K
 
-		a_1 = np.ascontiguousarray(a_1)
-		a_2 = np.ascontiguousarray(a_2)
-		A_2 = np.ascontiguousarray(A_2)
-		A_3 = np.ascontiguousarray(A_3)
-		A_4 = np.ascontiguousarray(A_4)
+        self.n_charts += 1
 
-		@jit([float64(float64[:]), float64(float32[:])], nopython=True)
-		def boundary_fun(tau):
-			tau = tau.astype(np.float64)
-			tau_quad = get_quadratic_terms(tau)
-			tau_quad = np.ascontiguousarray(tau_quad)
+    def save_atlas(self, dirpath):
+        """
+        Save all charts associated with this AtlasGeneral instance into a directory as individual files per chart.
 
-			quart = np.dot(tau_quad, np.dot(A_4, tau_quad))
-			cubic = np.dot(tau, A_3 @ tau_quad)
-			quad = np.dot(tau, A_2 @ tau)
-			quad_long = np.dot(a_2, tau_quad)
-			lin = np.dot(a_1, tau)
+        Meant to be read back into memory using the load_atlas function in this module.
 
-			return quart + cubic + quad + quad_long + lin + a
-		return boundary_fun
+        Parameters
+        ----------
+        dirpath : str
+                Target directory to store chart parameters.
+        """
+        os.system(f"rm -rf {dirpath}")
+        os.system(f"mkdir {dirpath}")
+        for j in range(self.n_charts):
+            subdirpath = f"{dirpath}/chart_{j}"
+            os.system(f"mkdir {subdirpath}")
 
-	def sample_uniformly_from_chart_by_ind(self, ind, eps=0.1):
-		start = np.zeros(self.d)
+            x_0, L, M, h_mat, A, b, c = self.chart_dict[j]
+            np.save(f"{subdirpath}/x_0.npy", x_0)
+            np.save(f"{subdirpath}/L.npy", L)
+            np.save(f"{subdirpath}/M.npy", M)
+            np.save(f"{subdirpath}/h_mat.npy", h_mat)
+            np.save(f"{subdirpath}/A.npy", A)
+            np.save(f"{subdirpath}/b.npy", b)
+            np.save(f"{subdirpath}/c.npy", c)
 
-		boundary_fun = self.boundary_fun_dict[ind]
-		memory_fifo_enumerator = MemoryFIFOEnumeration(start, eps,
-							boundary_fun)
-		memory_fifo_enumerator.enumerate()
+    def get_ind_to_chart(self):
+        """
+        Compute the index of the best-matching chart for each point in self.X.
 
-		Xi_pre = list(memory_fifo_enumerator.visited)
-		X_pre = []
-		for xi_pre in Xi_pre:
-			xi = eps * np.array(xi_pre)
-			x = self.xi_chart_to_ambient(xi, ind)
-			X_pre.append(x)
+        Returns
+        -------
+        indices : np.ndarray
+                Array of chart indices (one per point in self.X) identifying the chart with lowest error.
+        """
+        assert self.n_charts > 0, "self.n_charts must be greater than zero."
+        # Collect logprobs associated with each chart as a list
+        Logprobs_pre = []
+        for j in range(self.n_charts):
+            x_0, L_p, M_p, h_mat, _, _, _ = self.chart_dict[j]
+            Logprobs_pre.append(self.chart_to_fun(self.X, x_0, L_p, M_p, h_mat))
 
-		return np.vstack(X_pre)
+        # Reformat collection of logprobs as matrix
+        Logprobs = np.stack(Logprobs_pre).T
 
-	def get_num_params_aic(self):
-		# d for x_0
-		# dimension of special orthogonal group for
-		# L_p and M_p
-		# dimension of dxd symmetric matrices, times (n-d)
-		# (n-d) for constant translation terms
-		dim_SO_d = int(self.d*(self.d-1) / 2)
-		d_tri = int(self.d*(self.d+1) / 2)
-		Dmd = self.D - self.d
-		num_params_pre = self.d + dim_SO_d + Dmd*d_tri + Dmd
-		return self.n_charts * num_params_pre
+        # Return index with highest log-probability
+        return np.argmin(Logprobs, axis=1)
 
-	def get_model_aic(self):
-		half_logprobs = np.sum(self.max_logprobs)
-		half_aic = self.get_num_params_aic() - half_logprobs
-		return 2 * half_aic
+    def xi_chart_to_ambient(self, xi, chart):
+        """
+        Map local chart coordinates xi to an ambient Euclidean space location, accounting for quadratic corrections if enabled (i.e., if self.linear_to_ambient is False).
 
-	def identify_chart(self, x):
-		# Reshape x
-		X = x.reshape(1, self.D)
-		# Store losses
-		losses = []
-		for ind in range(self.n_charts):
-			x_0, L_p, M_p, h_mat, _, _, _ = self.chart_dict[ind]
-			loss = self.chart_to_fun(X, x_0, L_p, M_p, h_mat)
-			losses.append(loss[0])
+        Parameters
+        ----------
+        xi : np.ndarray, shape (d,)
+                Coordinates in chart.
+        chart : int
+                Chart index.
 
-		return np.argmin(losses)
+        Returns
+        -------
+        x : np.ndarray, shape (D,)
+                Embedded point in ambient space.
+        """
+        x_0, L, M, h_mat, _, _, _ = self.chart_dict[chart]
+        xi_quad = get_quadratic_and_const_terms(xi)
+        quad_term = M @ h_mat.T @ xi_quad
+        lin_term = L @ xi
+        if self.linear_to_ambient:
+            return x_0 + lin_term
+        else:
+            return quad_term + lin_term + x_0
 
-	def identify_chart_from_nearest_brute_point(self, x):
-		# TODO; add documentation
-		"""
-		Must first run construct_dense_graph
-		"""
-		return self.charts_brute[self.find_closest_brute_point(x)]
+    def xi_ind_to_ambient(self, xi, ind):
+        """
+        Map local chart coordinates xi to ambient coordinates using parameters from chart index ind.
 
-	def ingest_ambient_point_given_ind(self, x, ind):
-		x_0, L_p, _, _, _, _, _ = self.chart_dict[ind]
-		x_trans = x_0 - x
-		xi = L_p.T @ x_trans
-		return xi
+        Parameters
+        ----------
+        xi : np.ndarray
+                Local chart coordinates.
+        ind : int
+                Chart index.
 
-	def construct_dense_graph(self, delta=0.1, eps=1.0, add_edges=True):
-		"""Construct a fine mesh of the manifold by sampling from each
-		coordinate chart. Edge weights determined by ambient distance.
-		This graph is used to compute graph shortest-paths between points,
-		which are used as a proxy for geodesic paths and path-lengths."""
-		# Get points for graph vertices
-		X_pre = []
-		self.charts_brute = []
-		for chart in tqdm(range(self.n_charts)):
-			x_0, L, M, h_mat, A, b, c = self.chart_dict[chart]
-			boundary_fun = self.boundary_fun_dict[chart]
-			X_smol = self.sample_uniformly_from_chart_by_ind(chart,
-						eps=delta)
-			X_pre.append(X_smol)
-			self.charts_brute += X_smol.shape[0] * [chart]
-		X = np.vstack(X_pre)
+        Returns
+        -------
+        x : np.ndarray
+                Embedded point in ambient space.
+        """
+        # Get chart from ind
+        x_0, L_p, M_p, _, h_mat = self.chart_dict[ind]
+        return self.xi_chart_to_ambient(xi, x_0, L_p, M_p, h_mat)
 
-		# Generate graph
-		if add_edges:
-			n_brute = X.shape[0]
-			G = nx.Graph()
-			for j in tqdm(range(n_brute)):
-				X_j = X[j, :].reshape(1, self.D)
-				G.add_node(j)
-				dist_vec = euclidean_distances(X_j, X)[0, :]
-				for k in range(j+1, n_brute):
-					dist = dist_vec[k]
-					if dist <= eps:
-						G.add_edge(j, k, weight=dist)
-			self.G_brute = G
+    def construct_boundary_fun(self, x_0, L, M, h_mat, A, b, c):
+        """
+        Assemble a boundary (membership) function for chart neighborhoods, using quadratic, linear, and constant terms of an ellipsoid,
+        together with chart tangent and normal basis matrices.
 
-		self.X_brute = X
-		# Cache shortest paths between points in self.X_brute
-		self.shortest_path_cache = {}
+        Parameters
+        ----------
+        x_0 : np.ndarray, shape (D,)
+                Centerpoint of the chart in ambient space.
+        L : np.ndarray, shape (D, d)
+                Stiefel matrix spanning the tangent space at x_0.
+        M : np.ndarray, shape (D, D-d)
+                Matrix spanning the normal space at x_0, orthogonal to L.
+        h_mat : np.ndarray, shape (number_quadratic_terms, D-d)
+                Matrix of constant and quadratic terms used in local quadratic approximation from tangent to normal coordinates.
+        A : np.ndarray, shape (D, D)
+                Symmetric matrix specifying the quadratic part of the ellipsoid boundary in ambient coordinates.
+        b : np.ndarray, shape (D,)
+                Linear term of the ellipsoid boundary.
+        c : float
+                Constant offset of the ellipsoid boundary.
 
-	def shortest_path_cached(self, ind_0, ind_1):
-		"""Return shortest path as list of nodes; memoized to improve
-		performance. Must run construct_dense_graph method before calling
-		this method."""
-		key = (ind_0, ind_1)
-		try:
-			return self.shortest_path_cache[key]
-		except KeyError:
-			path = nx.shortest_path(self.G_brute, weight="weight",
-					source=ind_0, target=ind_1)
-			path_len = nx.shortest_path_length(self.G_brute,
-					weight="weight", source=ind_0,
-					target=ind_1)
-			self.shortest_path_cache[key] = (path, path_len)
+        Returns
+        -------
+        boundary_fun : Callable
+                Function which evaluates to a negative number inside the chart neighborhood (ellipsoid), and positive outside, as a function of local chart (tangent) coordinates.
 
-			return path, path_len
+        Notes
+        -----
+        The returned function post-composes the quadratic approximation of the chart with the geometric boundary given by the ellipsoid equation.
+        """
+        H = h_mat[1:, :].T
+        if self.linear_to_ambient:
+            H = np.zeros(H.shape)
 
-	def find_closest_brute_point(self, x):
-		"""Find the closest point to x in self.X_brute. This method
-		should only be called after calling the method
-		construct_dense_graph """
-		X = x.reshape(1, self.D)
-		dists = euclidean_distances(X, self.X_brute)[0, :]
-		return np.argmin(dists)
+        a = c + np.dot(x_0, A @ x_0) + np.dot(b, x_0)
+        a_1 = 2 * L.T @ A.T @ x_0 + L.T @ b
+        a_2 = 2 * H.T @ M.T @ A.T @ x_0 + H.T @ M.T @ b
+        A_2 = L.T @ A @ L
+        A_3 = 2 * L.T @ A @ M @ H
+        A_4 = H.T @ M.T @ A @ M @ H
 
-	def approximate_shortest_path(self, xi_0, chart_0, xi_1, chart_1):
-		"""Graph-shortest-path between two points in the atlas-graph.
-		Make sure that dense subgraph has already been sampled before
-		calling this method."""
-		x_0 = self.xi_chart_to_ambient(xi_0, chart_0)
-		x_1 = self.xi_chart_to_ambient(xi_1, chart_1)
-		ind_0 = self.find_closest_brute_point(x_0)
-		ind_1 = self.find_closest_brute_point(x_1)
-		x_prime_0 = self.X_brute[ind_0, :]
-		x_prime_1 = self.X_brute[ind_1, :]
-		dist_0 = np.linalg.norm(x_0 - x_prime_0)
-		dist_1 = np.linalg.norm(x_1 - x_prime_1)
-		try:
-			path_pre, path_len = self.shortest_path_cached(ind_0, ind_1)
-		except AttributeError:
-			raise AttributeError("Must run construct_dense_graph method before calling this method.")
-		path = path_pre.copy()
-		return dist_0, dist_1, path, path_len
+        a_1 = np.ascontiguousarray(a_1)
+        a_2 = np.ascontiguousarray(a_2)
+        A_2 = np.ascontiguousarray(A_2)
+        A_3 = np.ascontiguousarray(A_3)
+        A_4 = np.ascontiguousarray(A_4)
 
-	def ingest_ambient_point(self, x):
-		# Identify best chart
-		if self.identify_chart_from_brute:
-			ind = self.identify_chart_from_nearest_brute_point(x)
-		else:
-			ind = self.identify_chart(x)
-		# Ingest point
-		return self.ingest_ambient_point_given_ind(x, ind), ind
+        @jit([float64(float64[:]), float64(float32[:])], nopython=True)
+        def boundary_fun(tau):
+            tau = tau.astype(np.float64)
+            tau_quad = get_quadratic_terms(tau)
+            tau_quad = np.ascontiguousarray(tau_quad)
 
-	def xi_chart_to_L_meta(self, xi, chart):
-		"""Compute tangent plane in ambient space at a
-		point of the atlas-graph with respect to the local
-		quadratic approximation. See project writeup."""
-		# Compute gradient of normal components
-		normal_grads = []
-		_, L, M, _, _, _, _ = self.chart_dict[chart]
-		K = self.K_dict[chart]
-		for j in range(self.D - self.d):
-			K_mat = K[:, :, j]
-			normal_grads.append(K_mat @ xi)
-		normal_mat_pre = np.vstack(normal_grads)
-		normal_mat = 2*M @ normal_mat_pre
-		return normal_mat + L
+            quart = np.dot(tau_quad, np.dot(A_4, tau_quad))
+            cubic = np.dot(tau, A_3 @ tau_quad)
+            quad = np.dot(tau, A_2 @ tau)
+            quad_long = np.dot(a_2, tau_quad)
+            lin = np.dot(a_1, tau)
 
-	def xi_xi_prime_chart_to_meta_tan_plane(self, xi, xi_prime,
-						chart):
-		"""Takes point in coordinate chart of atlas-graph, together
-		with tangent vector at that point, and returns the
-		representation of the tangent vector in ambient space with
-		respect to the local quadratic approximation."""
-		mat = self.xi_chart_to_L_meta(xi, chart)
-		return mat @ xi_prime
+            return quart + cubic + quad + quad_long + lin + a
 
-	def ambient_vec_to_xi_prime(self, xi, chart, v):
-		# TODO: properly comment
-#		mat = self.xi_chart_to_L_meta(xi, chart)
-#		return mat.T @ v
-		_, L, _, _, _, _, _ = self.chart_dict[chart]
-		return L.T @ v
+        return boundary_fun
 
-	def forward_euler_iter(self, xi, chart, xi_prime,
-				stepsize=1.0):
-		xi += stepsize * xi_prime
-		boundary_fun = self.boundary_fun_dict[chart]
-		f = boundary_fun(xi)
-		if f >= 0:
-			xi, chart = self.transition_map(xi, chart)
+    def sample_uniformly_from_chart_by_ind(self, ind, eps=0.1):
+        """
+        Uniformly sample discrete points from the neighborhood defined by the chart at index ind.
 
-		return xi, chart
+        This is done along the grid of epsilon-multiples of the integer grid containing the origin, according to the class MemoryFIFOEnumeration.
 
-	def transition_map(self, xi, chart):
-		x = self.xi_chart_to_ambient(xi, chart)
-		xi, chart = self.ingest_ambient_point(x)
+        Parameters
+        ----------
+        ind : int
+                Chart index.
+        eps : float, optional
+                Grid spacing for discretization.
 
-		return xi, chart
+        Returns
+        -------
+        ambient_points : np.ndarray, shape (N, D)
+                Array of sampled ambient points lying within chart neighborhood.
+        """
+        start = np.zeros(self.d)
 
-def load_atlas(dirpath, d, D, identify_chart_from_brute=False,
-			linear_to_ambient=False):
-	atlas_obj = AtlasGeneral(d, D,
-				identify_chart_from_brute=identify_chart_from_brute,
-				linear_to_ambient=linear_to_ambient)
+        boundary_fun = self.boundary_fun_dict[ind]
+        memory_fifo_enumerator = MemoryFIFOEnumeration(start, eps, boundary_fun)
+        memory_fifo_enumerator.enumerate()
 
-	n_charts = len(os.listdir(dirpath))
-	for j in range(n_charts):
-		subdirpath = f"{dirpath}/chart_{j}"
+        Xi_pre = list(memory_fifo_enumerator.visited)
+        X_pre = []
+        for xi_pre in Xi_pre:
+            xi = eps * np.array(xi_pre)
+            x = self.xi_chart_to_ambient(xi, ind)
+            X_pre.append(x)
 
-		x_0 = np.load(f"{subdirpath}/x_0.npy")
-		L = np.load(f"{subdirpath}/L.npy")
-		M = np.load(f"{subdirpath}/M.npy")
-		h_mat = np.load(f"{subdirpath}/h_mat.npy")
-		A = np.load(f"{subdirpath}/A.npy")
-		b = np.load(f"{subdirpath}/b.npy")
-		c = np.load(f"{subdirpath}/c.npy")
+        return np.vstack(X_pre)
 
-		atlas_obj.add_new_chart(x_0, L, M, h_mat,
-					A, b, c)
+    def get_num_params_aic(self):
+        """
+        Return the total number of model parameters for the Atlas, calculated for Akaike Information Criterion (AIC).
 
-	return atlas_obj
+        Returns
+        -------
+        num_params : int
+                Number of parameters across all charts.
+        """
+        # d for x_0;
+        # dimension of special orthogonal group for
+        # L_p and M_p;
+        # dimension of dxd symmetric matrices, times (n-d)
+        # (n-d) for constant translation terms.
+        dim_SO_d = int(self.d * (self.d - 1) / 2)
+        d_tri = int(self.d * (self.d + 1) / 2)
+        Dmd = self.D - self.d
+        num_params_pre = self.d + dim_SO_d + Dmd * d_tri + Dmd
+        return self.n_charts * num_params_pre
+
+    def get_model_aic(self):
+        """
+        Compute the Akaike Information Criterion (AIC) value for the atlas model.
+        Uses currently cached log-probabilities and chart parameter count.
+
+        Returns
+        -------
+        aic_value : float
+                Akaike Information Criterion score for model selection.
+        """
+        half_logprobs = np.sum(self.max_logprobs)
+        half_aic = self.get_num_params_aic() - half_logprobs
+        return 2 * half_aic
+
+    def identify_chart(self, x):
+        """
+        Determine which chart best fits the specified ambient point x by evaluating fit loss over all charts.
+
+        Parameters
+        ----------
+        x : np.ndarray, shape (D,)
+                Point in ambient space to identify.
+
+        Returns
+        -------
+        chart_index : int
+                Index of optimal chart for describing x.
+        """
+        # Reshape x
+        X = x.reshape(1, self.D)
+        # Store losses
+        losses = []
+        for ind in range(self.n_charts):
+            x_0, L_p, M_p, h_mat, _, _, _ = self.chart_dict[ind]
+            loss = self.chart_to_fun(X, x_0, L_p, M_p, h_mat)
+            losses.append(loss[0])
+
+        return np.argmin(losses)
+
+    def identify_chart_from_nearest_brute_point(self, x):
+        """
+        Identify the chart containing the closest precomputed mesh point to the input ambient point x.
+        Requires that the atlas's dense graph has been constructed.
+
+        Parameters
+        ----------
+        x : np.ndarray
+                Ambient space point.
+
+        Returns
+        -------
+        chart_index : int
+                Index of nearest neighbor's chart.
+        """
+        return self.charts_brute[self.find_closest_brute_point(x)]
+
+    def ingest_ambient_point_given_ind(self, x, ind):
+        """
+        Convert an ambient point x into local coordinates within chart ind.
+
+        Parameters
+        ----------
+        x : np.ndarray, shape (D,)
+                Point in ambient space.
+        ind : int
+                Index of chart to use.
+
+        Returns
+        -------
+        xi : np.ndarray
+                Local coordinates in chart.
+        """
+        x_0, L_p, _, _, _, _, _ = self.chart_dict[ind]
+        x_trans = x_0 - x
+        xi = L_p.T @ x_trans
+        return xi
+
+    def construct_dense_graph(self, delta=0.1, eps=1.0, add_edges=True):
+        """
+        Generate a fine mesh of the manifold using atlas charts and construct a weighted graph whose edge weights reflect ambient Euclidean distances.
+
+        Utilizes the class MemoryFIFOEnumeration.
+
+        Parameters
+        ----------
+        delta : float, optional
+                Grid spacing for sampling points.
+        eps : float, optional
+                Maximum edge length for graph connectivity.
+        add_edges : bool, optional
+                Whether to create graph edges.
+
+        Returns
+        -------
+        None
+                Sets up self.X_brute, self.G_brute, self.charts_brute for internal computations.
+        """
+        # Get points for graph vertices
+        X_pre = []
+        self.charts_brute = []
+        for chart in tqdm(range(self.n_charts)):
+            x_0, L, M, h_mat, A, b, c = self.chart_dict[chart]
+            X_smol = self.sample_uniformly_from_chart_by_ind(chart, eps=delta)
+            X_pre.append(X_smol)
+            self.charts_brute += X_smol.shape[0] * [chart]
+        X = np.vstack(X_pre)
+
+        # Generate graph
+        if add_edges:
+            n_brute = X.shape[0]
+            G = nx.Graph()
+            for j in tqdm(range(n_brute)):
+                X_j = X[j, :].reshape(1, self.D)
+                G.add_node(j)
+                dist_vec = euclidean_distances(X_j, X)[0, :]
+                for k in range(j + 1, n_brute):
+                    dist = dist_vec[k]
+                    if dist <= eps:
+                        G.add_edge(j, k, weight=dist)
+            self.G_brute = G
+
+        self.X_brute = X
+        # Cache shortest paths between points in self.X_brute
+        self.shortest_path_cache = {}
+
+    def shortest_path_cached(self, ind_0, ind_1):
+        """
+        Retrieve or compute the shortest path and path length between two discretized mesh points (by node index).
+        Paths are memoized for performance.
+
+        Parameters
+        ----------
+        ind_0, ind_1 : int
+                Node indices in the atlas mesh.
+
+        Returns
+        -------
+        path : list of int
+                Sequence of node indices in the shortest path.
+        path_len : float
+                Total path length.
+        """
+        key = (ind_0, ind_1)
+        try:
+            return self.shortest_path_cache[key]
+        except KeyError:
+            path = nx.shortest_path(
+                self.G_brute, weight="weight", source=ind_0, target=ind_1
+            )
+            path_len = nx.shortest_path_length(
+                self.G_brute, weight="weight", source=ind_0, target=ind_1
+            )
+            self.shortest_path_cache[key] = (path, path_len)
+
+            return path, path_len
+
+    def find_closest_brute_point(self, x):
+        """
+        Find the node index corresponding to the closest mesh point (on the atlas graph) to the ambient point x.
+
+        Parameters
+        ----------
+        x : np.ndarray, shape (D,)
+                Point in ambient space.
+
+        Returns
+        -------
+        ind : int
+                Index of closest node in atlas graph mesh.
+        """
+        X = x.reshape(1, self.D)
+        dists = euclidean_distances(X, self.X_brute)[0, :]
+        return np.argmin(dists)
+
+    def approximate_shortest_path(self, xi_0, chart_0, xi_1, chart_1):
+        """
+        Approximate geodesic path on the manifold between two given atlas chart coordinates by mapping to mesh points and using graph shortest-path.
+
+        Parameters
+        ----------
+        xi_0, xi_1 : np.ndarray
+                Local coordinates of start/end points in their respective charts.
+        chart_0, chart_1 : int
+                Chart indices for start/end points.
+
+        Returns
+        -------
+        dist_0 : float
+                Distance from start point to its nearest mesh point.
+        dist_1 : float
+                Distance from end point to its nearest mesh point.
+        path : list of int
+                Sequence of mesh nodes representing the path.
+        path_len : float
+                Total path length through the mesh (approximate geodesic).
+        """
+        x_0 = self.xi_chart_to_ambient(xi_0, chart_0)
+        x_1 = self.xi_chart_to_ambient(xi_1, chart_1)
+        ind_0 = self.find_closest_brute_point(x_0)
+        ind_1 = self.find_closest_brute_point(x_1)
+        x_prime_0 = self.X_brute[ind_0, :]
+        x_prime_1 = self.X_brute[ind_1, :]
+        dist_0 = np.linalg.norm(x_0 - x_prime_0)
+        dist_1 = np.linalg.norm(x_1 - x_prime_1)
+        try:
+            path_pre, path_len = self.shortest_path_cached(ind_0, ind_1)
+        except AttributeError:
+            raise AttributeError(
+                "Must run construct_dense_graph method before calling this method."
+            )
+        path = path_pre.copy()
+        return dist_0, dist_1, path, path_len
+
+    def ingest_ambient_point(self, x):
+        """
+        Convert an ambient point x into local chart coordinates, automatically selecting the most appropriate chart.
+
+        Parameters
+        ----------
+        x : np.ndarray, shape (D,)
+                Point in ambient space.
+
+        Returns
+        -------
+        xi : np.ndarray
+                Local chart coordinates.
+        ind : int
+                Chart index used for conversion.
+        """
+        # Identify best chart
+        if self.identify_chart_from_brute:
+            ind = self.identify_chart_from_nearest_brute_point(x)
+        else:
+            ind = self.identify_chart(x)
+        # Ingest point
+        return self.ingest_ambient_point_given_ind(x, ind), ind
+
+    def xi_chart_to_L_meta(self, xi, chart):
+        """
+        Compute ambient space tangent directions at position xi in the given chart, according to the local quadratic model.
+
+        Parameters
+        ----------
+        xi : np.ndarray
+                Point in local chart coordinates.
+        chart : int
+                Chart index.
+
+        Returns
+        -------
+        tangent_matrix : np.ndarray
+                Matrix mapping local tangent vectors to ambient space.
+        """
+        # Compute gradient of normal components
+        normal_grads = []
+        _, L, M, _, _, _, _ = self.chart_dict[chart]
+        K = self.K_dict[chart]
+        for j in range(self.D - self.d):
+            K_mat = K[:, :, j]
+            normal_grads.append(K_mat @ xi)
+        normal_mat_pre = np.vstack(normal_grads)
+        normal_mat = 2 * M @ normal_mat_pre
+        return normal_mat + L
+
+    def xi_xi_prime_chart_to_meta_tan_plane(self, xi, xi_prime, chart):
+        """
+        Map a tangent vector at position xi in a chart to its representation in ambient space.
+
+        Parameters
+        ----------
+        xi : np.ndarray
+                Local coordinates of base point.
+        xi_prime : np.ndarray
+                Tangent vector at base point.
+        chart : int
+                Chart index.
+
+        Returns
+        -------
+        ambient_tangent : np.ndarray
+                Tangent vector represented in ambient space using quadratic approximation.
+        """
+        mat = self.xi_chart_to_L_meta(xi, chart)
+        return mat @ xi_prime
+
+    def ambient_vec_to_xi_prime(self, xi, chart, v):
+        """
+        Convert an ambient space vector to local tangent chart coordinates at a given location.
+
+        Parameters
+        ----------
+        xi : np.ndarray
+                Point in chart.
+        chart : int
+                Chart index.
+        v : np.ndarray
+                Ambient space direction vector.
+
+        Returns
+        -------
+        xi_prime : np.ndarray
+                Tangent vector in chart coordinates.
+        """
+        _, L, _, _, _, _, _ = self.chart_dict[chart]
+        return L.T @ v
+
+    def forward_euler_iter(self, xi, chart, xi_prime, stepsize=1.0):
+        """
+        Perform one step of forward Euler integration for a chart tangent vector, transitioning charts if the step exits the chart boundary.
+
+        Parameters
+        ----------
+        xi : np.ndarray
+                Start chart coordinates.
+        chart : int
+                Chart index.
+        xi_prime : np.ndarray
+                Tangent vector to follow.
+        stepsize : float, optional
+                Integration step size.
+
+        Returns
+        -------
+        xi_new : np.ndarray
+                Updated chart coordinates.
+        chart_new : int
+                Chart index after possible transition.
+        """
+        xi += stepsize * xi_prime
+        boundary_fun = self.boundary_fun_dict[chart]
+        f = boundary_fun(xi)
+        if f >= 0:
+            xi, chart = self.transition_map(xi, chart)
+
+        return xi, chart
+
+    def transition_map(self, xi, chart):
+        """
+        If a point in local coordinates crosses the chart boundary, transition to a new chart and map its position accordingly.
+
+        Parameters
+        ----------
+        xi : np.ndarray
+                Chart coordinates before transition.
+        chart : int
+                Chart index before transition.
+
+        Returns
+        -------
+        xi_new : np.ndarray
+                Chart coordinates after transition.
+        chart_new : int
+                Updated chart index.
+        """
+        x = self.xi_chart_to_ambient(xi, chart)
+        xi, chart = self.ingest_ambient_point(x)
+
+        return xi, chart
+
+
+def load_atlas(dirpath, d, D, identify_chart_from_brute=False, linear_to_ambient=False):
+    """
+    Load an AtlasGeneral instance from saved charts in a directory.
+
+    Parameters
+    ----------
+    dirpath : str
+            Path to the directory containing chart subdirectories.
+    d : int
+            Intrinsic dimension of the manifold.
+    D : int
+            Ambient dimension.
+    identify_chart_from_brute : bool, optional
+            Use brute nearest neighbor for chart selection. Default False.
+    linear_to_ambient : bool, optional
+            Use only linear part for ambient mapping. Default False.
+
+    Returns
+    -------
+    atlas_obj : AtlasGeneral
+            Instance populated with loaded chart data.
+    """
+    atlas_obj = AtlasGeneral(
+        d,
+        D,
+        identify_chart_from_brute=identify_chart_from_brute,
+        linear_to_ambient=linear_to_ambient,
+    )
+
+    n_charts = len(os.listdir(dirpath))
+    for j in range(n_charts):
+        subdirpath = f"{dirpath}/chart_{j}"
+
+        x_0 = np.load(f"{subdirpath}/x_0.npy")
+        L = np.load(f"{subdirpath}/L.npy")
+        M = np.load(f"{subdirpath}/M.npy")
+        h_mat = np.load(f"{subdirpath}/h_mat.npy")
+        A = np.load(f"{subdirpath}/A.npy")
+        b = np.load(f"{subdirpath}/b.npy")
+        c = np.load(f"{subdirpath}/c.npy")
+
+        atlas_obj.add_new_chart(x_0, L, M, h_mat, A, b, c)
+
+    return atlas_obj
