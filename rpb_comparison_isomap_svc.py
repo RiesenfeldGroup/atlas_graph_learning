@@ -1,12 +1,9 @@
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib import colormaps
-from matplotlib.cm import ScalarMappable
 from sklearn.manifold import Isomap
 from sklearn.svm import SVC
-from tqdm import tqdm
 
-from yao_utils import *
+from yao_utils import find_closest_theta_phi_brute
+
 
 def rpb_comparison_isomap_svc():
     # Load data for fitting transform
@@ -21,16 +18,11 @@ def rpb_comparison_isomap_svc():
     isomap = Isomap()
     Y = isomap.fit_transform(X)
 
-    data_dir="data/klein_synthetic"
-    save_dir="data/polar_boundaries"
+    data_dir = "data/klein_synthetic"
+    save_dir = "data/polar_boundaries"
 
-    patches_pos = np.load(data_dir+"/patches_pos_razor_big.npy")
-    patches_neg = np.load(data_dir+"/patches_neg_razor_big.npy")
-
-    thetas_pos = np.load(data_dir+"/thetas_pos_razor_big.npy")
-    phis_pos = np.load(data_dir+"/phis_pos_razor_big.npy")
-    thetas_neg = np.load(data_dir+"/thetas_neg_razor_big.npy")
-    phis_neg = np.load(data_dir+"/phis_neg_razor_big.npy")
+    patches_pos = np.load(data_dir + "/patches_pos_razor_big.npy")
+    patches_neg = np.load(data_dir + "/patches_neg_razor_big.npy")
 
     vecs_pos = []
     vecs_neg = []
