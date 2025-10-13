@@ -1,23 +1,19 @@
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib import colormaps
-from matplotlib.cm import ScalarMappable
 from sklearn.svm import SVC
-from tqdm import tqdm
 from umap import UMAP
 
-from yao_utils import *
+from yao_utils import find_closest_theta_phi_brute
 
 
 def run_rpb_comparison_umap_svc():
     # Load data for fitting transform
     X = np.load("data/klein_dist/carlsson_points.npy")
 
-    data_dir="data/klein_synthetic"
-    save_dir="data/polar_boundaries"
+    data_dir = "data/klein_synthetic"
+    save_dir = "data/polar_boundaries"
 
-    patches_pos = np.load(data_dir+"/patches_pos_razor_big.npy")
-    patches_neg = np.load(data_dir+"/patches_neg_razor_big.npy")
+    patches_pos = np.load(data_dir + "/patches_pos_razor_big.npy")
+    patches_neg = np.load(data_dir + "/patches_neg_razor_big.npy")
 
     vecs_pos = []
     vecs_neg = []
@@ -48,7 +44,7 @@ def run_rpb_comparison_umap_svc():
     Y_class = np.vstack([Y_pos, Y_neg])
 
     svc = SVC(kernel="linear")
-    labels = Y_pos.shape[0]*[1] + Y_neg.shape[0]*[0]
+    labels = Y_pos.shape[0] * [1] + Y_neg.shape[0] * [0]
     svc.fit(Y_class, labels)
 
     scores = np.abs(Y @ svc.coef_.reshape(-1) + svc.coef0)
