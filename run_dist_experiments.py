@@ -9,6 +9,7 @@ from isomap_dist_experiment_5_euc import run_isomap_dist_experiment_5_euc
 from tsne_dist_experiment import run_tsne_dist_experiment
 from tsne_dist_experiment_4 import run_tsne_dist_experiment_4
 
+
 def main():
     run_pca_dist_experiment()
     run_pca_dist_experiment_euc()
@@ -21,5 +22,6 @@ def main():
     run_tsne_dist_experiment()
     run_tsne_dist_experiment_4()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

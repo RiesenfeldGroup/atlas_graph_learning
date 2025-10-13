@@ -1,14 +1,8 @@
 import pickle
 
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.gridspec import GridSpec
-from matplotlib.collections import PathCollection
 import networkx as nx
 from sklearn.decomposition import PCA
-from sklearn.manifold import TSNE
-from sklearn.neighbors import NearestNeighbors
-from umap import UMAP
 from tqdm import tqdm
 
 
@@ -27,7 +21,7 @@ def run_pca_dist_experiment_euc():
 
     n_pairs = 100
 
-    inds = np.random.choice(N, size=(2*n_pairs), replace=False)
+    inds = np.random.choice(N, size=(2 * n_pairs), replace=False)
     inds_start = inds[:n_pairs]
     inds_end = inds[n_pairs:]
 
@@ -35,8 +29,9 @@ def run_pca_dist_experiment_euc():
     dists_pca = []
     for start, end in tqdm(zip(inds_start, inds_end), total=n_pairs):
         # Compute real distance
-        dist_real = nx.shortest_path_length(G, source=start, target=end,
-                            weight="weight")
+        dist_real = nx.shortest_path_length(
+            G, source=start, target=end, weight="weight"
+        )
         # Compute PCA distance
         dist_pca = np.linalg.norm(X_pca[start, :] - X_pca[end, :])
         # Store distances

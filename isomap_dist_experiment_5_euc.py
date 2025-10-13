@@ -1,12 +1,8 @@
 import pickle
 
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.gridspec import GridSpec
-from matplotlib.collections import PathCollection
 import networkx as nx
 from sklearn.manifold import Isomap
-from sklearn.neighbors import NearestNeighbors
 from tqdm import tqdm
 
 
@@ -32,7 +28,7 @@ def run_isomap_dist_experiment_5_euc():
 
     n_pairs = 100
 
-    inds = np.random.choice(N, size=(2*n_pairs), replace=False)
+    inds = np.random.choice(N, size=(2 * n_pairs), replace=False)
     inds_start = inds[:n_pairs]
     inds_end = inds[n_pairs:]
 
@@ -40,8 +36,9 @@ def run_isomap_dist_experiment_5_euc():
     dists_isomap = []
     for start, end in tqdm(zip(inds_start, inds_end), total=n_pairs):
         # Compute real distance
-        dist_real = nx.shortest_path_length(G, source=start, target=end,
-                            weight="weight")
+        dist_real = nx.shortest_path_length(
+            G, source=start, target=end, weight="weight"
+        )
         # Compute PCA distance
         dist_isomap = np.linalg.norm(X_isomap[start, :] - X_isomap[end, :])
 
