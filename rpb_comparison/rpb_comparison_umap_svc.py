@@ -2,7 +2,7 @@ import numpy as np
 from sklearn.svm import SVC
 from umap import UMAP
 
-from yao_utils import find_closest_theta_phi_brute
+from .. import yao_utils
 
 
 def run_rpb_comparison_umap_svc():
@@ -60,7 +60,7 @@ def run_rpb_comparison_umap_svc():
     phis_oi = []
     for j in range(n_pts):
         x = X_oi[j, :]
-        theta, phi = find_closest_theta_phi_brute(x)
+        theta, phi = yao_utils.find_closest_theta_phi_brute(x)
         thetas_oi.append(theta)
         phis_oi.append(phi)
 

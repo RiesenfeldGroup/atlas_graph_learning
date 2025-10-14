@@ -1,17 +1,22 @@
 import numpy as np
-from sklearn.manifold import LocallyLinearEmbedding
+from sklearn.manifold import Isomap
 from sklearn.svm import SVC
 
-from yao_utils import find_closest_theta_phi_brute
+from .. import yao_utils
 
 
-def run_rpb_comparison_lle_svc():
+def rpb_comparison_isomap_svc():
     # Load data for fitting transform
     X = np.load("data/klein_dist/carlsson_points.npy")
 
-    # Perform LLE
-    lle = LocallyLinearEmbedding()
-    Y = lle.fit_transform(X)
+    # Subsample points until a little under 4G memory is used
+    n_pts = 20000
+    inds_oi = np.random.choice(int(1e6), size=n_pts)
+    X = X[inds_oi, :]
+
+    # Perform Isomap
+    isomap = Isomap()
+    Y = isomap.fit_transform(X)
 
     data_dir = "data/klein_synthetic"
     save_dir = "data/polar_boundaries"
@@ -27,8 +32,8 @@ def run_rpb_comparison_lle_svc():
     Vecs_pos = np.vstack(vecs_pos)
     Vecs_neg = np.vstack(vecs_neg)
 
-    Y_pos = lle.transform(Vecs_pos)
-    Y_neg = lle.transform(Vecs_neg)
+    Y_pos = isomap.transform(Vecs_pos)
+    Y_neg = isomap.transform(Vecs_neg)
 
     Y_tot = np.vstack([Y_pos, Y_neg])
     labels = Y_pos.shape[0] * [1] + Y_neg.shape[0] * [0]
@@ -46,9 +51,9 @@ def run_rpb_comparison_lle_svc():
     phis_oi = []
     for j in range(n_pts):
         x = X_oi[j, :]
-        theta, phi = find_closest_theta_phi_brute(x)
+        theta, phi = yao_utils.find_closest_theta_phi_brute(x)
         thetas_oi.append(theta)
         phis_oi.append(phi)
 
-    np.save(f"{save_dir}/lle_boundary_thetas.npy", thetas_oi)
-    np.save(f"{save_dir}/lle_boundary_phis.npy", thetas_oi)
+    np.save(f"{save_dir}/isomap_boundary_thetas.npy", thetas_oi)
+    np.save(f"{save_dir}/isomap_boundary_phis.npy", thetas_oi)

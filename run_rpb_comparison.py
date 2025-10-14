@@ -1,7 +1,7 @@
-from rpb_comparison_isomap_svc import run_rpb_comparison_isomap_svc
-from rpb_comparison_lle_svc import run_rpb_comparison_lle_svc
-from rpb_comparison_pca_svc import run_rpb_comparison_pca_svc
-from rpb_comparison_umap_svc import run_rpb_comparison_umap_svc
+from rpb_comparison.rpb_comparison_isomap_svc import run_rpb_comparison_isomap_svc
+from rpb_comparison.rpb_comparison_lle_svc import run_rpb_comparison_lle_svc
+from rpb_comparison.rpb_comparison_pca_svc import run_rpb_comparison_pca_svc
+from rpb_comparison.rpb_comparison_umap_svc import run_rpb_comparison_umap_svc
 
 
 def main():
