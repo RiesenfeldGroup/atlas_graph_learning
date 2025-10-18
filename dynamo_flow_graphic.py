@@ -26,22 +26,17 @@ from atlas_general import *
 
 
 adata_hsc = dyn.sample_data.hematopoiesis()
-print(adata_hsc.obs.keys)
 
 # Get total data
 X_pca = adata_hsc.obsm["X_pca"]
 
 X_dense = adata_hsc.X.toarray()
 
-print(adata_hsc.uns["cell_type_colors"])
 
 # Ambient iterates
 Xs_dyn = np.load("dynamo_integration/flowpoints_long.npy")
 Xs_dyn = np.array([X.T for X in Xs_dyn])
-print(Xs_dyn.shape)
 submatrix = Xs_dyn[0, :50, :]
-print(submatrix.shape)
-print(submatrix)
 
 xi_lists = np.load("dynamo_atlas_forward_euler/xi_lists_long.npy")
 chart_lists = np.load("dynamo_atlas_forward_euler/chart_lists_long.npy")
@@ -69,10 +64,10 @@ Xs_atl = np.stack(Xs_atl_pre)
 
 dyn.pl.streamline_plot(
     adata_hsc,
-#    color=["batch", "cell_type", "PF4"],
     color=["cell_type"],
     ncols=4,
     basis="umap",
+    save_show_return="return",
 )
 
 
@@ -84,11 +79,6 @@ for child in ax.get_children():
 ax.set_xlabel("UMAP1", fontsize=20, labelpad=12); ax.set_ylabel("UMAP2", fontsize=20, labelpad=12)
 ax.margins(x=0.07, y=0.04)
 fig = plt.gcf()
-
-fig.savefig("grape.png", dpi=300)
-
-print(Xs_dyn.shape)
-print(Xs_atl.shape)
 
 ## Helper for nearest neighbor
 
