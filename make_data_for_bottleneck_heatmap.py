@@ -1,9 +1,14 @@
+import os
+
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.manifold import Isomap, LocallyLinearEmbedding, TSNE
 from umap import UMAP
 
-output_dir = "data/dim_red_outputs/"
+output_dir = "data/dim_reduction_bottleneck/"
+if not os.path.isdir(output_dir):
+    os.system(f"mkdir {output_dir}")
+
 
 # Load data for fitting PCA transform
 X = np.load("data/klein_dist/carlsson_points.npy")
@@ -31,7 +36,6 @@ print("Storing 2D Isomap data...")
 isomap = Isomap(n_components=2)
 # Subsample points until a little under 4G memory is used
 n_pts = 20000
-# n_pts = 10000
 np.random.seed(493)
 inds_oi = np.random.choice(int(1e6), size=n_pts)
 X_isomap = X[inds_oi, :]
