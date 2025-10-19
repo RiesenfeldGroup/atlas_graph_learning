@@ -1,6 +1,3 @@
-import json
-import os
-
 import dynamo as dyn
 from matplotlib.collections import LineCollection
 from matplotlib.patches import FancyArrowPatch
@@ -9,21 +6,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import networkx as nx
 from tqdm import tqdm
-import scanpy as sc
-from anndata import AnnData
 from sklearn.neighbors import NearestNeighbors
-from scipy.interpolate import splprep, splev
-import matplotlib as mpl
-from scipy.spatial import cKDTree
-from matplotlib import cm, colors
 from sklearn.metrics.pairwise import euclidean_distances
-from matplotlib import colormaps
-from matplotlib.lines import Line2D
-from matplotlib.text import Text
-from matplotlib.gridspec import GridSpec
-from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-from atlas_general import *
+from atlas_general import load_atlas
 
 
 adata_hsc = dyn.sample_data.hematopoiesis()
@@ -74,14 +60,15 @@ dyn.pl.streamline_plot(
 
 ax = plt.gca()
 for child in ax.get_children():
-    if isinstance(child, FancyArrowPatch) or \
-                isinstance(child, LineCollection):
+    if isinstance(child, FancyArrowPatch) or isinstance(child, LineCollection):
         child.remove()
-ax.set_xlabel("UMAP1", fontsize=20, labelpad=12); ax.set_ylabel("UMAP2", fontsize=20, labelpad=12)
+ax.set_xlabel("UMAP1", fontsize=20, labelpad=12)
+ax.set_ylabel("UMAP2", fontsize=20, labelpad=12)
 ax.margins(x=0.07, y=0.04)
 fig = plt.gcf()
 
 ## Helper for nearest neighbor
+
 
 def nearest_neighbors_knn(X):
     n_pts, D = X.shape
@@ -98,7 +85,7 @@ def nearest_neighbors_knn(X):
         inds = list(range(n_pts))
         inds.sort(key=lambda x: dist_vec[x])
 
-        for ind_otra in inds[1:(k+1)]:
+        for ind_otra in inds[1 : (k + 1)]:
             dist = dist_vec[ind_otra]
             G.add_edge(ind, ind_otra, weight=dist)
 
@@ -109,9 +96,8 @@ def nearest_neighbors_knn(X):
     except FileNotFoundError:
         dist_mat_knn = np.zeros(dist_mat.shape)
         for ind in tqdm(range(n_pts)):
-            dist_dict, _ = nx.single_source_dijkstra(G, ind,
-                                                    weight="weight")
-            for ind_otra in range(ind+1, n_pts):
+            dist_dict, _ = nx.single_source_dijkstra(G, ind, weight="weight")
+            for ind_otra in range(ind + 1, n_pts):
                 dist = dist_dict[ind_otra]
                 dist_mat_knn[ind, ind_otra] = dist
                 dist_mat_knn[ind_otra, ind] = dist
@@ -120,18 +106,26 @@ def nearest_neighbors_knn(X):
 
     return dist_mat_knn
 
+
 knearesneighbor = nearest_neighbors_knn(X_pca)
+
 
 def map_iterates_to_umap(Xs, t_max):
     d = X_ref.shape[1]
     if Xs.shape[2] != d and Xs.shape[1] == d:
         Xs = np.transpose(Xs, (0, 2, 1))
     if Xs.shape[2] != d:
-        Xs = Xs[:, :, :d] if Xs.shape[2] > d else np.pad(Xs, ((0,0),(0,0),(0, d - Xs.shape[2])))
+        Xs = (
+            Xs[:, :, :d]
+            if Xs.shape[2] > d
+            else np.pad(Xs, ((0, 0), (0, 0), (0, d - Xs.shape[2])))
+        )
     T_use = min(t_max, Xs.shape[1] - 1)
-    Q = Xs[:, :T_use + 1, :].reshape(-1, d)
+    Q = Xs[:, : T_use + 1, :].reshape(-1, d)
     dist_all, idx_all = nbrs.kneighbors(Q, return_distance=True)
-    idx_all = nbrs.kneighbors(Q, return_distance=False)[:, 0].reshape(Xs.shape[0], T_use + 1)
+    idx_all = nbrs.kneighbors(Q, return_distance=False)[:, 0].reshape(
+        Xs.shape[0], T_use + 1
+    )
     dist_all = dist_all[:, 0].reshape(Xs.shape[0], T_use + 1)
 
     return idx_all, T_use, dist_all
@@ -144,27 +138,57 @@ U_ref = adata_hsc.obsm["X_umap"]
 
 nbrs = NearestNeighbors(n_neighbors=1, metric="euclidean").fit(X_ref)
 
-vmin = np.min([map_iterates_to_umap(Xs, t)[2].min() for Xs in (Xs_atl, Xs_dyn) for t in time_points])
-vmax = np.max([map_iterates_to_umap(Xs, t)[2].max() for Xs in (Xs_atl, Xs_dyn) for t in time_points])
+vmin = np.min(
+    [
+        map_iterates_to_umap(Xs, t)[2].min()
+        for Xs in (Xs_atl, Xs_dyn)
+        for t in time_points
+    ]
+)
+vmax = np.max(
+    [
+        map_iterates_to_umap(Xs, t)[2].max()
+        for Xs in (Xs_atl, Xs_dyn)
+        for t in time_points
+    ]
+)
 norm = plt.Normalize(vmin=vmin, vmax=vmax)
 
-fig, axes = plt.subplots(3, len(time_points), figsize=(8*len(time_points), 16), constrained_layout=True)
+fig, axes = plt.subplots(
+    3, len(time_points), figsize=(8 * len(time_points), 16), constrained_layout=True
+)
 
 for c, t_use in enumerate(time_points):
-    for r, (Xs, row_label) in enumerate([(Xs_atl, "Atlas iterates"),
-                                         (Xs_dyn, "Ambient iterates")]):
+    for r, (Xs, row_label) in enumerate(
+        [(Xs_atl, "Atlas iterates"), (Xs_dyn, "Ambient iterates")]
+    ):
         ax = axes[r, c] if len(time_points) > 1 else axes[r]
 
-        ax.scatter(U_ref[:, 0], U_ref[:, 1],
-                   s=400, c="#cfcfcf", alpha=0.25, linewidths=0, zorder=1)
+        ax.scatter(
+            U_ref[:, 0],
+            U_ref[:, 1],
+            s=400,
+            c="#cfcfcf",
+            alpha=0.25,
+            linewidths=0,
+            zorder=1,
+        )
 
         idx_all, T_use, dist_all = map_iterates_to_umap(Xs, t_use)
         idx = idx_all.ravel()
         dist_flat = dist_all.ravel()
 
-        ax.scatter(U_ref[idx, 0], U_ref[idx, 1],
-                   s=45, linewidths=0.2, c=dist_flat, edgecolors='black',
-                   cmap="inferno_r", norm=norm, zorder=2)
+        ax.scatter(
+            U_ref[idx, 0],
+            U_ref[idx, 1],
+            s=45,
+            linewidths=0.2,
+            c=dist_flat,
+            edgecolors="black",
+            cmap="inferno_r",
+            norm=norm,
+            zorder=2,
+        )
 
         ax.set_title(f"{row_label}  t={T_use}", fontsize=35)
         ax.set_xlabel("UMAP1", fontsize=35, labelpad=12)
@@ -172,8 +196,16 @@ for c, t_use in enumerate(time_points):
         ax.set_axis_off
         for s in ax.spines.values():
             s.set_visible(False)
-        ax.tick_params(left=False, right=False, top=False, bottom=False,
-                       labelleft=False, labelright=False, labeltop=False, labelbottom=False)
+        ax.tick_params(
+            left=False,
+            right=False,
+            top=False,
+            bottom=False,
+            labelleft=False,
+            labelright=False,
+            labeltop=False,
+            labelbottom=False,
+        )
         for sp in ax.spines.values():
             sp.set_visible(False)
             ax.set_xticks([])
@@ -187,8 +219,13 @@ for c, t_use in enumerate(time_points):
 
 ax_label = axes[2, 0]
 _ax = dyn.pl.streamline_plot(
-    adata_hsc, basis="umap", color="cell_type",
-    frontier=True, save_show_or_return="return", ax=ax_label, alpha=0.9
+    adata_hsc,
+    basis="umap",
+    color="cell_type",
+    frontier=True,
+    save_show_or_return="return",
+    ax=ax_label,
+    alpha=0.9,
 )
 try:
     ax_label = _ax[0]
@@ -206,7 +243,7 @@ for child in ax_label.get_children():
         if ("_" not in base_text) and (len(base_text) != 0):
             child.set_color("white")
             child.set_fontsize(20)
-            child.set_path_effects([])  
+            child.set_path_effects([])
 
 ax_label.set_title("Cell types (with labels)", fontsize=24)
 
@@ -218,11 +255,13 @@ sm = plt.cm.ScalarMappable(cmap="inferno_r", norm=norm)
 sm.set_array([])
 cbar = fig.colorbar(sm, ax=axes[:2, :].ravel().tolist(), shrink=1.0, aspect=17)
 cbar.set_label("Distance to nearest datum (PCA space)", fontsize=30)
-cbar.ax.tick_params(which='major', length=8, width=2.0, labelsize=30)
+cbar.ax.tick_params(which="major", length=8, width=2.0, labelsize=30)
 
 sm = plt.cm.ScalarMappable(cmap="inferno_r", norm=norm)
 sm.set_array([])
 
 fig.set_constrained_layout_pads(w_pad=0.35, h_pad=0.5, wspace=0.03, hspace=0.03)
 ax_label.margins(x=0.07, y=0.06)
-fig.savefig("diffuse_comp_atl_amb_tgrid_draft_distances_prev.png", dpi=300, bbox_inches="tight")
+fig.savefig(
+    "diffuse_comp_atl_amb_tgrid_draft_distances_prev.png", dpi=300, bbox_inches="tight"
+)

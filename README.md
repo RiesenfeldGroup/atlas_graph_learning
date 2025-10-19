@@ -24,9 +24,10 @@ Afterwards, an `atlas` instance with preselected chart centers is generated in t
 
 Second, we generate an `atlas` representation of the Klein bottle that is learned in an unsupervised fashion. This is done in the notebook `naive_randomized_atlas_on_klein.ipynb`. Once this is done, we are able to run the following scripts to complete the remaining Klein bottle experiments presented in the paper:
 
-1. `run_dist_experiments.py`
-2. `run_rpb_comparison.py`
-3. `make_data_for_bottleneck_heatmap.py`
+1. `sample_from_klein_for_dist_exp.py`
+2. `run_dist_experiments.py`
+3. `run_rpb_comparison.py`
+4. `make_data_for_bottleneck_heatmap.py`
 
 The results of these are visualized by running the following scripts:
 
@@ -42,5 +43,6 @@ The two persistence diagrams in Figures 7A, 7B from the Supplementary Materials 
 The vector field integration experiments on the Dynamo hematopoiesis data are completed in the following steps:
 
 1. Run the notebook `naive_dynamo_atlas.ipynb` to create an unsupervised `atlas` instance for the Dynamo hematopoiesis data in an unsupervised fashion. The panes of Figure 10 from the Supplementary Materials are shown here.
-2. Run the notebook `dynamo_ode_comparison_graphics.ipynb` to integrate the Dynamo ODE in both ambient space and within the `atlas` representation. Figure 5 from the paper is shown in this notebook.
-3. Run `dynamo_flow_graphic.py` to generate Figure 11 in the Supplementary Materials.
+2. Run the notebooks `dynamo_atlas_forward_euler.ipynb` to integrate the Dynamo ODE im both the ambient space and within the `atlas` representation.
+3. Run the notebook `dynamo_ode_comparison_graphics.ipynb`. Figure 5 from the paper is shown in this notebook.
+4. Run `dynamo_flow_graphic.py` to generate Figure 11 in the Supplementary Materials.
