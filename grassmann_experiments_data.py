@@ -12,7 +12,9 @@ Assumptions:
 - Designed to be executed directly; not intended for import as a module.
 """
 
+import os
 from time import time
+
 import numpy as np
 from tqdm import tqdm
 
@@ -307,6 +309,10 @@ def generate_data(n, k, ps, n_iters=1000, seed=42, data_dir="grassmann_data"):
 # --- MAIN EXECUTION BLOCK ---
 # Run sets of experiments for various (n, k), powers ps
 # Output will be stored in specified data directory
+
+data_dir = "grassmann_data"
+if not os.path.isdir(data_dir):
+    os.system(f"mkdir {data_dir}")
 
 generate_data(30, 5, ps)
 generate_data(100, 5, ps)

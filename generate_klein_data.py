@@ -1,9 +1,14 @@
+import os
+
 import numpy as np
 from tqdm import tqdm
 
-from yao_utils_otra import *
+from yao_utils import *
 
-data_dir = "data/klein"
+data_dir = "data/klein_synthetic"
+
+if not os.path.isdir(data_dir):
+    os.system(f"mkdir {data_dir}")
 
 def sample_k9(n_pts):
 	X_pre = []

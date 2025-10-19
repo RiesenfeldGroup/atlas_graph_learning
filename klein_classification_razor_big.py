@@ -18,7 +18,7 @@ def k_from_theta_phi(theta, phi):
 	return k
 
 def generate_data(n_pts=n_pts, seed=108,
-		data_dir="data/klein"):
+		data_dir="data/klein_synthetic"):
 	# Set random seed
 	np.random.seed(seed)
 	# Store angular parameters

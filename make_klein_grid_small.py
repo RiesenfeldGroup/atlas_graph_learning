@@ -1,10 +1,12 @@
+import os
+
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics.pairwise import euclidean_distances
 from tqdm import tqdm
 
 from yao_utils import klein_atlas, find_closest_theta_phi_brute, k_from_theta_phi
-from klein_utils import *
+from klein_graphic_utils import *
 
 # Use LaTeX
 plt.rcParams.update({"text.usetex": True})
@@ -46,9 +48,14 @@ for j_theta in range(n_flags):
 
 # Load in data
 data_dir = "data/klein_synthetic"
-thetas = np.load(data_dir+"/thetas.npy")
-phis = np.load(data_dir+"/phis.npy")
-patches = np.load(data_dir+"/patches.npy")
+thetas = np.load(data_dir+"/klein_uniform_thetas_10000.npy")
+phis = np.load(data_dir+"/klein_uniform_phis_10000.npy")
+Vecs = np.load(data_dir+"/klein_uniform_10000.npy")
+
+patches = []
+for vec in Vecs:
+	patches.append(vec.reshape(3, 3))
+patches = np.stack(patches)
 
 # Massage patches into 9-vectors
 n_pts = len(thetas)
@@ -59,6 +66,8 @@ for j in range(n_pts):
 Vecs = np.vstack(vecs)
 
 fig_dir = "carlsson_panes"
+if not os.path.isdir(fig_dir):
+	os.system(f"mkdir {fig_dir}")
 
 ### Klein bottle panes
 sides = ["top", "bottom", "left", "right"]

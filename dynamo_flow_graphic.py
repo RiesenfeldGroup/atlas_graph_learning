@@ -7,6 +7,7 @@ from matplotlib.patches import FancyArrowPatch
 from matplotlib.text import Text
 import matplotlib.pyplot as plt
 import numpy as np
+import networkx as nx
 from tqdm import tqdm
 import scanpy as sc
 from anndata import AnnData
@@ -166,7 +167,8 @@ for c, t_use in enumerate(time_points):
                    cmap="inferno_r", norm=norm, zorder=2)
 
         ax.set_title(f"{row_label}  t={T_use}", fontsize=35)
-        ax.set_xlabel("UMAP1", fontsize=35, labelpad=12); ax.set_ylabel("UMAP2", fontsize=35, labelpad=12)
+        ax.set_xlabel("UMAP1", fontsize=35, labelpad=12)
+        ax.set_ylabel("UMAP2", fontsize=35, labelpad=12)
         ax.set_axis_off
         for s in ax.spines.values():
             s.set_visible(False)

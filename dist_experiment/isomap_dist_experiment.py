@@ -67,4 +67,4 @@ def run_isomap_dist_experiment():
     dists_real_vec = np.array(dists_real)
     dists_isomap_vec = np.array(dists_isomap)
     distances = np.stack([dists_real_vec, dists_isomap_vec]).T
-    np.save("data/isomap_dist/distances.npy", distances)
+    np.save("data/klein_dist/isomap_dist/distances.npy", distances)

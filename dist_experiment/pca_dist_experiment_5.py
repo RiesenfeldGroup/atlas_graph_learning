@@ -61,4 +61,4 @@ def run_pca_dist_experiment_5():
     dists_real_vec = np.array(dists_real)
     dists_pca_vec = np.array(dists_pca)
     distances = np.stack([dists_real_vec, dists_pca_vec]).T
-    np.save("data/pca_dist_5/distances.npy", distances)
+    np.save("data/klein_dist/pca_dist_5/distances.npy", distances)

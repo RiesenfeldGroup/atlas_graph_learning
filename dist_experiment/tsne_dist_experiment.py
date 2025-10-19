@@ -61,4 +61,4 @@ def run_tsne_dist_experiment():
     dists_real_vec = np.array(dists_real)
     dists_tsne_vec = np.array(dists_tsne)
     distances = np.stack([dists_real_vec, dists_tsne_vec]).T
-    np.save("data/tsne_dist/distances.npy", distances)
+    np.save("data/klein_dist/tsne_dist/distances.npy", distances)
