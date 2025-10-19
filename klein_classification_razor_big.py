@@ -4,7 +4,6 @@ from tqdm import tqdm
 n_pts = 1000
 vals = [-1, 0, 1]
 twopi = 2*np.pi
-#two_atan_2 = 2 * np.arctan(2)
 two_atan_2 = 2 * np.arctan(0.1)
 
 def k_from_theta_phi(theta, phi):
