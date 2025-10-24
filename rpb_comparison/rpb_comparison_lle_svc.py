@@ -2,8 +2,6 @@ import numpy as np
 from sklearn.manifold import LocallyLinearEmbedding
 from sklearn.svm import SVC
 
-from .. import yao_utils
-
 
 def run_rpb_comparison_lle_svc():
     # Load data for fitting transform
@@ -42,13 +40,4 @@ def run_rpb_comparison_lle_svc():
     n_pts = 1000
     X_oi = X[inds[:n_pts], :]
 
-    thetas_oi = []
-    phis_oi = []
-    for j in range(n_pts):
-        x = X_oi[j, :]
-        theta, phi = yao_utils.find_closest_theta_phi_brute(x)
-        thetas_oi.append(theta)
-        phis_oi.append(phi)
-
-    np.save(f"{save_dir}/lle_boundary_thetas.npy", thetas_oi)
-    np.save(f"{save_dir}/lle_boundary_phis.npy", thetas_oi)
+    return X_oi

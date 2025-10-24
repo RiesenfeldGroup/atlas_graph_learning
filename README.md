@@ -25,7 +25,7 @@ Afterwards, an `atlas` instance with preselected chart centers is generated in t
 Second, we generate an `atlas` representation of the Klein bottle that is learned in an unsupervised fashion. This is done in the notebook `naive_randomized_atlas_on_klein.ipynb`. Once this is done, we are able to run the following scripts to complete the remaining Klein bottle experiments presented in the paper:
 
 1. `sample_from_klein_for_dist_exp.py`
-2. `run_dist_experiments.py`
+2. `run_dist_experiments.py`; note that our settings for t-SNE took 600G to run on a computer cluster, so consider downselecting points.
 3. `run_rpb_comparison.py`
 4. `make_data_for_bottleneck_heatmap.py`
 

@@ -2,8 +2,6 @@ import numpy as np
 from sklearn.svm import SVC
 from umap import UMAP
 
-from .. import yao_utils
-
 
 def run_rpb_comparison_umap_svc():
     # Load data for fitting transform
@@ -56,13 +54,4 @@ def run_rpb_comparison_umap_svc():
 
     np.save("umap_boundary_r9.npy", X_oi)
 
-    thetas_oi = []
-    phis_oi = []
-    for j in range(n_pts):
-        x = X_oi[j, :]
-        theta, phi = yao_utils.find_closest_theta_phi_brute(x)
-        thetas_oi.append(theta)
-        phis_oi.append(phi)
-
-    np.save(f"{save_dir}/umap_boundary_thetas.npy", thetas_oi)
-    np.save(f"{save_dir}/umap_boundary_phis.npy", phis_oi)
+    return X_oi

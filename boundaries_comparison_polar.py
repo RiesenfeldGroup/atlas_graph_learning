@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-plt.rcParams["text.usetex"] = True
+#plt.rcParams["text.usetex"] = True
 
 class_dir = "data/klein_synthetic"
 read_dir = "data/polar_boundaries"

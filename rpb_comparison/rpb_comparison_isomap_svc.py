@@ -2,10 +2,8 @@ import numpy as np
 from sklearn.manifold import Isomap
 from sklearn.svm import SVC
 
-from .. import yao_utils
 
-
-def rpb_comparison_isomap_svc():
+def run_rpb_comparison_isomap_svc():
     # Load data for fitting transform
     X = np.load("data/klein_dist/carlsson_points.npy")
 
@@ -47,13 +45,4 @@ def rpb_comparison_isomap_svc():
     n_pts = 1000
     X_oi = X[inds[:n_pts], :]
 
-    thetas_oi = []
-    phis_oi = []
-    for j in range(n_pts):
-        x = X_oi[j, :]
-        theta, phi = yao_utils.find_closest_theta_phi_brute(x)
-        thetas_oi.append(theta)
-        phis_oi.append(phi)
-
-    np.save(f"{save_dir}/isomap_boundary_thetas.npy", thetas_oi)
-    np.save(f"{save_dir}/isomap_boundary_phis.npy", thetas_oi)
+    return X_oi
