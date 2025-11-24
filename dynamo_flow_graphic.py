@@ -19,19 +19,22 @@ X_pca = adata_hsc.obsm["X_pca"]
 
 X_dense = adata_hsc.X.toarray()
 
+# Default number of charts in Atlas representation is
+# n_charts = 30, but can be changed
+n_charts = 5
 
 # Ambient iterates
-Xs_dyn = np.load("dynamo_integration/flowpoints_long.npy")
+Xs_dyn = np.load(f"dynamo_integration_k{n_charts}/flowpoints_long.npy")
 Xs_dyn = np.array([X.T for X in Xs_dyn])
 submatrix = Xs_dyn[0, :50, :]
 
-xi_lists = np.load("dynamo_atlas_forward_euler/xi_lists_long.npy")
-chart_lists = np.load("dynamo_atlas_forward_euler/chart_lists_long.npy")
+xi_lists = np.load(f"dynamo_atlas_forward_euler_k{n_charts}/xi_lists_long.npy")
+chart_lists = np.load(f"dynamo_atlas_forward_euler_k{n_charts}/chart_lists_long.npy")
 
 n_hsc = Xs_dyn.shape[0]
 
 # Atlas iterates
-ka = load_atlas("random_dynamo", 5, 30, linear_to_ambient=True)
+ka = load_atlas(f"random_dynamo_k{n_charts}", 5, 30, linear_to_ambient=True)
 
 Xs_atl_pre = []
 
@@ -263,5 +266,5 @@ sm.set_array([])
 fig.set_constrained_layout_pads(w_pad=0.35, h_pad=0.5, wspace=0.03, hspace=0.03)
 ax_label.margins(x=0.07, y=0.06)
 fig.savefig(
-    "diffuse_comp_atl_amb_tgrid_draft_distances_prev.png", dpi=300, bbox_inches="tight"
+    f"diffuse_comp_atl_amb_tgrid_draft_distances_prev_k{n_charts}.png", dpi=300, bbox_inches="tight"
 )

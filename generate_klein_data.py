@@ -29,3 +29,6 @@ def sample_k9(n_pts):
 	np.save(data_dir+"/klein_uniform_phis_"+str(n_pts)+".npy", phi_list)
 
 sample_k9(10000)
+sample_k9(5000)
+sample_k9(1000)
+sample_k9(500)
