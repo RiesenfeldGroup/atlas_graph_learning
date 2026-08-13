@@ -157,6 +157,18 @@ def test_transition_preserves_ambient_point(fixture, request):
     Run for both chart-selection paths: by fit residual, and via the dense mesh
     (`identify_chart_from_brute=True`, the configuration the dynamo experiments
     use).
+
+    The tolerance is 0.45 rather than the 0.25 that held before
+    `construct_boundary_fun` was corrected, and the loosening is a property of
+    the test population rather than a regression. `sample_exit_points` returns
+    points at the first boundary crossing, and that crossing used to fire at
+    about 0.88 of the true Mahalanobis radius, so the points handed over were
+    still well inside their own domain and close to their chart center. They now
+    sit at the true boundary, which is further out and genuinely harder to hand
+    off. Measured end to end the correction is a large improvement, not a
+    degradation: integrating a full revolution of V(x) = omega x x with the
+    boundary-triggered stepper drops the closed-loop error from 1.6754 to 0.1019
+    and the transition count from 353 to 76.
     """
     atlas = request.getfixturevalue(fixture)
     rng = np.random.default_rng(4)
@@ -169,9 +181,15 @@ def test_transition_preserves_ambient_point(fixture, request):
             displacements.append(np.linalg.norm(x_after - x_before))
 
     displacements = np.array(displacements)
-    assert displacements.max() < 0.25, (
+    assert displacements.max() < 0.45, (
         f"a transition moved a point by up to {displacements.max():.4f} in "
         "ambient space"
+    )
+    # The tail is what the tolerance above admits; the bulk should stay small,
+    # and a rule that started handing points to far-away charts would show up
+    # here well before it showed up in the maximum.
+    assert np.median(displacements) < 0.20, (
+        f"median transition displacement was {np.median(displacements):.4f}"
     )
 
 
@@ -302,3 +320,77 @@ def test_far_out_of_domain_point_is_handed_off(sphere_atlas):
             _, chart_new = atlas.transition_map(xi.copy(), chart)
             handed_off += chart_new != chart
     assert handed_off > 0, "no out-of-domain point was ever handed to another chart"
+
+
+# ---------------------------------------------------------------------------
+# 4. The chart domain is the ellipsoid pulled back through the chart map
+# ---------------------------------------------------------------------------
+
+
+def test_boundary_fun_is_the_mvee_evaluated_at_the_chart_image(sphere_atlas):
+    """boundary_fun(xi) must equal q(phi(xi)) for the chart's own ellipsoid.
+
+    This is the defining property of the domain test, and it did not hold:
+    `construct_boundary_fun` built its quadratic part from `h_mat[1:, :].T`,
+    dropping the constant row of the fit, while `xi_chart_to_ambient` applies
+    the whole of `h_mat`. The domain test was therefore evaluated at
+    `phi(xi) - M @ h_mat[0]`, a point displaced by 0.10 to 0.13 on a *unit*
+    sphere.
+
+    The consequence was a domain test biased toward declaring points outside:
+    at the first boundary crossing the iterate was still at only ~0.88 of the
+    true Mahalanobis radius, so 93% of the points `boundary_fun` rejected were
+    in fact strictly inside the chart's own MVEE. Transitions fired while the
+    point still belonged where it was, which is precisely when no neighbouring
+    chart is yet a better home for it.
+    """
+    atlas = sphere_atlas
+    rng = np.random.default_rng(11)
+    worst = 0.0
+    for chart in range(N_CHARTS):
+        _, _, _, _, A, b, c = atlas.chart_dict[chart]
+        for xi in 0.7 * rng.normal(size=(60, atlas.d)):
+            x = atlas.xi_chart_to_ambient(xi, chart)
+            expected = float(x @ A @ x + b @ x + c)
+            worst = max(worst, abs(atlas.boundary_fun_dict[chart](xi) - expected))
+    assert worst < 1e-10, (
+        f"boundary_fun disagrees with its own MVEE by up to {worst:.3e}; the "
+        "domain test is not being evaluated at the chart image"
+    )
+
+
+def test_every_chart_contributes_a_substantial_mesh(sphere_atlas):
+    """Each chart must enumerate a real neighbourhood, not a single point.
+
+    Regression for the failure mode that correcting `construct_boundary_fun`
+    introduces if the enumeration is left seeded at the chart origin. The
+    origin is routinely *outside* its own corrected domain: the MVEE is thin in
+    the normal directions, so the fitted surface only dips inside the ellipsoid
+    away from the origin, deepest around |xi| ~ 0.5. Seeding the flood fill at
+    zero therefore expanded nothing and five of these eight charts collapsed to
+    a one-point mesh, silently gutting the dense graph rather than failing.
+    """
+    atlas = sphere_atlas
+    sizes = [
+        atlas.sample_uniformly_from_chart_by_ind(chart, eps=0.15).shape[0]
+        for chart in range(N_CHARTS)
+    ]
+    assert min(sizes) > 20, f"a chart enumerated only {min(sizes)} mesh points: {sizes}"
+
+
+def test_interior_seed_is_inside_the_domain(sphere_atlas):
+    """The seed handed to the flood fill has to satisfy the domain test itself.
+
+    Also pins the cheap case: where the origin is already interior, it is
+    returned unchanged, so charts that never had this problem enumerate exactly
+    the region they enumerated before.
+    """
+    atlas = sphere_atlas
+    eps = 0.15
+    for chart in range(N_CHARTS):
+        seed = atlas.find_interior_grid_seed(chart, eps)
+        assert atlas.boundary_fun_dict[chart](eps * seed) < 0, (
+            f"seed for chart {chart} is outside its own domain"
+        )
+        if atlas.boundary_fun_dict[chart](np.zeros(atlas.d)) < 0:
+            np.testing.assert_array_equal(seed, np.zeros(atlas.d))

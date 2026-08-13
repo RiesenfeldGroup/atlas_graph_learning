@@ -4,6 +4,7 @@ import os
 from numba import float32, float64, jit
 import numpy as np
 import networkx as nx
+from scipy.optimize import minimize
 from sklearn.metrics.pairwise import euclidean_distances
 from tqdm import tqdm
 
@@ -264,8 +265,13 @@ class AtlasGeneral:
         """
         self.chart_dict[self.n_charts] = (x_0, L, M, h_mat, A, b, c)
         boundary_fun = self.construct_boundary_fun(x_0, L, M, h_mat, A, b, c)
-        # Sometimes, origin of learned chart falls slightly
-        # out of boundary
+        # The chart origin is routinely outside its own domain, and that is
+        # expected rather than a defect: the MVEE is thin in the normal
+        # directions (on the sphere fixture its normal extent is ~19% of its
+        # tangential extent), while phi(0) sits on the fitted surface, offset
+        # from the ellipsoid's mid-plane. The surface dips deepest into the
+        # ellipsoid at |tau| ~ 0.5, not at 0. Anything enumerating the domain
+        # must therefore seed from find_interior_grid_seed, not from the origin.
         self.boundary_fun_dict[self.n_charts] = boundary_fun
 
         # Save trilinear form for convenience
@@ -398,14 +404,35 @@ class AtlasGeneral:
         Notes
         -----
         The returned function post-composes the quadratic approximation of the chart with the geometric boundary given by the ellipsoid equation.
+
+        The composition has to be taken against exactly the map
+        `xi_chart_to_ambient` implements, which is
+
+                phi(tau) = x_0 + L tau + M h_mat.T [1, quad(tau)]
+                         = (x_0 + M h_mat[0]) + L tau + M H quad(tau),
+
+        with H = h_mat[1:, :].T. The constant row h_mat[0] is the value the fit
+        takes at the chart origin in normal coordinates, and it does not vanish:
+        the quadratic is fit by least squares, so it carries an intercept. It
+        therefore shifts the whole chart image by `M @ h_mat[0]`, and the
+        ellipsoid must be evaluated about the shifted origin rather than x_0.
+
+        Folding that offset into the origin is exact, not an approximation --
+        every term below is the same expansion of q(x) = x^T A x + b^T x + c,
+        just taken about `x_0_eff`.
         """
         H = h_mat[1:, :].T
         if self.linear_to_ambient:
+            # xi_chart_to_ambient drops the normal component entirely in this
+            # mode, so there is no constant offset to absorb either.
             H = np.zeros(H.shape)
+            x_0_eff = x_0
+        else:
+            x_0_eff = x_0 + M @ h_mat[0]
 
-        a = c + np.dot(x_0, A @ x_0) + np.dot(b, x_0)
-        a_1 = 2 * L.T @ A.T @ x_0 + L.T @ b
-        a_2 = 2 * H.T @ M.T @ A.T @ x_0 + H.T @ M.T @ b
+        a = c + np.dot(x_0_eff, A @ x_0_eff) + np.dot(b, x_0_eff)
+        a_1 = 2 * L.T @ A.T @ x_0_eff + L.T @ b
+        a_2 = 2 * H.T @ M.T @ A.T @ x_0_eff + H.T @ M.T @ b
         A_2 = L.T @ A @ L
         A_3 = 2 * L.T @ A @ M @ H
         A_4 = H.T @ M.T @ A @ M @ H
@@ -432,6 +459,80 @@ class AtlasGeneral:
 
         return boundary_fun
 
+    def find_interior_grid_seed(self, ind, eps, max_shell=2):
+        """
+        Find a grid point, in units of eps, whose image lies inside chart ind's domain.
+
+        The flood fill in MemoryFIFOEnumeration only expands from points that
+        are already inside the domain, so it needs a seed that is genuinely
+        interior. The chart origin is not a safe choice: see the note in
+        add_new_chart.
+
+        Parameters
+        ----------
+        ind : int
+                Chart index.
+        eps : float
+                Grid spacing. The returned vector is in units of eps, so the
+                chart coordinate it denotes is eps * seed.
+        max_shell : int, optional
+                Half-width, in grid cells, of the neighborhood searched around
+                the snapped minimizer if the minimizer itself snaps to an
+                exterior cell.
+
+        Returns
+        -------
+        seed : np.ndarray, shape (d,)
+                Integer-valued grid coordinates, as floats, of an interior point.
+
+        Raises
+        ------
+        ValueError
+                If no interior grid point is found, which means the domain is
+                either empty or too small to contain a cell of this eps. Both
+                are real problems with the chart or with eps, so this is raised
+                rather than silently returning a degenerate one-point mesh.
+
+        Notes
+        -----
+        The origin is returned unchanged whenever it is interior, so charts that
+        never had this problem enumerate exactly the region they did before.
+        Otherwise the domain's deepest point is located by direct minimization
+        of the boundary function, which is a quartic in tau, and snapped to the
+        grid. Snapping can land just outside a thin region, so the surrounding
+        cells are checked before giving up.
+        """
+        boundary_fun = self.boundary_fun_dict[ind]
+
+        def bf(vec):
+            return boundary_fun(np.ascontiguousarray(vec, dtype=np.float64))
+
+        origin = np.zeros(self.d)
+        if bf(origin) < 0:
+            return origin
+
+        result = minimize(bf, origin, method="Nelder-Mead")
+        snapped = np.round(np.asarray(result.x, dtype=np.float64) / eps)
+        if bf(eps * snapped) < 0:
+            return snapped
+
+        offsets = np.indices((2 * max_shell + 1,) * self.d).reshape(self.d, -1).T
+        offsets = offsets - max_shell
+        best, best_val = None, np.inf
+        for offset in offsets:
+            candidate = snapped + offset
+            value = bf(eps * candidate)
+            if value < best_val:
+                best_val, best = value, candidate
+        if best_val < 0:
+            return best
+
+        raise ValueError(
+            f"chart {ind} has no interior grid point at eps={eps}; its domain "
+            f"is empty or smaller than one grid cell (best boundary value "
+            f"found was {best_val:+.4g})"
+        )
+
     def sample_uniformly_from_chart_by_ind(self, ind, eps=0.1):
         """
         Uniformly sample discrete points from the neighborhood defined by the chart at index ind.
@@ -450,7 +551,7 @@ class AtlasGeneral:
         ambient_points : np.ndarray, shape (N, D)
                 Array of sampled ambient points lying within chart neighborhood.
         """
-        start = np.zeros(self.d)
+        start = self.find_interior_grid_seed(ind, eps)
 
         boundary_fun = self.boundary_fun_dict[ind]
         memory_fifo_enumerator = MemoryFIFOEnumeration(start, eps, boundary_fun)
