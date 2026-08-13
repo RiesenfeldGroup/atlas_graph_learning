@@ -141,7 +141,136 @@ def test_ingest_ambient_point_round_trips_through_chosen_chart(sphere_atlas):
 
 
 # ---------------------------------------------------------------------------
-# 3. Transitions
+# 3. MVEE domain depth
+# ---------------------------------------------------------------------------
+
+
+def test_boundary_fun_drops_the_constant_term_of_the_fit(sphere_atlas):
+    """Characterizes a discrepancy in the existing boundary test.
+
+    construct_boundary_fun builds its composition from `H = h_mat[1:, :].T`,
+    dropping the fit's constant row, while xi_chart_to_ambient keeps it. So
+    boundary_fun evaluates the ellipsoid not at the chart image but at that
+    image shifted by `M @ h_mat[0]`. This test pins the relationship down
+    exactly: shift the point back, and the two agree to roundoff.
+
+    Written as a characterization rather than a complaint, since other machinery
+    is calibrated against boundary_fun as it stands. If someone makes the
+    constant term consistent, this test fails and points at why.
+    """
+    rng = np.random.default_rng(11)
+    for chart in range(N_CHARTS):
+        _, _, M, h_mat, _, _, _ = sphere_atlas.chart_dict[chart]
+        offset = M @ h_mat[0]
+        for xi in sample_in_domain(sphere_atlas, chart, 10, rng, scale=0.8):
+            x = sphere_atlas.xi_chart_to_ambient(xi, chart)
+            assert sphere_atlas.mvee_violation(x - offset, chart) == pytest.approx(
+                sphere_atlas.boundary_fun_dict[chart](xi), abs=1e-10
+            )
+
+
+def test_the_dropped_constant_is_large_enough_to_matter(sphere_atlas):
+    """The discrepancy above is not a roundoff-scale curiosity.
+
+    On a unit sphere the offset is over a tenth of the radius, and it biases the
+    boundary test toward declaring points outside: most points boundary_fun
+    rejects are still strictly inside the chart's actual MVEE. That bias is why
+    an exit-triggered transition rule fires early and hands off points the
+    receiving chart is not yet the best home for.
+    """
+    rng = np.random.default_rng(12)
+    for chart in range(N_CHARTS):
+        _, _, M, h_mat, _, _, _ = sphere_atlas.chart_dict[chart]
+        assert np.linalg.norm(M @ h_mat[0]) > 0.05
+
+    still_inside = total = 0
+    for chart in range(N_CHARTS):
+        for xi in sample_exit_points(sphere_atlas, chart, 20, rng):
+            x = sphere_atlas.xi_chart_to_ambient(xi, chart)
+            assert sphere_atlas.boundary_fun_dict[chart](xi) >= 0
+            still_inside += int(sphere_atlas.mvee_violation(x, chart) < 0)
+            total += 1
+    assert still_inside > 0.5 * total
+
+
+def test_mvee_violation_is_negative_inside_and_positive_outside(sphere_atlas):
+    """The sign convention the transition rule depends on.
+
+    Anchored at the ellipsoid's own center, recovered from the quadratic as
+    -A^-1 b / 2, rather than at points drawn through boundary_fun: that is where
+    the form is most negative by construction, so the test states a property of
+    the quadratic itself and does not inherit the offset above or the quality of
+    any particular fit.
+    """
+    rng = np.random.default_rng(13)
+    for chart in range(N_CHARTS):
+        _, _, _, _, A, b, _ = sphere_atlas.chart_dict[chart]
+        center = np.linalg.solve(A, -b / 2.0)
+
+        violation = sphere_atlas.mvee_violation(center, chart)
+        assert violation < 0
+        assert violation == pytest.approx(-1.0, abs=1e-8), (
+            "the MVEE form should bottom out at -1, i.e. it is a squared "
+            "Mahalanobis radius minus one; the comparability across charts that "
+            "deepest_chart relies on depends on this"
+        )
+
+        for _ in range(10):
+            direction = rng.normal(size=sphere_atlas.D)
+            direction /= np.linalg.norm(direction)
+            far = center + 10.0 * direction
+            assert sphere_atlas.mvee_violation(far, chart) > 0
+
+
+def test_deepest_chart_returns_the_argmin_of_the_violations(sphere_atlas):
+    """The returned index and the returned vector have to be consistent.
+
+    forward_euler_iter compares violations[best] against violations[chart] to
+    decide whether to switch, so a winner that did not come from that vector
+    would make the comparison meaningless.
+    """
+    rng = np.random.default_rng(13)
+    for _ in range(50):
+        x = rng.normal(size=3)
+        x /= np.linalg.norm(x)
+        best, violations = sphere_atlas.deepest_chart(x)
+        assert len(violations) == sphere_atlas.n_charts
+        assert best == int(np.argmin(violations))
+        for chart in range(N_CHARTS):
+            assert violations[chart] == pytest.approx(
+                sphere_atlas.mvee_violation(x, chart)
+            )
+
+
+def test_deepest_chart_honors_exclude(sphere_atlas):
+    """Excluding the winner must return the runner-up, not the winner again."""
+    rng = np.random.default_rng(14)
+    for _ in range(25):
+        x = rng.normal(size=3)
+        x /= np.linalg.norm(x)
+        best, violations = sphere_atlas.deepest_chart(x)
+        second, _ = sphere_atlas.deepest_chart(x, exclude=best)
+        assert second != best
+        order = np.argsort(violations)
+        assert second == int(order[1])
+
+
+def test_every_data_point_has_a_deepest_chart(sphere_atlas):
+    """The depth ranking is total, even where the domains do not cover.
+
+    Points falling in no MVEE at all are expected by design; what the transition
+    rule needs is that *some* chart is still nearest in Mahalanobis radius,
+    which is true whether or not any domain contains the point. This is the
+    property that makes depth usable as a trigger where containment is not.
+    """
+    for x in sphere_atlas.X:
+        best, violations = sphere_atlas.deepest_chart(x)
+        assert np.all(np.isfinite(violations))
+        assert violations[best] == violations.min()
+
+
+# ---------------------------------------------------------------------------
+# 4. Transitions
 # ---------------------------------------------------------------------------
 
 
@@ -193,17 +322,11 @@ def test_transition_always_leaves_the_current_chart(fixture, request):
             assert chart_new != chart
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="forward_euler_iter does `xi += stepsize * xi_prime`, updating the "
-    "caller's array in place. Left as-is pending a decision, since callers in "
-    "the notebooks may rely on the current behavior.",
-)
 def test_forward_euler_does_not_mutate_its_input(sphere_atlas_brute):
     """forward_euler_iter must not write through its `xi` argument.
 
-    `xi += stepsize * xi_prime` updates in place, so a caller that keeps a
-    reference to the starting point silently has it changed underneath.
+    It used to: `xi += stepsize * xi_prime` updates in place, so a caller that
+    kept a reference to the starting point silently had it changed underneath.
     """
     atlas = sphere_atlas_brute
     xi = np.array([0.05, 0.05])
@@ -215,7 +338,7 @@ def test_forward_euler_does_not_mutate_its_input(sphere_atlas_brute):
 
 
 # ---------------------------------------------------------------------------
-# Known gaps, documented as strict xfails so they flip to failures once fixed
+# 5. Design invariants of the near-but-not-quite-overlapping construction
 # ---------------------------------------------------------------------------
 
 
