@@ -1,0 +1,18 @@
+# Python bytecode. Committed by accident three times so far; see the repo
+# history for "removed accidentally added __pycache__" and "Remove __pycache__".
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/

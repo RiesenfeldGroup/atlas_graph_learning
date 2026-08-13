@@ -163,3 +163,118 @@ def test_step_displacement_tracks_the_field_magnitude(sphere_atlas, stepsize):
     moved = np.linalg.norm(atlas.xi_chart_to_ambient(xi_new, chart_new) - x)
     expected = stepsize * np.linalg.norm(v)
     assert abs(moved - expected) < 0.05 * expected
+
+
+# ---------------------------------------------------------------------------
+# Velocity conversion
+# ---------------------------------------------------------------------------
+
+
+def test_naive_velocity_is_the_near_origin_formula(sphere_atlas):
+    """naive=True must reproduce L.T @ v exactly, for reproducing old runs."""
+    atlas = sphere_atlas
+    rng = np.random.default_rng(3)
+    L = atlas.chart_dict[CHART][1]
+    for _ in range(20):
+        xi = 0.5 * rng.normal(size=atlas.d)
+        v = rng.normal(size=atlas.D)
+        np.testing.assert_allclose(
+            atlas.ambient_vec_to_xi_prime(xi, CHART, v, naive=True), L.T @ v, atol=0
+        )
+
+
+def test_the_two_conversions_agree_at_the_chart_origin(sphere_atlas):
+    """At xi = 0 the differential is L, so the naive formula is exact there.
+
+    This is what makes the naive version defensible near the chart center and
+    wrong away from it, and it pins down that the new path has not introduced
+    an offset.
+    """
+    atlas = sphere_atlas
+    rng = np.random.default_rng(4)
+    xi_0 = np.zeros(atlas.d)
+    for _ in range(20):
+        v = rng.normal(size=atlas.D)
+        np.testing.assert_allclose(
+            atlas.ambient_vec_to_xi_prime(xi_0, CHART, v),
+            atlas.ambient_vec_to_xi_prime(xi_0, CHART, v, naive=True),
+            atol=1e-12,
+        )
+
+
+def test_conversion_inverts_the_differential_on_tangent_vectors(sphere_atlas):
+    """A vector already tangent to the chart surface must round-trip exactly.
+
+    This is the defining property: push a coordinate velocity out through
+    D(phi), convert it back, and the same coordinate velocity must come out.
+    The naive formula does not satisfy this away from the origin, which is the
+    whole of the difference between them.
+    """
+    atlas = sphere_atlas
+    rng = np.random.default_rng(5)
+    for _ in range(20):
+        xi = 0.5 * rng.normal(size=atlas.d)
+        xi_prime = rng.normal(size=atlas.d)
+        v = atlas.xi_xi_prime_chart_to_meta_tan_plane(xi, xi_prime, CHART)
+        np.testing.assert_allclose(
+            atlas.ambient_vec_to_xi_prime(xi, CHART, v), xi_prime, atol=1e-10
+        )
+
+
+def test_conversion_realizes_the_requested_ambient_speed(sphere_atlas):
+    """Stepping with the converted velocity must move at |v|.
+
+    Swept over every chart's whole domain, not near the centers: the two
+    conversions agree at a chart origin by construction, and the naive one only
+    loses speed further out. The worst case is what distinguishes them -- the
+    naive mean stays near 1 because most of a domain is not far from its center,
+    while its floor drops well below.
+    """
+    atlas = sphere_atlas
+    rng = np.random.default_rng(6)
+    ratios, naive_ratios = [], []
+    for chart in range(atlas.n_charts):
+        drawn = 0
+        while drawn < 200:
+            xi = 1.2 * rng.normal(size=atlas.d)
+            x = atlas.xi_chart_to_ambient(xi, chart)
+            if atlas.mvee_violation(x, chart) >= 0:
+                continue
+            drawn += 1
+            v = _rotation_field(x)
+            for conversion, out in ((False, ratios), (True, naive_ratios)):
+                xi_prime = atlas.ambient_vec_to_xi_prime(xi, chart, v, naive=conversion)
+                realized = atlas.xi_xi_prime_chart_to_meta_tan_plane(
+                    xi, xi_prime, chart
+                )
+                out.append(np.linalg.norm(realized) / np.linalg.norm(v))
+
+    assert abs(np.mean(ratios) - 1.0) < 0.005
+    assert min(ratios) > 0.95, f"worst realized speed {min(ratios):.4f}"
+    assert min(naive_ratios) < 0.9, (
+        "the naive formula is expected to lose speed away from the chart "
+        "origin; if it no longer does, this fixture has stopped exercising the "
+        "difference between the two conversions"
+    )
+
+
+def test_forward_euler_iter_does_not_modify_the_callers_array(sphere_atlas):
+    """The caller's xi must come back unchanged.
+
+    The original implementation updated `xi` in place (`xi += stepsize *
+    xi_prime`), which was recorded as a strict xfail while it stood. The rewrite
+    returns a fresh array and the docstring now promises as much, so the promise
+    needs a test: nothing else in the suite would catch a regression to in-place
+    update, since every other caller passes a copy defensively.
+    """
+    atlas = sphere_atlas
+    xi = atlas.ingest_ambient_point_given_ind(_start_point(atlas), CHART)
+    xi_before = xi.copy()
+    x = atlas.xi_chart_to_ambient(xi, CHART)
+    xi_prime = atlas.ambient_vec_to_xi_prime(xi, CHART, _rotation_field(x))
+
+    atlas.forward_euler_iter(xi, CHART, xi_prime, stepsize=0.02)
+
+    np.testing.assert_array_equal(
+        xi, xi_before, err_msg="forward_euler_iter mutated the caller's xi"
+    )

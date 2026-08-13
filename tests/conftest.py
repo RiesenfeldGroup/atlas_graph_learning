@@ -91,10 +91,10 @@ def sample_in_domain(atlas, chart, n, rng, scale=0.4):
     return out
 
 
-def sample_exit_points(atlas, chart, n, rng, step=0.02, max_radius=3.0):
+def sample_exit_points(atlas, chart, n, rng, step=0.02, max_radius=3.0, eps=0.05):
     """Draw `n` chart coordinates just outside `chart`'s MVEE domain.
 
-    Walks outward from the chart origin along random directions until
+    Walks outward from an interior point along random directions until
     `boundary_fun` turns non-negative, then takes one more step. This is the
     state in which `forward_euler_iter` actually calls `transition_map`:
     the iterate has left the domain by roughly one integration step.
@@ -103,15 +103,28 @@ def sample_exit_points(atlas, chart, n, rng, step=0.02, max_radius=3.0):
     `transition_map` presumes the current chart has already been disqualified,
     so handing it a point sitting comfortably inside its own domain asks it to
     do something it was never meant to do.
+
+    The walk starts from `find_interior_grid_seed`, not from the chart origin.
+    The origin is outside its own domain for most charts here, and starting
+    there ends the walk at radius zero and returns a point next to the origin
+    that is not an exit point at all -- silently turning every transition test
+    into a test of near-origin behaviour.
+
+    The first point at or past the crossing is returned, rather than one step
+    beyond it. The boundary function is a quartic along a ray and need not stay
+    positive once it turns, so stepping further can land back inside; only the
+    crossing point itself is guaranteed to satisfy `boundary_fun >= 0`.
     """
     boundary_fun = atlas.boundary_fun_dict[chart]
+    base = eps * atlas.find_interior_grid_seed(chart, eps)
+    assert boundary_fun(base) < 0, f"chart {chart}: interior seed is not interior"
     out = []
     while len(out) < n:
         direction = rng.normal(size=atlas.d)
         direction /= np.linalg.norm(direction)
         radius = 0.0
-        while radius < max_radius and boundary_fun(radius * direction) < 0:
+        while radius < max_radius and boundary_fun(base + radius * direction) < 0:
             radius += step
         if radius < max_radius:
-            out.append((radius + step) * direction)
+            out.append(base + radius * direction)
     return out
