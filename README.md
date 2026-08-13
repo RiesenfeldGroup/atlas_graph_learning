@@ -2,9 +2,33 @@
 
 This repository accompanies the AISTATS 2026 submission "Atlas-based Manifold Representations for Interpretable Riemannian Machine Learning". In addition to containing code necessary to replicate experiments, the `AtlasGeneral` class in `atlas_general.py` is provided for manifold learning and supporting differential-geometric primitives for Riemannian optimization. All experiments in the paper are performed in Python; the packages necessary to rerun these experiments, and to utilize the AtlasGeneral class, are given in `requirements.txt`.
 
+## Choosing the number of charts
+
+The number of charts $k$ is the main model-complexity parameter of an atlas, and it is the one choice a new user has to make that has no safe default. Too few charts and each chart's quadratic is asked to cover more of the manifold than a quadratic can; too many and each is fit from too few points, and the discrepancy between overlapping charts grows.
+
+**In practice, choose $k$ by looking at metric distortion as a function of the number of charts, and taking the point past which it stops improving.** The atlas is a good representation of the manifold exactly insofar as it preserves distances, so distortion is the quantity that matters, and it responds to $k$ in an interpretable way rather than monotonically. This is the criterion used in the paper.
+
+To measure it, compare geodesic distances computed through the atlas against reference distances on a kNN graph built from the same sample:
+
+```python
+atlas.construct_dense_graph(delta=...)          # mesh the charts and connect them
+xi_0, chart_0 = atlas.ingest_ambient_point(x_0)
+xi_1, chart_1 = atlas.ingest_ambient_point(x_1)
+_, _, _, dist_atlas = atlas.approximate_shortest_path(xi_0, chart_0, xi_1, chart_1)
+```
+
+and regress `dist_atlas` against the reference distance over a sample of point pairs. `carlsson_dist_experiment_naive.py` is a worked example of this on the Klein bottle, and `run_dist_experiments.py` runs it alongside the dimension-reduction baselines. Sweeping $k$ and repeating the measurement gives the curve to read.
+
+Two supporting notes:
+
+- `AtlasGeneral.get_model_aic()` scores a fitted atlas by AIC, using the per-point log-probabilities cached during fitting and the parameter count from `get_num_params_aic()`. It is a cheaper, likelihood-based alternative that does not require a reference metric, but it scores the *fit*, not the preservation of distances, so prefer the distortion curve where a reference graph is available.
+- Chart count interacts with mesh spacing. `delta` in `construct_dense_graph` should be held fixed across a sweep over $k$, or the curve will confound the two.
+
 ## Rerunning experiments from the paper
 
 Here, we outline steps necessary to recapitulate our experimental results. These are broken up by the application space of interest, rather than by methodology. All commands are run in the parent directory.
+
+Every call to `fasterpam` in this repository passes `random_state=42`, so the learned atlases — and every figure derived from them — are reproducible. Note that `kmedoids` falls back to NumPy's global RNG when `random_state` is omitted, so an unseeded call is reproducible only under exact in-order execution of a notebook; passing it explicitly removes that dependence.
 
 Before proceeding, run following command `mkdir data`.
 
