@@ -319,8 +319,9 @@ class AtlasGeneral:
         # Reformat collection of logprobs as matrix
         Logprobs = np.stack(Logprobs_pre).T
 
-        # Return index with highest log-probability
-        return np.argmin(Logprobs, axis=1)
+        # Return index with highest log-probability. chart_to_fun returns
+        # -(squared normal residual), so the best-fitting chart is the argmax.
+        return np.argmax(Logprobs, axis=1)
 
     def xi_chart_to_ambient(self, xi, chart):
         """
@@ -498,7 +499,7 @@ class AtlasGeneral:
         half_aic = self.get_num_params_aic() - half_logprobs
         return 2 * half_aic
 
-    def identify_chart(self, x):
+    def identify_chart(self, x, exclude=None):
         """
         Determine which chart best fits the specified ambient point x by evaluating fit loss over all charts.
 
@@ -506,6 +507,10 @@ class AtlasGeneral:
         ----------
         x : np.ndarray, shape (D,)
                 Point in ambient space to identify.
+        exclude : int, optional
+                Chart index to leave out of the comparison. Used by
+                transition_map, where the chart being left must not be allowed
+                to reclaim the point.
 
         Returns
         -------
@@ -514,16 +519,21 @@ class AtlasGeneral:
         """
         # Reshape x
         X = x.reshape(1, self.D)
-        # Store losses
-        losses = []
+        # Store log-probabilities: chart_to_fun returns -(squared normal
+        # residual), so larger is a better fit and the optimal chart is the
+        # argmax, not the argmin.
+        logprobs = []
         for ind in range(self.n_charts):
             x_0, L_p, M_p, h_mat, _, _, _ = self.chart_dict[ind]
-            loss = self.chart_to_fun(X, x_0, L_p, M_p, h_mat)
-            losses.append(loss[0])
+            logprob = self.chart_to_fun(X, x_0, L_p, M_p, h_mat)
+            logprobs.append(logprob[0])
 
-        return np.argmin(losses)
+        if exclude is not None:
+            logprobs[exclude] = -np.inf
 
-    def identify_chart_from_nearest_brute_point(self, x):
+        return np.argmax(logprobs)
+
+    def identify_chart_from_nearest_brute_point(self, x, exclude=None):
         """
         Identify the chart containing the closest precomputed mesh point to the input ambient point x.
         Requires that the atlas's dense graph has been constructed.
@@ -532,13 +542,16 @@ class AtlasGeneral:
         ----------
         x : np.ndarray
                 Ambient space point.
+        exclude : int, optional
+                Chart index to leave out. Mesh points belonging to this chart
+                are ignored, so the nearest neighbor is drawn from the rest.
 
         Returns
         -------
         chart_index : int
                 Index of nearest neighbor's chart.
         """
-        return self.charts_brute[self.find_closest_brute_point(x)]
+        return self.charts_brute[self.find_closest_brute_point(x, exclude=exclude)]
 
     def ingest_ambient_point_given_ind(self, x, ind):
         """
@@ -557,7 +570,10 @@ class AtlasGeneral:
                 Local coordinates in chart.
         """
         x_0, L_p, _, _, _, _, _ = self.chart_dict[ind]
-        x_trans = x_0 - x
+        # Displacement from the chart origin, matching the convention used by
+        # chart_to_fun (Tau = (X - x_0) @ L) and inverted by
+        # xi_chart_to_ambient (x = x_0 + L @ xi + ...).
+        x_trans = x - x_0
         xi = L_p.T @ x_trans
         return xi
 
@@ -640,7 +656,7 @@ class AtlasGeneral:
 
             return path, path_len
 
-    def find_closest_brute_point(self, x):
+    def find_closest_brute_point(self, x, exclude=None):
         """
         Find the node index corresponding to the closest mesh point (on the atlas graph) to the ambient point x.
 
@@ -648,6 +664,8 @@ class AtlasGeneral:
         ----------
         x : np.ndarray, shape (D,)
                 Point in ambient space.
+        exclude : int, optional
+                Chart index whose mesh points are ignored.
 
         Returns
         -------
@@ -656,6 +674,8 @@ class AtlasGeneral:
         """
         X = x.reshape(1, self.D)
         dists = euclidean_distances(X, self.X_brute)[0, :]
+        if exclude is not None:
+            dists = np.where(np.asarray(self.charts_brute) == exclude, np.inf, dists)
         return np.argmin(dists)
 
     def approximate_shortest_path(self, xi_0, chart_0, xi_1, chart_1):
@@ -697,7 +717,7 @@ class AtlasGeneral:
         path = path_pre.copy()
         return dist_0, dist_1, path, path_len
 
-    def ingest_ambient_point(self, x):
+    def ingest_ambient_point(self, x, exclude=None):
         """
         Convert an ambient point x into local chart coordinates, automatically selecting the most appropriate chart.
 
@@ -705,6 +725,8 @@ class AtlasGeneral:
         ----------
         x : np.ndarray, shape (D,)
                 Point in ambient space.
+        exclude : int, optional
+                Chart index to leave out of the selection.
 
         Returns
         -------
@@ -715,9 +737,9 @@ class AtlasGeneral:
         """
         # Identify best chart
         if self.identify_chart_from_brute:
-            ind = self.identify_chart_from_nearest_brute_point(x)
+            ind = self.identify_chart_from_nearest_brute_point(x, exclude=exclude)
         else:
-            ind = self.identify_chart(x)
+            ind = self.identify_chart(x, exclude=exclude)
         # Ingest point
         return self.ingest_ambient_point_given_ind(x, ind), ind
 
@@ -837,9 +859,20 @@ class AtlasGeneral:
                 Chart coordinates after transition.
         chart_new : int
                 Updated chart index.
+
+        Notes
+        -----
+        The chart being left is excluded from the search. It has to be: the
+        ambient point handed to `ingest_ambient_point` is `phi_chart(xi)`,
+        which satisfies this chart's own quadratic model exactly and so has
+        identically zero normal residual under it, however far outside its
+        domain `xi` has travelled. Without the exclusion the incumbent chart
+        always wins and the iterate never transitions at all. `boundary_fun`
+        has already established that `xi` is outside this chart's domain by
+        the time we are called, so the chart is disqualified regardless.
         """
         x = self.xi_chart_to_ambient(xi, chart)
-        xi, chart = self.ingest_ambient_point(x)
+        xi, chart = self.ingest_ambient_point(x, exclude=chart)
 
         return xi, chart
 
