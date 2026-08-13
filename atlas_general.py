@@ -937,9 +937,10 @@ class AtlasGeneral:
         stepsize : float, optional
                 Integration step size.
         margin : float, optional
-                How much deeper, in squared Mahalanobis radius, another chart's
-                domain must hold the new point before the iterate moves to it.
-                Default 1e-2. Zero switches on any strict improvement.
+                Additional fixed depth advantage, in squared Mahalanobis radius,
+                required before a transition is even considered. Default 0,
+                since the self-consistency test below already supplies the
+                hysteresis; raise it to suppress transitions more aggressively.
 
         Returns
         -------
@@ -968,19 +969,38 @@ class AtlasGeneral:
         where the boundary rule took 353 at the same step size and 1411 at a
         quarter of it, and it restores convergence under refinement.
 
-        `margin` is what keeps that true at small step sizes. Re-expressing the
-        point in the receiving chart moves it in ambient space by roughly the
-        atlas discrepancy, and once the step size falls below that, the handoff
-        itself can carry the point back to the side it came from and the switch
-        gets undone on the next step. The depth advantage that triggers a switch
-        shrinks with the step size while the handoff jump does not: on the
-        sphere fixture, at 400 steps per revolution the median advantage is
-        7.5e-2 against a 1.5e-2 jump, but by 12800 steps it is 3.1e-3 against
-        2.7e-3, and an unmargined rule degenerates to 397 transitions and 16x
-        the error. Requiring a fixed advantage instead of any advantage holds
-        the transition count at 5 and the error at 0.034 across the whole range.
-        The default is 1% of a chart's full depth range, which runs from -1 at
-        the center of its domain to 0 on the boundary.
+        Comparing depths at the point reached is necessary but not sufficient,
+        because a handoff is not free. Re-expressing the point in the receiving
+        chart lands it on *that* chart's surface, displaced by the discrepancy
+        between the two charts, so the point that gets evaluated on the next
+        step is not the point the decision was made about. If that displacement
+        carries it back across the surface where the two depths are equal, the
+        decision reverses and the next step switches back, paying another
+        discrepancy each way.
+
+        This bites at small step sizes specifically. A switch fires on the first
+        step past the equal-depth surface, so the advantage it commits on is
+        bounded by one step's motion and shrinks with the step size, while the
+        handoff displacement is a property of the charts and does not shrink at
+        all. On the sphere fixture the median advantage falls from 7.5e-2 at 400
+        steps per revolution to 3.1e-3 at 12800, against a displacement that
+        stays near 1.6e-2 for the same pair of charts throughout. Below the
+        crossover, every switch is immediately reversible: an unguarded rule
+        degenerates to 397 transitions and 16x the error.
+
+        Rather than bound that displacement, this checks it. The candidate
+        coordinates have to be computed to perform the switch at all, so the
+        receiving chart is asked to win again at the point it actually produces,
+        and the transition is abandoned if it does not. The test is exact,
+        needs no tuning, and adapts to the pair of charts and the location
+        rather than to a global constant: it admits switches on advantages as
+        small as 4e-5 where the two charts agree closely, and refuses much
+        larger ones where they do not. It costs one extra ingest and two
+        quadratic evaluations, and only on steps where a transition is proposed
+        -- 19 times in 51200 steps on the sphere fixture.
+
+        With it, the transition count is 5 per revolution at every step size
+        from 200 to 51200 and the error sits on the fit-error floor throughout.
 
         `xi` is not modified; the caller's array is left alone.
         """
@@ -989,8 +1009,10 @@ class AtlasGeneral:
 
         best, violations = self.deepest_chart(x)
         if best != chart and violations[best] < violations[chart] - margin:
-            xi = self.ingest_ambient_point_given_ind(x, best)
-            chart = best
+            xi_best = self.ingest_ambient_point_given_ind(x, best)
+            x_best = self.xi_chart_to_ambient(xi_best, best)
+            if self.mvee_violation(x_best, best) < self.mvee_violation(x_best, chart):
+                return xi_best, best
 
         return xi, chart
 

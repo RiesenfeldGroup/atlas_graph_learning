@@ -61,6 +61,20 @@ def _revolution(atlas, n_steps, naive=False, **kwargs):
 # ---------------------------------------------------------------------------
 
 
+def _would_switch(atlas, xi, chart, xi_prime, stepsize, margin=0.0):
+    """Reimplementation of the rule, used to predict what the method should do."""
+    x = atlas.xi_chart_to_ambient(xi + stepsize * xi_prime, chart)
+    best, violations = atlas.deepest_chart(x)
+    if best == chart or violations[best] >= violations[chart] - margin:
+        return chart
+    x_best = atlas.xi_chart_to_ambient(
+        atlas.ingest_ambient_point_given_ind(x, best), best
+    )
+    if atlas.mvee_violation(x_best, best) < atlas.mvee_violation(x_best, chart):
+        return best
+    return chart
+
+
 def test_no_transition_while_the_current_chart_is_deepest(sphere_atlas):
     """A step landing well inside the current domain must not change chart.
 
@@ -74,7 +88,7 @@ def test_no_transition_while_the_current_chart_is_deepest(sphere_atlas):
             xi = 0.2 * rng.normal(size=atlas.d)
             x = atlas.xi_chart_to_ambient(xi, chart)
             best, violations = atlas.deepest_chart(x)
-            if best != chart and violations[best] < violations[chart] - 1e-2:
+            if best != chart and violations[best] < violations[chart]:
                 continue  # legitimately another chart's territory
             _, chart_new = atlas.forward_euler_iter(
                 xi, chart, 1e-3 * rng.normal(size=atlas.d)
@@ -99,14 +113,7 @@ def test_the_rule_agrees_with_the_depth_ranking_it_is_built_on(sphere_atlas):
             xi_prime = rng.normal(size=atlas.d)
             stepsize = 0.3
 
-            x_end = atlas.xi_chart_to_ambient(xi + stepsize * xi_prime, chart)
-            best, violations = atlas.deepest_chart(x_end)
-            expected = (
-                best
-                if best != chart and violations[best] < violations[chart] - 1e-2
-                else chart
-            )
-
+            expected = _would_switch(atlas, xi, chart, xi_prime, stepsize)
             _, chart_new = atlas.forward_euler_iter(xi, chart, xi_prime, stepsize)
             assert chart_new == expected
             switched += int(chart_new != chart)
@@ -145,16 +152,72 @@ def test_transition_preserves_the_ambient_point(sphere_atlas):
     assert worst < 0.15, f"largest handoff displacement was {worst:.4f}"
 
 
-def test_zero_margin_is_accepted_and_switches_more_readily(sphere_atlas):
-    """margin=0 recovers the plain 'any strict improvement' rule.
+def test_an_accepted_transition_is_not_immediately_reversible(sphere_atlas):
+    """The property the self-consistency test exists to guarantee.
 
-    Kept reachable because the margin is an empirical robustness choice rather
-    than part of the definition of the rule.
+    After a handoff the receiving chart must still be the deeper of the two at
+    the point it actually produced, not merely at the point it was handed.
+    Otherwise the next step switches straight back and the iterate pays a
+    discrepancy in each direction indefinitely.
     """
     atlas = sphere_atlas
-    _, strict, _ = _revolution(atlas, 400, margin=0.0)
-    _, margined, _ = _revolution(atlas, 400, margin=1e-2)
-    assert strict >= margined
+    rng = np.random.default_rng(24)
+    checked = 0
+    for chart in range(atlas.n_charts):
+        for _ in range(60):
+            xi = 0.5 * rng.normal(size=atlas.d)
+            xi_prime = rng.normal(size=atlas.d)
+            xi_new, chart_new = atlas.forward_euler_iter(xi, chart, xi_prime, 0.3)
+            if chart_new == chart:
+                continue
+            x_new = atlas.xi_chart_to_ambient(xi_new, chart_new)
+            assert atlas.mvee_violation(x_new, chart_new) < atlas.mvee_violation(
+                x_new, chart
+            ), "the chart just handed to is already losing at the point it produced"
+            checked += 1
+    assert checked > 10, "fixture produced too few transitions to test"
+
+
+def test_transitions_that_would_reverse_are_refused(sphere_atlas):
+    """The test must actually reject something, or it is not doing any work.
+
+    Rejections need a step small enough that the switch commits on a depth
+    advantage comparable to the discrepancy, which is the regime the guard
+    exists for; at coarse steps every proposal is durable and none are refused.
+    """
+    atlas = sphere_atlas
+    rng = np.random.default_rng(25)
+    refused = proposed = 0
+    for chart in range(atlas.n_charts):
+        for _ in range(400):
+            xi = 0.7 * rng.normal(size=atlas.d)
+            xi_prime = rng.normal(size=atlas.d)
+            x_end = atlas.xi_chart_to_ambient(xi + 1e-3 * xi_prime, chart)
+            best, violations = atlas.deepest_chart(x_end)
+            if best == chart or violations[best] >= violations[chart]:
+                continue
+            proposed += 1
+            _, chart_new = atlas.forward_euler_iter(xi, chart, xi_prime, 1e-3)
+            refused += int(chart_new == chart)
+    assert proposed > 0
+    assert refused > 0, (
+        "no proposed transition was ever refused; the self-consistency test is "
+        "inert on this fixture and would not catch a regression"
+    )
+
+
+def test_margin_remains_available_as_an_extra_floor(sphere_atlas):
+    """The fixed margin is kept, defaulting to 0, on top of the exact test.
+
+    A large margin suppresses transitions but cannot abolish them: holding a
+    chart past the point where a neighbor fits better sends the iterate further
+    outside its own domain, which raises its violation without bound, so any
+    finite margin is eventually exceeded.
+    """
+    atlas = sphere_atlas
+    _, unmargined, _ = _revolution(atlas, 400, margin=0.0)
+    _, margined, _ = _revolution(atlas, 400, margin=10.0)
+    assert 0 < margined < unmargined
 
 
 # ---------------------------------------------------------------------------
