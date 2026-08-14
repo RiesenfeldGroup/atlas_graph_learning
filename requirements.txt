@@ -1,3 +1,34 @@
+# Python environment for the AISTATS 2026 atlas experiments.
+#
+# This is the COMPLETE environment: it covers every experiment family in the
+# repository, including the ones that need dynamo (hematopoiesis), ripser and
+# persim (persistence diagrams), umap (bottleneck heatmap, RPB comparison) and
+# pandas (distortion ablation). Verified with `pytest tests/` -- 90 passed.
+#
+#     virtualenv .venv                        # not `python3 -m venv`, see (2)
+#     .venv/bin/pip install -r requirements.txt
+#
+# Two things here are easy to get wrong:
+#
+# (1) setuptools is pinned BELOW 81 deliberately. dynamo imports `pkg_resources`,
+#     which setuptools removed in v81, so with a newer setuptools every dynamo
+#     experiment dies at import with a bare ModuleNotFoundError that does not
+#     mention setuptools at all. Do not unpin without rechecking `import dynamo`.
+#
+# (2) Some systems ship python3 without `ensurepip`, which makes `python3 -m venv`
+#     fail outright. `virtualenv` works there and yields an equivalent
+#     environment.
+#
+# Figures that set `text.usetex = True` (make_klein_grid_small.py,
+# boundaries_comparison_polar.py, klein_graphic_utils.py,
+# aggregate_distortions_ablation.py) additionally need a LaTeX installation
+# providing `type1cm`, plus `dvipng`, on PATH. Those are system dependencies
+# rather than Python ones, so they are not listed below.
+#
+# The numerically load-bearing pins are numpy, scipy, scikit-learn and scs
+# (mvee.py solves the minimum-volume enclosing ellipsoid with solver="SCS").
+# Chart geometry depends on them; change them only with a before/after check.
+
 anndata==0.10.9
 anyio==4.11.0
 argon2-cffi==25.1.0
@@ -21,9 +52,11 @@ comm==0.2.3
 contourpy==1.3.0
 cvxpy==1.7.3
 cycler==0.12.1
+Cython==3.2.9
 debugpy==1.8.17
 decorator==5.2.1
 defusedxml==0.7.1
+Deprecated==1.3.1
 distlib==0.4.0
 dunamai==1.25.0
 dynamo-release==1.4.1
@@ -37,6 +70,7 @@ fqdn==1.5.1
 get_version==3.5.5
 h11==0.16.0
 h5py==3.14.0
+hopcroftkarp==1.2.5
 httpcore==1.0.9
 httpx==0.28.1
 identify==2.6.15
@@ -44,6 +78,7 @@ idna==3.11
 igraph==0.11.9
 importlib_metadata==8.7.0
 importlib_resources==6.5.2
+iniconfig==2.3.0
 ipykernel==6.30.1
 ipython==8.18.1
 ipywidgets==8.1.7
@@ -99,9 +134,11 @@ pandas==2.3.3
 pandocfilters==1.5.1
 parso==0.8.5
 patsy==1.0.1
+persim==0.3.8
 pexpect==4.9.0
 pillow==11.3.0
 platformdirs==4.4.0
+pluggy==1.6.0
 pre_commit==4.3.0
 prometheus_client==0.23.1
 prompt_toolkit==3.0.52
@@ -113,6 +150,7 @@ Pygments==2.19.2
 pymanopt==2.2.1
 pynndescent==0.5.13
 pyparsing==3.2.5
+pytest==9.1.1
 python-dateutil==2.9.0.post0
 python-json-logger==4.0.0
 pytz==2025.2
@@ -123,6 +161,7 @@ requests==2.32.5
 rfc3339-validator==0.1.4
 rfc3986-validator==0.1.1
 rfc3987-syntax==1.1.0
+ripser==0.6.15
 rpds-py==0.27.1
 scikit-learn==1.3.2
 scipy==1.13.1
@@ -130,6 +169,7 @@ scs==3.2.9
 seaborn==0.13.2
 Send2Trash==1.8.3
 session_info==1.0.1
+setuptools==80.10.2
 six==1.17.0
 sniffio==1.3.1
 soupsieve==2.8
@@ -156,4 +196,5 @@ webcolors==24.11.1
 webencodings==0.5.1
 websocket-client==1.9.0
 widgetsnbextension==4.0.14
+wrapt==2.3.0
 zipp==3.23.0

@@ -2,6 +2,26 @@
 
 This repository accompanies the AISTATS 2026 submission "Atlas-based Manifold Representations for Interpretable Riemannian Machine Learning". In addition to containing code necessary to replicate experiments, the `AtlasGeneral` class in `atlas_general.py` is provided for manifold learning and supporting differential-geometric primitives for Riemannian optimization. All experiments in the paper are performed in Python; the packages necessary to rerun these experiments, and to utilize the AtlasGeneral class, are given in `requirements.txt`.
 
+## Environment
+
+`requirements.txt` is the complete environment: a single install covers every experiment family, including the hematopoiesis experiments (`dynamo`), the persistence diagrams (`ripser`, `persim`), the bottleneck heatmap and RPB comparison (`umap`), and the distortion ablation (`pandas`). There is no need for separate environments per experiment family.
+
+```
+virtualenv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest tests/          # 90 passed
+```
+
+Run scripts from the repository root with `PYTHONPATH` set to it, or the local modules will not import.
+
+Three things are worth knowing before changing any of this:
+
+- **`setuptools` is pinned below 81 on purpose.** `dynamo` imports `pkg_resources`, which setuptools removed in v81. With a newer setuptools every dynamo experiment fails at import with a `ModuleNotFoundError` that does not mention setuptools, which makes it a slow thing to diagnose.
+- **`virtualenv`, not `python3 -m venv`.** Some systems ship python3 without `ensurepip`, where `python3 -m venv` fails outright. `virtualenv` works there and produces an equivalent environment.
+- **LaTeX is a system dependency, not a Python one.** The scripts that set `text.usetex = True` — `make_klein_grid_small.py`, `boundaries_comparison_polar.py`, `klein_graphic_utils.py`, `aggregate_distortions_ablation.py` — need a LaTeX installation providing `type1cm`, plus `dvipng`, on `PATH`. A minimal TeX Live install will not include `type1cm`; add it with `tlmgr install type1cm`.
+
+`numpy`, `scipy`, `scikit-learn` and `scs` are the numerically load-bearing pins — `mvee.py` solves the minimum-volume enclosing ellipsoid with `solver="SCS"`, so chart geometry depends on it. Change them only with a before/after comparison of the chart fits.
+
 ## Choosing the number of charts
 
 The number of charts $k$ is the main model-complexity parameter of an atlas, and it is the one choice a new user has to make that has no safe default. Too few charts and each chart's quadratic is asked to cover more of the manifold than a quadratic can; too many and each is fit from too few points, and the discrepancy between overlapping charts grows.

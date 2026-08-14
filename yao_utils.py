@@ -578,11 +578,38 @@ class klein_atlas:
         -------
         boundary_fun : function
                 Function evaluating chart boundary for given coordinates.
+                Negative inside the chart's ball, positive outside.
+
+        Notes
+        -----
+        The composition has to be taken against exactly the map
+        `xi_chart_to_ambient` implements, which is
+
+                phi(tau) = center + L tau + M h_mat.T [1, quad(tau)],
+
+        so with nu = h_vec + H.T quad(tau) the normal coordinates, and L and M
+        orthonormal with mutually orthogonal columns,
+
+                ||phi(tau) - center||^2 - rad^2
+                        = ||tau||^2 + ||nu||^2 - rad^2
+                        = ||tau||^2
+                          + quad(tau).T (H H.T) quad(tau)
+                          + 2 quad(tau) . (H h_vec)
+                          + ||h_vec||^2 - rad^2.
+
+        This is the sphere special case (A = I, b = 0, c = -rad^2) of the
+        general ellipsoid expansion in `atlas_general.construct_boundary_fun`.
+
+        Until 2026-08-13 the cross term carried a coefficient of 4 rather than
+        2: the code bound `Hth2 = 2 * (H h_vec)` and then added
+        `2 * np.dot(Hth2, tau_quad)`, doubling a term that was already doubled.
+        The other three terms were correct, which is what pins the intended
+        expression. See `tests/test_boundary_fun.py`, and HYPERPARAMETERS.md for
+        the effect on published Klein/RPB results.
         """
         HtH = H @ H.T
         hth = np.dot(h_vec, h_vec)
         Hth = H @ h_vec
-        Hth2 = 2 * Hth
         rad_sqr = rad**2
         c = hth - rad_sqr
 
@@ -590,7 +617,7 @@ class klein_atlas:
             tau_quad = get_quadratic_terms(tau)
             quart = np.dot(tau_quad, np.dot(HtH, tau_quad))
             quad = np.dot(tau, tau)
-            quad_long = 2 * np.dot(Hth2, tau_quad)
+            quad_long = 2 * np.dot(Hth, tau_quad)
             return quart + quad + quad_long + c
 
         return boundary_fun
@@ -1496,19 +1523,60 @@ def naive_approximate_dist(xi_0, xi_1, K):
     """
     Approximate geodesic distance between two chart coordinates using quadratic expansion.
 
+    Evaluates, in closed form, the length of the straight chart-coordinate path
+    from `xi_0` to `xi_1` measured in the metric the chart inherits from the
+    ambient space,
+
+        d(xi_0, xi_1) = int_0^1 sqrt(lam + sum_j (xi_dot^T K_j xi_t)^2) dt,
+
+    where `xi_dot = xi_1 - xi_0` and `xi_t = (1 - t) xi_0 + t xi_1`.
+
     Parameters
     ----------
-    xi_0 : ndarray, shape (2,)
+    xi_0 : ndarray, shape (d,)
             Starting chart coordinates.
-    xi_1 : ndarray, shape (2,)
+    xi_1 : ndarray, shape (d,)
             Ending chart coordinates.
-    K : ndarray
+    K : ndarray, shape (d, d, D - d)
             Quadratic terms tensor for the chart's local expansion.
 
     Returns
     -------
     dist : float
     Approximate geodesic distance.
+
+    Notes
+    -----
+    The radicand is a quadratic in t, namely `c_sqr * (t^2 + 2 a t + b)`.
+    Completing the square gives `(t + a)^2 + b - a^2`. An earlier version of
+    this function used `b - a`, transcribed faithfully from a derivation that
+    dropped the square; distances came out wrong by up to a factor of two.
+    With `k = b - a^2` the antiderivative of `sqrt(u^2 + k)` is
+    `(u sqrt(u^2 + k) + k arcsinh(u / sqrt(k))) / 2`, evaluated from `a` to
+    `1 + a`.
+
+    `k` is strictly positive whenever `xi_0 != xi_1`: the radicand is `lam`
+    plus a sum of squares, so it is at least `lam > 0` for every real t and the
+    quadratic has no real root. It is clamped only to absorb rounding.
+
+    `c_sqr = sum_j (xi_dot^T K_j xi_dot)^2` vanishes exactly when
+    `kappa_1 == kappa_0`, which also forces `mu_01 == mu_00`. The integrand is
+    then constant and the distance is `sqrt(lam + mu_00)`. The branch this
+    function previously took in that case was guarded on `mu_01 - mu_00 != 0`,
+    which can never hold there, so it always returned 0 -- in particular for a
+    chart with `K = 0`, where every distance should have been Euclidean.
+
+    The constant-integrand branch is selected on `c_sqr` measured *relative* to
+    `lam + mu_00`, not on `np.isclose(0, c_sqr)`. `c_sqr` carries the units of
+    the radicand, so an absolute tolerance is meaningless: at the scales the
+    Klein charts work in it fired on `c_sqr` around 1e-11 and returned the
+    constant approximation where the closed form was good to thirteen digits.
+    Machine epsilon is the honest cutoff -- below it the quadratic term cannot
+    change the floating-point value of the radicand -- and it is also where the
+    two branches are equally accurate, the constant one erring by about
+    `sqrt(c_sqr / (lam + mu_00)) / 2` and the closed form by about
+    `eps * sqrt((lam + mu_00) / c_sqr)`. Worst-case relative error at the
+    crossover is roughly 1e-8; away from it both branches reach 1e-13 or better.
     """
     # Initial parameters
     d, _, nmd = K.shape
@@ -1524,32 +1592,25 @@ def naive_approximate_dist(xi_0, xi_1, K):
     mu_00 = np.dot(kappa_0, kappa_0)
     mu_01 = np.dot(kappa_0, kappa_1)
     mu_11 = np.dot(kappa_1, kappa_1)
+
     # Coefficients for the quadratic in the operand
-    ### Experimental coefficients
-    ### End experimental coefficients
     c_sqr = mu_00 + mu_11 - 2 * mu_01
-    if not np.isclose(0, c_sqr):
-        c = np.sqrt(c_sqr)
-        A = mu_01 - mu_00
-        B = lam + mu_00
-        a = A / c_sqr
-        # Compute summand of solved integral
-        Aa = A * a
-        summand_a = (1 + a) / 2 * np.sqrt(c_sqr + A + Aa + B)
-        summand_b = -a / 2 * np.sqrt(Aa - A + B)
-        summand_c = (
-            (B - A)
-            / (2 * c)
-            * np.log(c_sqr + A + np.sqrt((c_sqr + A) ** 2 + c_sqr * (B - A)))
-        )
-        summand_d = (A - B) / (2 * c) * np.log(A + np.sqrt(A**2 + c_sqr * (B - A)))
-        summed = summand_a + summand_b + (summand_c + summand_d)
-        return summed
-    else:
-        denom = 3 * (mu_01 - mu_00)
-        if not np.isclose(0, denom):
-            summand_a = (lam + 2 * mu_01 - mu_00) ** 1.5
-            summand_b = -((lam + mu_00) ** 1.5)
-            return (summand_a + summand_b) / denom
-        else:
-            return 0.0
+    radicand_scale = lam + mu_00
+    if c_sqr <= np.finfo(float).eps * radicand_scale:
+        # Constant integrand, up to floating point. Also the xi_0 == xi_1 case,
+        # where both sides are zero and the distance is zero.
+        return np.sqrt(radicand_scale)
+
+    c = np.sqrt(c_sqr)
+    a = (mu_01 - mu_00) / c_sqr
+    b = radicand_scale / c_sqr
+    k = max(b - a**2, 0.0)
+
+    def primitive(u):
+        """Antiderivative of sqrt(u^2 + k)."""
+        if k == 0.0:
+            # Reachable only through rounding; the integrand is then c * |u|.
+            return 0.5 * u * abs(u)
+        return 0.5 * (u * np.sqrt(u**2 + k) + k * np.arcsinh(u / np.sqrt(k)))
+
+    return c * (primitive(1.0 + a) - primitive(a))

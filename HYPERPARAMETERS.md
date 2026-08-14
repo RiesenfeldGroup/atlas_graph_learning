@@ -110,10 +110,17 @@ Listed so they are not mistaken for model parameters during a future audit.
 
 ## Related, not a hyperparameter
 
-`yao_utils.construct_boundary_fun` (`:564`) has a factor-of-2 error in its cross
-term: it computes `Hth2 = 2*Hth` and then `2*np.dot(Hth2, q)`, giving `4*(H h).q`
-where expanding `||x - center||^2 - rad^2` requires `2*(H h).q`. Verified
-numerically against ground truth; the halved version agrees exactly at every test
-point and the current one does not. Not fixed, because it would change published
-Klein/RPB results and `data/klein_synthetic` is absent so it cannot be quantified
-on the real fits. Tracked here so it is not lost.
+`yao_utils.construct_boundary_fun` (`:564`) had a factor-of-2 error in its cross
+term: it computed `Hth2 = 2*Hth` and then `2*np.dot(Hth2, q)`, giving `4*(H h).q`
+where expanding `||x - center||^2 - rad^2` requires `2*(H h).q`. **Fixed
+2026-08-13**, with `tests/test_boundary_fun.py`. It changes published Klein/RPB
+results, and a correction to the paper is to be submitted. The magnitude on the
+real fits has since been measured — the corrected chart domains hold 6.1% fewer
+mesh points — and `data/klein_synthetic` turned out not to be missing at all,
+only misnamed. Note the interaction with `rad = 1.2` above: the boundary
+function and the radius jointly set chart overlap, so the sensitivity question
+for `rad` should be asked against the corrected boundary, not the published one.
+
+That entry and the other post-submission mathematical corrections now live in
+**`CORRECTIONS.md`**, which is the file to revisit when preparing the correction.
+This file stays limited to undocumented parameter choices.
