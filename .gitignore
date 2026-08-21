@@ -12,7 +12,25 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
+# Experiment inputs and intermediates: 494 MB, none of it tracked, and
+# hematopoiesis.h5ad alone is 210 MB -- over GitHub's 100 MB per-file hard
+# limit, so committing this directory makes the push fail, not just bloat.
+# REPRODUCTION.md says where each input comes from and what regenerates it.
+# The bunny tarball in here is re-fetched from the Stanford 3D Scanning
+# Repository on first run by tutorials/atlas_tutorial_utils.py.
+data/
+
+# Local Claude Code state: settings.local.json is machine-specific, and
+# worktrees/ holds whole checkouts of this repository.
+.claude/
+
 # pytest / coverage
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Tutorial experiment inputs: 392 MB of .npy arrays (17 files at 22.9 MB
+# each). Under GitHub's per-file limit, so committing them would succeed
+# quietly rather than fail -- and put 392 MB in the history permanently.
+# 01_grassmann_atlas.ipynb regenerates them.
+tutorials/grassmann_data/
