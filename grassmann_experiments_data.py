@@ -309,11 +309,18 @@ def generate_data(n, k, ps, n_iters=1000, seed=42, data_dir="grassmann_data"):
 # --- MAIN EXECUTION BLOCK ---
 # Run sets of experiments for various (n, k), powers ps
 # Output will be stored in specified data directory
+#
+# Guarded so that `import grassmann_experiments_data` does not run the whole
+# battery. Without the guard, importing the module for one of its helpers --
+# which the tutorial notebooks and any test would do -- silently reruns all
+# three configurations and overwrites every file in `grassmann_data`. Running
+# the script directly is unaffected.
 
-data_dir = "grassmann_data"
-if not os.path.isdir(data_dir):
-    os.system(f"mkdir {data_dir}")
+if __name__ == "__main__":
+    data_dir = "grassmann_data"
+    if not os.path.isdir(data_dir):
+        os.makedirs(data_dir)
 
-generate_data(30, 5, ps)
-generate_data(100, 5, ps)
-generate_data(300, 10, ps)
+    generate_data(30, 5, ps)
+    generate_data(100, 5, ps)
+    generate_data(300, 10, ps)

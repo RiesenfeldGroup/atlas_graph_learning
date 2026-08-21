@@ -231,16 +231,26 @@ class GrassmannAtlasGraph:
         stop_ind : int
                 Index from the conjugate tuple to be swapped in.
         ind_tuple : tuple of int
-                Current chart indices.
+                Current chart indices, sorted ascending.
 
         Returns
         -------
         tuple of int
-                Chart indices after the transition.
+                Chart indices after the transition, sorted ascending.
+
+        Notes
+        -----
+        The returned tuple is sorted. Chart tuples are used as keys into
+        ``conjugate_tuples`` and ``blockwise_inds``, which build the conjugate
+        and the blockwise index map by sweeping ``range(n)`` in ascending
+        order; a chart tuple that is not itself sorted therefore indexes a
+        different chart than it names. ``find_chart`` sorts for the same
+        reason.
         """
         start_true = ind_tuple[start_ind]
         stop_true = self.conjugate_tuples[ind_tuple][stop_ind]
-        return tuple((ind if ind != start_true else stop_true) for ind in ind_tuple)
+        swapped = (ind if ind != start_true else stop_true for ind in ind_tuple)
+        return tuple(sorted(swapped))
 
     def ind_tuple_to_perm_mat(self, ind_tuple):
         """
@@ -268,31 +278,85 @@ class GrassmannAtlasGraph:
 
     def transition_map(self, start_chart, trans, A):
         """
-        Applies a chart transition in Ehresmann coordinates using matrix transformations.
+        Applies a chart transition in Ehresmann coordinates.
 
-        Used for stepping between chart representations in the Ehresmann atlas.
+        Re-expresses a point given in chart ``start_chart`` in the neighbouring
+        chart reached by ``trans``, without leaving chart coordinates: the
+        subspace itself is untouched, only the coordinates naming it change.
 
         Parameters
         ----------
         start_chart : tuple of int
-                Current chart indices.
+                Current chart indices, sorted ascending.
         trans : tuple (start_ind, stop_ind)
-                Indices specifying transition within chart.
-        A : ndarray
-                Chart coordinates of current point.
+                ``start_ind`` is a position in ``start_chart`` (the ambient
+                index leaving the chart); ``stop_ind`` is a position in the
+                conjugate tuple (the ambient index entering it).
+        A : ndarray, shape (n-k, k)
+                Chart coordinates of the current point.
 
         Returns
         -------
-        ndarray
-                Updated coordinates in the new chart after transition.
+        ndarray, shape (n-k, k)
+                Coordinates of the same point in ``get_neighbor(*trans,
+                start_chart)``.
+
+        Raises
+        ------
+        np.linalg.LinAlgError
+                If ``A[stop_ind, start_ind] == 0``, in which case the point
+                does not lie in the target chart's domain. See Notes.
+
+        Notes
+        -----
+        A point of :math:`\\mathbf{Gr}_{n,k}` in chart :math:`c` is the column
+        space of the ambient matrix :math:`M` whose rows at positions
+        :math:`c` are the identity and whose rows at positions
+        :math:`\\bar{c}` are :math:`A`. Passing to chart :math:`c'` means
+        renormalizing so the identity block sits at :math:`c'` instead:
+
+        .. math:: A' = M_{\\bar{c}'} \\, (M_{c'})^{-1}.
+
+        Both row selections are taken in ascending ambient order, matching
+        ``chart_coords_to_spanning_matrix``, so ``A'`` is a valid coordinate
+        vector for the sorted target chart.
+
+        :math:`M_{c'}` is the identity with one row replaced by
+        :math:`a = A[\\text{stop\\_ind}]`, up to a row permutation, so
+        :math:`\\det M_{c'} = \\pm a[\\text{start\\_ind}]`. It is singular
+        exactly when that entry vanishes, which is the geometric statement
+        that the subspace is not in the target chart's domain -- the
+        transition is genuinely undefined there, not merely numerically
+        awkward.
         """
         start_ind, stop_ind = trans
-        full_mat = np.vstack([self.I_k, A])
-        row_rest = [(j if j != start_ind else stop_ind) for j in range(self.k)]
-        row_rest_mat = full_mat[row_rest, :]
-        adjusted_mat = full_mat @ np.linalg.inv(row_rest_mat)
-        row_rest_conj = [j for j in range(self.n) if j not in row_rest]
-        return adjusted_mat[row_rest_conj, :]
+        conj = self.conjugate_tuples[start_chart]
+
+        pivot = A[stop_ind, start_ind]
+        if pivot == 0.0:
+            raise np.linalg.LinAlgError(
+                "point is not in the domain of the target chart: "
+                f"A[{stop_ind}, {start_ind}] == 0"
+            )
+
+        # Row of the ambient spanning matrix at each ambient index, without
+        # materializing the full n x k matrix: chart indices carry rows of the
+        # identity, conjugate indices carry rows of A.
+        chart_pos = {ind: j for j, ind in enumerate(start_chart)}
+        conj_pos = {ind: j for j, ind in enumerate(conj)}
+
+        def ambient_row(ind):
+            if ind in chart_pos:
+                return self.I_k[chart_pos[ind], :]
+            return A[conj_pos[ind], :]
+
+        stop_chart = self.get_neighbor(start_ind, stop_ind, start_chart)
+        stop_conj = self.conjugate_tuples[stop_chart]
+
+        M_new_chart = np.stack([ambient_row(ind) for ind in stop_chart])
+        M_new_conj = np.stack([ambient_row(ind) for ind in stop_conj])
+
+        return np.linalg.solve(M_new_chart.T, M_new_conj.T).T
 
     def ingest_spanning_matrix(self, Y, chart=None):
         """
