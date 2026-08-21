@@ -314,6 +314,14 @@ class AtlasGeneral:
         -------
         indices : np.ndarray
                 Array of chart indices (one per point in self.X) identifying the chart with lowest error.
+
+        Notes
+        -----
+        Also caches ``self.max_logprobs``, the per-point log-probability of the
+        chart selected for it. ``get_model_aic`` reads that attribute and
+        nothing else in the class assigns it, so before this was cached
+        ``get_model_aic`` raised ``AttributeError`` on every atlas -- including
+        the usage the README documents.
         """
         assert self.n_charts > 0, "self.n_charts must be greater than zero."
         # Collect logprobs associated with each chart as a list
@@ -327,7 +335,9 @@ class AtlasGeneral:
 
         # Return index with highest log-probability. chart_to_fun returns
         # -(squared normal residual), so the best-fitting chart is the argmax.
-        return np.argmax(Logprobs, axis=1)
+        inds = np.argmax(Logprobs, axis=1)
+        self.max_logprobs = Logprobs[np.arange(Logprobs.shape[0]), inds]
+        return inds
 
     def xi_chart_to_ambient(self, xi, chart):
         """
@@ -595,7 +605,36 @@ class AtlasGeneral:
         -------
         aic_value : float
                 Akaike Information Criterion score for model selection.
+
+        Warnings
+        --------
+        **This score is not scale invariant, and its ranking of chart counts
+        depends on the units of the data.** ``chart_to_fun`` returns
+        ``-(squared normal residual)``, which carries the units of length
+        squared -- it is not a normalized log-density, having neither a
+        variance nor the corresponding ``log(2 pi sigma^2)`` term that would
+        make it dimensionless. Rescaling the sample therefore rescales the
+        likelihood term while leaving the parameter count fixed.
+
+        Measured on the Stanford bunny (1889 vertices, d=2 in R^3), comparing
+        6, 16 and 36 charts: in metres the AIC is 84, 224, 504, which prefers
+        the fewest charts, since the residuals are ~1e-3 m and the likelihood
+        term is negligible against the parameter count. On the identical point
+        cloud expressed in millimetres it is 116260, 20257, 6954, which prefers
+        the most charts. Same manifold, same fits, opposite conclusion.
+
+        Prefer the metric-distortion curve wherever a reference metric is
+        available. If this score is used at all, use it only to compare atlases
+        fit to one fixed sample in fixed units.
+
+        Notes
+        -----
+        Requires ``self.X``, the sample the atlas was fit to, since the
+        log-probabilities are per-point. ``get_ind_to_chart`` is called here to
+        populate them if they are not already cached.
         """
+        if not hasattr(self, "max_logprobs"):
+            self.get_ind_to_chart()
         half_logprobs = np.sum(self.max_logprobs)
         half_aic = self.get_num_params_aic() - half_logprobs
         return 2 * half_aic
@@ -836,9 +875,14 @@ class AtlasGeneral:
             path = nx.shortest_path(
                 self.G_brute, weight="weight", source=ind_0, target=ind_1
             )
-            path_len = nx.shortest_path_length(
-                self.G_brute, weight="weight", source=ind_0, target=ind_1
-            )
+            # Sum the edge weights along the path just returned, rather than
+            # calling nx.shortest_path_length, which would run a second
+            # Dijkstra over the same pair. Both calls return *a* shortest
+            # path, so the two lengths agree exactly. Same fix as in
+            # yao_utils.klein_atlas.shortest_path_cached, where it was
+            # measured at 44% of that experiment's runtime.
+            G = self.G_brute
+            path_len = sum(G[u][v]["weight"] for u, v in zip(path[:-1], path[1:]))
             self.shortest_path_cache[key] = (path, path_len)
 
             return path, path_len

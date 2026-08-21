@@ -439,8 +439,51 @@ class klein_atlas:
                     self.X_brute - center
                 ) @ L  # Coordinate representation of point in meshgraph
 
+        # Cache the mesh vertex nearest each data point. These points never
+        # move, so without this every flow-spectrum evaluation rescans all
+        # mesh vertices for each of them, once per iteration.
+        print("Caching nearest mesh vertices for data points.")
+        self.brute_ind_pos = self._nearest_brute_inds(
+            self.chart_assignments_pos, self.Xi_pos_dict, self.N_pos
+        )
+        self.brute_ind_neg = self._nearest_brute_inds(
+            self.chart_assignments_neg, self.Xi_neg_dict, self.N_neg
+        )
+
         # Creating cache of shortest paths between points in self.X_brute
         self.shortest_path_cache = {}
+
+    def _nearest_brute_inds(self, chart_assignments, Xi_dict, N):
+        """
+        Precompute the mesh vertex nearest each data point's chart image.
+
+        The relevant point is `xi_chart_to_ambient` of the datum's coordinates
+        in its assigned chart -- the datum projected onto the fitted manifold,
+        not the raw ambient point -- because that is what
+        `approximate_shortest_path` receives from the flow-spectrum
+        evaluations and would otherwise recompute a nearest vertex for on
+        every iteration.
+
+        Parameters
+        ----------
+        chart_assignments : ndarray, shape (N, 2)
+                Nearest chart indices for each point.
+        Xi_dict : dict
+                Chart coordinates of the points, keyed by chart.
+        N : int
+                Number of points.
+
+        Returns
+        -------
+        inds : ndarray, shape (N,)
+                Index into `self.X_brute` of the nearest mesh vertex.
+        """
+        inds = np.zeros(N, dtype=int)
+        for j in tqdm(range(N)):
+            chart = tuple(chart_assignments[j, :])
+            x = self.xi_chart_to_ambient(Xi_dict[chart][j, :], chart)
+            inds[j] = self.find_closest_brute_point(x)
+        return inds
 
     def assign_charts(self, X):
         """
@@ -507,7 +550,8 @@ class klein_atlas:
                 chart_otra = tuple(self.chart_assignments_pos[j, :])
                 xi_otra = self.Xi_pos_dict[chart_otra][j, :]
                 xi_prime, dist = self.logarithm_through_graph(
-                    xi_0, chart, xi_otra, chart_otra
+                    xi_0, chart, xi_otra, chart_otra,
+                    ind_1=self.brute_ind_pos[j]
                 )
                 if dist <= dist_max:
                     kern_coeff = self.kernel(dist)
@@ -550,7 +594,8 @@ class klein_atlas:
                 chart_otra = tuple(self.chart_assignments_neg[j, :])
                 xi_otra = self.Xi_neg_dict[chart_otra][j, :]
                 xi_prime, dist = self.logarithm_through_graph(
-                    xi_0, chart, xi_otra, chart_otra
+                    xi_0, chart, xi_otra, chart_otra,
+                    ind_1=self.brute_ind_neg[j]
                 )
                 if dist <= dist_max:
                     kern_coeff = self.kernel(dist)
@@ -977,14 +1022,20 @@ class klein_atlas:
             path = nx.shortest_path(
                 self.G_brute, weight="weight", source=ind_0, target=ind_1
             )
-            path_len = nx.shortest_path_length(
-                self.G_brute, weight="weight", source=ind_0, target=ind_1
-            )
+            # Sum the edge weights along the path just returned, rather than
+            # calling nx.shortest_path_length, which would run a second
+            # Dijkstra over the same pair. Both calls return *a* shortest
+            # path, so the two lengths agree exactly, and the sum is a few
+            # microseconds against ~0.23 s for the second search. This was
+            # 44% of the RPB experiment's total runtime.
+            G = self.G_brute
+            path_len = sum(G[u][v]["weight"] for u, v in zip(path[:-1], path[1:]))
             value = (path, path_len)
             self.shortest_path_cache[key] = value
             return value
 
-    def approximate_shortest_path(self, xi_0, chart_0, xi_1, chart_1):
+    def approximate_shortest_path(self, xi_0, chart_0, xi_1, chart_1,
+                                  ind_0=None, ind_1=None):
         """
         Compute shortest path geodesic between two chart points (via mesh graph).
 
@@ -998,6 +1049,12 @@ class klein_atlas:
                 End chart coordinates.
         chart_1 : tuple
                 End chart index.
+        ind_0, ind_1 : int or None
+                Mesh vertices nearest the two endpoints, when already known.
+                Supplying one skips a scan over all mesh vertices; the value
+                must be what `find_closest_brute_point` would have returned,
+                so pass these only for points that do not move (see
+                `_nearest_brute_inds`).
 
         Returns
         -------
@@ -1012,8 +1069,10 @@ class klein_atlas:
         """
         x_0 = self.xi_chart_to_ambient(xi_0, chart_0)
         x_1 = self.xi_chart_to_ambient(xi_1, chart_1)
-        ind_0 = self.find_closest_brute_point(x_0)
-        ind_1 = self.find_closest_brute_point(x_1)
+        if ind_0 is None:
+            ind_0 = self.find_closest_brute_point(x_0)
+        if ind_1 is None:
+            ind_1 = self.find_closest_brute_point(x_1)
         x_prime_0 = self.X_brute[ind_0, :]
         x_prime_1 = self.X_brute[ind_1, :]
         dist_0 = np.linalg.norm(x_0 - x_prime_0)
@@ -1267,7 +1326,8 @@ class klein_atlas:
         jac_mat_pinv = np.linalg.pinv(jac_mat)
         return jac_mat_pinv @ amb_vec
 
-    def logarithm_through_graph(self, xi_0, chart_0, xi_1, chart_1, show=False):
+    def logarithm_through_graph(self, xi_0, chart_0, xi_1, chart_1, show=False,
+                                ind_1=None):
         """
         Construct Riemannian logarithm from xi_0 to xi_1 using mesh graph proxy.
 
@@ -1279,6 +1339,9 @@ class klein_atlas:
                 Chart indices.
         show : bool, optional
                 Display diagnostic output (default: False).
+        ind_1 : int or None
+                Mesh vertex nearest the endpoint, when already known; see
+                `approximate_shortest_path`.
 
         Returns
         -------
@@ -1288,7 +1351,7 @@ class klein_atlas:
                 Geodesic distance accumulated.
         """
         dist_0, dist_1, path, path_length = self.approximate_shortest_path(
-            xi_0, chart_0, xi_1, chart_1
+            xi_0, chart_0, xi_1, chart_1, ind_1=ind_1
         )
         xi_prime = np.zeros(2)
         xi_dequeue = xi_1.copy()
@@ -1512,7 +1575,8 @@ class klein_atlas:
                 chart_otra = tuple(self.chart_assignments_neg[j, :])
                 xi_otra = self.Xi_neg_dict[chart_otra][j, :]
                 xi_prime, dist = self.logarithm_through_graph(
-                    xi_0, chart, xi_otra, chart_otra
+                    xi_0, chart, xi_otra, chart_otra,
+                    ind_1=self.brute_ind_neg[j]
                 )
                 if dist >= dist_max:
                     to_keep_fr[j] = False

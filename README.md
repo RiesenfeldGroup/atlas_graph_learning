@@ -9,7 +9,7 @@ This repository accompanies the AISTATS 2026 submission "Atlas-based Manifold Re
 ```
 virtualenv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest tests/          # 90 passed
+.venv/bin/python -m pytest tests/          # 260 passed
 ```
 
 Run scripts from the repository root with `PYTHONPATH` set to it, or the local modules will not import.
@@ -21,6 +21,41 @@ Three things are worth knowing before changing any of this:
 - **LaTeX is a system dependency, not a Python one.** The scripts that set `text.usetex = True` — `make_klein_grid_small.py`, `boundaries_comparison_polar.py`, `klein_graphic_utils.py`, `aggregate_distortions_ablation.py` — need a LaTeX installation providing `type1cm`, plus `dvipng`, on `PATH`. A minimal TeX Live install will not include `type1cm`; add it with `tlmgr install type1cm`.
 
 `numpy`, `scipy`, `scikit-learn` and `scs` are the numerically load-bearing pins — `mvee.py` solves the minimum-volume enclosing ellipsoid with `solver="SCS"`, so chart geometry depends on it. Change them only with a before/after comparison of the chart fits.
+
+## Tutorials
+
+Three worked notebooks in [`tutorials/`](tutorials/), carrying their executed
+outputs so they can be read without running anything.
+
+1. [`01_grassmann_atlas.ipynb`](tutorials/01_grassmann_atlas.ipynb) — the
+   `Atlas` structure on a manifold with a known atlas. Ehresmann charts of
+   $\mathbf{Gr}_{n,k}$, chart transitions, ad hoc re-charting, and the online
+   Fréchet-mean experiment from the paper. Everything is checkable against
+   ground truth. ~5 minutes, of which the optional section 6b is ~2.
+2. [`02_learned_atlas_from_point_clouds.ipynb`](tutorials/02_learned_atlas_from_point_clouds.ipynb)
+   — Atlas-Learn on real point clouds: the Stanford bunny ($d=2$ in
+   $\mathbb{R}^3$, so every chart can be drawn) and the hematopoiesis
+   scRNA-seq data ($d=5$ in $\mathbb{R}^{30}$, with the RNA-velocity field
+   integrated on the atlas). Covers choosing $k$, $\delta$ and $\varepsilon$,
+   and where the method breaks: one chart on the bunny is a collar round both
+   ears, which no chart count repairs. ~18 minutes, of which the optional
+   section A6b is ~3.
+3. [`03_stiefel_atlas.ipynb`](tutorials/03_stiefel_atlas.ipynb) — charts on
+   $\mathbf{St}(n,k)$ built by composing notebook 1's Ehresmann base atlas with
+   a Cayley atlas on the $O(k)$ fiber, since Stiefel is a principal
+   $O(k)$-bundle over the Grassmannian. Covers the $\tan(\pi/8)$ fiber
+   boundary, bundle cocycles and branch monodromy, the factorial ceiling on
+   $k$, and streaming $k$-PCA with three retractions. The sphere and $O(n)$
+   appear as the $k=1$ and $k=n$ edges. The last two sections take the
+   $k=n$ edge seriously as the regime an orthogonality-constrained neural
+   network layer lives in. ~7 minutes. This is the only entry
+   point for `atlas_stiefel.py`, which nothing else in the repository imports.
+
+`tutorials/atlas_tutorial_utils.py` provides the paper's Atlas-Learn procedure
+as a single `learn_atlas` call — in the experiment code it exists only as
+notebook cells. Nothing in `tutorials/` is used by any experiment that produces
+a figure in the paper. `tutorials/README.md` lists the defects and measurements
+that writing them turned up.
 
 ## Choosing the number of charts
 
@@ -41,7 +76,9 @@ and regress `dist_atlas` against the reference distance over a sample of point p
 
 Two supporting notes:
 
-- `AtlasGeneral.get_model_aic()` scores a fitted atlas by AIC, using the per-point log-probabilities cached during fitting and the parameter count from `get_num_params_aic()`. It is a cheaper, likelihood-based alternative that does not require a reference metric, but it scores the *fit*, not the preservation of distances, so prefer the distortion curve where a reference graph is available.
+- `AtlasGeneral.get_model_aic()` scores a fitted atlas by AIC, using the per-point log-probabilities cached during fitting and the parameter count from `get_num_params_aic()`. It is a cheaper, likelihood-based alternative that does not require a reference metric, but it scores the *fit*, not the preservation of distances, so prefer the distortion curve where a reference graph is available. **It is also not scale invariant**: `chart_to_fun` returns `-(squared normal residual)`, which carries units of length squared rather than being a normalized log-density, so rescaling the sample rescales the likelihood term while leaving the parameter count fixed. On the Stanford bunny at 6/16/36 charts the AIC prefers the fewest charts in metres and the most charts in millimetres. Use it only to compare atlases fit to one fixed sample in fixed units, and see the warning on the method itself.
+- **The count is not the only thing that has to be right: each chart's domain has to be a disk, and $k$-medoids does not enforce that.** On the Stanford bunny at 24 charts, one cell wraps the base of both ears at once — it is homotopy equivalent to a figure eight, and it carries the worst fit residual in the atlas. Neither raising $k$ nor partitioning on geodesic distance repairs it, because the binding constraint is that a chart's radius must stay below the manifold's local feature size, and no choice of $k$ can satisfy that when the sample is too coarse for the geometry. The bunny scan never satisfies the Niyogi-Smale-Weinberger sampling condition, even undecimated. `tutorials/02_learned_atlas_from_point_clouds.ipynb` §A2b is a ten-line test for the disk condition that needs no ground truth; §A6b measures the sampling bound.
+- Chart count also interacts with the mesh graph's `eps`, not only its `delta`. `construct_dense_graph` defaults to `eps = 10 * delta`, which is large enough that graph paths short-cut across folds in the surface; on the bunny that reads geodesics about 10% short, and tightening to `eps = 2 * delta` makes them essentially unbiased. Correlation with the reference barely moves across that whole range (0.983-0.992), so it will not warn you — read the median ratio, and quote `eps/delta` alongside any distortion figure. `tutorials/02_learned_atlas_from_point_clouds.ipynb` §A5b sweeps it.
 - Chart count interacts with mesh spacing. `delta` in `construct_dense_graph` should be held fixed across a sweep over $k$, or the curve will confound the two.
 
 ## Rerunning experiments from the paper
